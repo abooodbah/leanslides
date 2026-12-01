@@ -112,7 +112,8 @@ test("the first paragraph of a text body, in a shape or a table cell, has no spa
 
 // Text boxes that grow with their text (spAutoFit), each one line with
 // space before its first paragraph. PowerPoint's height is the text's
-// height plus the insets, so it says whether that space is drawn.
+// height plus the insets, so it says whether that space is drawn: 10.45 to
+// 16.7 points here.
 const GROWING_BOXES = [
   ["poi/at.ecodesign.www_downloads_Vertiefungsvortrag_elektronik.pptx", 3, 40962],
   ["poi/at.ecodesign.www_downloads_Vertiefungsvortrag_elektronik.pptx", 17, 55303],
@@ -154,22 +155,42 @@ test("text boxes that grow with their text are as tall as PowerPoint made them",
         const shape = deck.slides[slide - 1].model.shapes.find((item) => item.id === id && !item.layer);
         const powerpoint = expectations[name].slides.find((item) => item.index === slide).shapes.find((item) => item.id === id);
         const [, insetTop, , insetBottom] = shape.text.insets.map((value) => value / EMU);
-        // The drawn text's extent, from the top of the box to the end of
-        // the last paragraph, plus the bottom inset.
-        const height = await reader.page.evaluate(({ number, x, y }) => {
+        // Where the first paragraph starts in the box, where the text ends
+        // (its last paragraph and that one's space after), and the box.
+        const { firstTop, height, box } = await reader.page.evaluate(({ number, x, y }) => {
           const slideNode = document.querySelector(`[data-rendered-slide="${number}"]`);
           const frame = slideNode.getBoundingClientRect();
           const scale = frame.width / parseFloat(slideNode.style.width);
           const body = [...slideNode.querySelectorAll(":scope > .text-body")]
             .find((node) => Math.abs(parseFloat(node.style.left) - x) < 0.01 && Math.abs(parseFloat(node.style.top) - y) < 0.01);
+          const top = body.getBoundingClientRect().top;
           const last = body.lastElementChild;
-          return (last.getBoundingClientRect().bottom - body.getBoundingClientRect().top) / scale +
-            parseFloat(getComputedStyle(last).marginBottom);
+          return {
+            firstTop: (body.firstElementChild.getBoundingClientRect().top - top) / scale,
+            height: (last.getBoundingClientRect().bottom - top) / scale + parseFloat(getComputedStyle(last).marginBottom),
+            box: body.getBoundingClientRect().height / scale,
+          };
         }, { number: slide - 1, x: shape.x / EMU, y: shape.y / EMU });
         const drawn = height + insetBottom;
-        if (Math.abs(drawn - powerpoint.box[3]) > 0.5) {
-          problems.push(`${name} slide ${slide} shape ${id}: ${drawn.toFixed(2)} pt tall, PowerPoint ${powerpoint.box[3]} pt ` +
-            `(top inset ${insetTop} pt)`);
+        t.diagnostic(`${name} slide ${slide} shape ${id}: first line at ${firstTop.toFixed(2)} pt, ` +
+          `${drawn.toFixed(2)} pt tall, PowerPoint ${powerpoint.box[3]} pt`);
+        // Anchored at the top, the first line starts at the top inset;
+        // centred, the text is as far from the top inset as from the bottom.
+        const above = firstTop - insetTop;
+        const below = box - insetBottom - height;
+        if (shape.text.anchor === "t" ? Math.abs(above) > 0.05 : Math.abs(above - below) > 0.1) {
+          problems.push(`${name} slide ${slide} shape ${id}: ${above.toFixed(2)} pt between the top inset and the first line, ` +
+            `${below.toFixed(2)} pt between the text and the bottom inset (anchor ${shape.text.anchor})`);
+        }
+        // The heights also hold the line height, which differs from
+        // PowerPoint's by font: over these boxes by at most 0.41 pt with the
+        // fonts of Linux and 0.59 pt on the Windows CI runner. There the
+        // bold Verdana line of aascu slide 18 sits in a paragraph whose own
+        // font is Calibri, and a CSS line box that holds two fonts whose
+        // baselines sit differently is 1 pt taller than its line-height. The
+        // space before that this test is about is 10.45 to 16.7 pt.
+        if (Math.abs(drawn - powerpoint.box[3]) > 1) {
+          problems.push(`${name} slide ${slide} shape ${id}: ${drawn.toFixed(2)} pt tall, PowerPoint ${powerpoint.box[3]} pt`);
         }
       }
     }
