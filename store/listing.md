@@ -6,7 +6,7 @@ Paste each field into Partner Center > your app > Submission > Store listings, o
 
 - Product name (reserve this exact name): LeanSlides. The MSIX manifest DisplayName is set to it, and the executable and window title use the same name. It is the same in every language.
 - Publisher display name: Lean Apps Studio
-- Version in this pack: 0.1.1 (package version 0.1.1.0)
+- Version in this pack: 0.2.0 (package version 0.2.0.0)
 - File types it opens: presentations (.pptx, .ppsx, .potx) and macro-enabled presentations (.pptm, .ppsm, .potm), whose macros never run
 - The name, short title and search terms must not contain another vendor's product name. None of the values below do.
 
@@ -94,7 +94,7 @@ LeanSlides draws slides with the Microsoft Edge WebView2 Runtime that Windows pr
 
 ### What's new in this version
 
-First release.
+Text with space before its first paragraph is no longer drawn too low. Vertical text in table cells runs down the cell without making the row taller, and table header text takes the colour its table style gives it.
 
 ### Copyright and trademark info
 
@@ -155,7 +155,7 @@ LeanSlides は、Windows に含まれる Microsoft Edge WebView2 ランタイム
 
 ### What's new in this version
 
-最初のリリースです。
+最初の段落の前に間隔があるテキストが、低い位置に描かれる問題を修正しました。表のセル内の縦書きテキストが、行の高さを変えずにセル内に縦に表示されるようになりました。表の見出しの文字は、表のスタイルどおりの色で表示されます。
 
 ### Copyright and trademark info
 
@@ -216,7 +216,7 @@ LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 运行时绘制幻�
 
 ### What's new in this version
 
-首个版本。
+修正了首段前有段前间距的文字位置偏低的问题。表格单元格中的竖排文字现在沿单元格纵向显示，不会撑高行；表格标题行文字使用表格样式指定的颜色。
 
 ### Copyright and trademark info
 
@@ -277,7 +277,7 @@ LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 執行階段繪製�
 
 ### What's new in this version
 
-第一個版本。
+修正了首段前有段前間距的文字位置偏低的問題。表格儲存格中的直書文字現在沿儲存格縱向顯示，不會撐高列；表格標題列文字使用表格樣式指定的色彩。
 
 ### Copyright and trademark info
 

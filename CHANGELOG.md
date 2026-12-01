@@ -6,6 +6,8 @@ All notable changes to LeanSlides are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Changed
 
 - The memory measurement for paging through a large deck again and again
