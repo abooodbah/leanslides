@@ -107,7 +107,6 @@ The method is in [tests/perf/README.md](tests/perf/README.md).
 
 - Charts, SmartArt, ActiveX controls, video, audio, 3D models, and ink are
   not drawn (see above).
-- In some decks all text is drawn about 20 pixels lower than in PowerPoint.
 - Double and triple (compound) lines are drawn as one line.
 - A font the deck asks for that is not installed is replaced by a similar
   one, so line breaks can differ.

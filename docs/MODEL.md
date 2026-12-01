@@ -93,6 +93,10 @@ A paragraph:
  "runs": [Run]}
 ```
 
+`spaceBefore` and `spaceAfter` are what the file says, also for a body's
+first paragraph. PowerPoint puts no space above the first paragraph of a
+text body, so the reader leaves that paragraph's `spaceBefore` out.
+
 `bullet` is `null`, `{"char": "•", "font": "Arial", "color": "#000000",
 "size": 1.0}`, or `{"text": "3.", ...}` for automatic numbering (the core
 computes the number), or `{"media": "..."}` for a picture bullet. `size` is a

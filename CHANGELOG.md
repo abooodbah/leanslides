@@ -16,6 +16,10 @@ All notable changes to LeanSlides are listed here. The format follows
 - Table text takes the table style's colour: the header row of a "Medium
   Style 2" table is white, not black. A part of a table style that
   sets only bold no longer drops the colour the whole table sets.
+- Text whose first paragraph has space before it was drawn lower than in
+  PowerPoint by that space, up to 24 points in the public test decks.
+  PowerPoint puts no space above the first paragraph of a text box;
+  LeanSlides now leaves it out there and in table cells.
 
 ## [0.1.1] - 2026-11-25
 
