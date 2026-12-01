@@ -1,6 +1,6 @@
 {
  "versions": {
-  "edge": "158.0.4370.33",
+  "edge": "158.0.4370.45",
   "powerpoint": [
    "16.0"
   ]
@@ -23,12 +23,12 @@
   },
   "slidesScored": 550,
   "slidesWithError": 0,
-  "ssimMedian": 0.8784,
-  "ssimP10": 0.6051,
+  "ssimMedian": 0.9327,
+  "ssimP10": 0.6802,
   "blankMedian": 0.7384,
   "gainSlides": 531,
-  "gainMedian": 0.406,
-  "gainP10": -0.0173,
+  "gainMedian": 0.606,
+  "gainP10": 0.1205,
   "lines": {
    "total": 3130,
    "matched": 2992
@@ -36,18 +36,18 @@
   "buckets": {
    "clean": {
     "slides": 469,
-    "gainMedian": 0.4491,
-    "gainP10": 0
+    "gainMedian": 0.6635,
+    "gainP10": 0.2359
    },
    "notDrawn": {
     "slides": 54,
-    "gainMedian": 0.0889,
-    "gainP10": -0.2274
+    "gainMedian": 0.1296,
+    "gainP10": -0.2064
    },
    "fontMissing": {
     "slides": 14,
-    "gainMedian": 0.4824,
-    "gainP10": -0.2484
+    "gainMedian": 0.4828,
+    "gainP10": -0.0178
    }
   },
   "worst": [
@@ -72,14 +72,6 @@
     ]
    },
    {
-    "deck": "poi/at.ecodesign.www_downloads_Vertiefungsvortrag_elektronik.pptx",
-    "slide": 19,
-    "gain": -0.5128,
-    "ssim": 0.751,
-    "blank": 0.8354,
-    "tags": []
-   },
-   {
     "deck": "libreoffice/activex_checkbox.pptx",
     "slide": 1,
     "gain": -0.5027,
@@ -90,52 +82,68 @@
     ]
    },
    {
-    "deck": "poi/at.ecodesign.www_downloads_Vertiefungsvortrag_elektronik.pptx",
-    "slide": 16,
-    "gain": -0.4878,
-    "ssim": 0.9451,
-    "blank": 0.9631,
-    "tags": []
-   },
-   {
-    "deck": "poi/table_test2.pptx",
-    "slide": 1,
-    "gain": -0.4848,
-    "ssim": 0.6083,
-    "blank": 0.7362,
-    "tags": []
-   },
-   {
-    "deck": "poi/at.ecodesign.www_downloads_Vertiefungsvortrag_elektronik.pptx",
-    "slide": 28,
-    "gain": -0.478,
-    "ssim": 0.9462,
-    "blank": 0.9636,
-    "tags": []
-   },
-   {
-    "deck": "poi/at.ecodesign.www_downloads_Vertiefungsvortrag_elektronik.pptx",
+    "deck": "libreoffice/numfmt.pptx",
     "slide": 3,
-    "gain": -0.47,
-    "ssim": 0.6203,
-    "blank": 0.7417,
+    "gain": -0.4,
+    "ssim": 0.9888,
+    "blank": 0.992,
     "tags": []
    },
    {
-    "deck": "poi/at.ecodesign.www_downloads_Vertiefungsvortrag_elektronik.pptx",
-    "slide": 10,
-    "gain": -0.4653,
-    "ssim": 0.9241,
-    "blank": 0.9482,
+    "deck": "libreoffice/rightToLeftParagraph.pptx",
+    "slide": 1,
+    "gain": -0.2692,
+    "ssim": 0.9901,
+    "blank": 0.9922,
     "tags": []
    },
    {
-    "deck": "poi/at.ecodesign.www_downloads_Vertiefungsvortrag_elektronik.pptx",
-    "slide": 6,
-    "gain": -0.4419,
-    "ssim": 0.9181,
-    "blank": 0.9432,
+    "deck": "libreoffice/fill-color-list.pptx",
+    "slide": 1,
+    "gain": -0.2543,
+    "ssim": 0.7425,
+    "blank": 0.7947,
+    "tags": [
+     "not-drawn"
+    ]
+   },
+   {
+    "deck": "libreoffice/font-scale.pptx",
+    "slide": 1,
+    "gain": -0.2525,
+    "ssim": 0.621,
+    "blank": 0.6974,
     "tags": []
+   },
+   {
+    "deck": "poi/bug54570.pptx",
+    "slide": 1,
+    "gain": -0.2274,
+    "ssim": 0.7463,
+    "blank": 0.7933,
+    "tags": [
+     "not-drawn"
+    ]
+   },
+   {
+    "deck": "libreoffice/smartart1.pptx",
+    "slide": 1,
+    "gain": -0.2064,
+    "ssim": 0.8112,
+    "blank": 0.8435,
+    "tags": [
+     "not-drawn"
+    ]
+   },
+   {
+    "deck": "poi/LIBRE_OFFICE-100610-0.pptx",
+    "slide": 8,
+    "gain": -0.1989,
+    "ssim": 0.5522,
+    "blank": 0.6265,
+    "tags": [
+     "not-drawn"
+    ]
    }
   ]
  },
@@ -149,9 +157,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9437,
+   "ssim": 0.9649,
    "blank": 0.8809,
-   "gain": 0.5273,
+   "gain": 0.7053,
    "tags": []
   },
   {
@@ -191,9 +199,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.939,
+   "ssim": 0.9806,
    "blank": 0.9129,
-   "gain": 0.2997,
+   "gain": 0.7773,
    "tags": []
   },
   {
@@ -219,9 +227,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9638,
+   "ssim": 0.991,
    "blank": 0.953,
-   "gain": 0.2298,
+   "gain": 0.8085,
    "tags": []
   },
   {
@@ -233,9 +241,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.809,
+   "ssim": 0.9495,
    "blank": 0.7995,
-   "gain": 0.0474,
+   "gain": 0.7481,
    "tags": []
   },
   {
@@ -247,9 +255,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8625,
+   "ssim": 0.9327,
    "blank": 0.8533,
-   "gain": 0.0627,
+   "gain": 0.5412,
    "tags": []
   },
   {
@@ -261,9 +269,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8784,
+   "ssim": 0.9638,
    "blank": 0.8672,
-   "gain": 0.0843,
+   "gain": 0.7274,
    "tags": []
   },
   {
@@ -289,9 +297,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9067,
+   "ssim": 0.9635,
    "blank": 0.8757,
-   "gain": 0.2494,
+   "gain": 0.7064,
    "tags": []
   },
   {
@@ -317,9 +325,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9257,
+   "ssim": 0.9525,
    "blank": 0.6193,
-   "gain": 0.8048,
+   "gain": 0.8752,
    "tags": []
   },
   {
@@ -331,9 +339,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9256,
+   "ssim": 0.9672,
    "blank": 0.7442,
-   "gain": 0.7091,
+   "gain": 0.8718,
    "tags": []
   },
   {
@@ -345,9 +353,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9008,
+   "ssim": 0.9406,
    "blank": 0.8971,
-   "gain": 0.036,
+   "gain": 0.4227,
    "tags": []
   },
   {
@@ -359,9 +367,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8318,
+   "ssim": 0.9571,
    "blank": 0.8155,
-   "gain": 0.0883,
+   "gain": 0.7675,
    "tags": []
   },
   {
@@ -387,9 +395,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7542,
+   "ssim": 0.8987,
    "blank": 0.766,
-   "gain": -0.0504,
+   "gain": 0.5671,
    "tags": []
   },
   {
@@ -415,9 +423,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9109,
+   "ssim": 0.966,
    "blank": 0.869,
-   "gain": 0.3198,
+   "gain": 0.7405,
    "tags": []
   },
   {
@@ -429,9 +437,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8164,
+   "ssim": 0.9331,
    "blank": 0.7932,
-   "gain": 0.1122,
+   "gain": 0.6765,
    "tags": []
   },
   {
@@ -443,9 +451,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.868,
+   "ssim": 0.9731,
    "blank": 0.8562,
-   "gain": 0.0821,
+   "gain": 0.8129,
    "tags": []
   },
   {
@@ -459,9 +467,9 @@
     "Monaco"
    ],
    "notDrawn": 0,
-   "ssim": 0.8335,
+   "ssim": 0.9421,
    "blank": 0.8121,
-   "gain": 0.1139,
+   "gain": 0.6919,
    "tags": [
     "font-missing"
    ]
@@ -475,9 +483,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7348,
+   "ssim": 0.8992,
    "blank": 0.7391,
-   "gain": -0.0165,
+   "gain": 0.6136,
    "tags": []
   },
   {
@@ -489,9 +497,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8196,
+   "ssim": 0.9624,
    "blank": 0.8015,
-   "gain": 0.0912,
+   "gain": 0.8106,
    "tags": []
   },
   {
@@ -503,9 +511,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7743,
+   "ssim": 0.9493,
    "blank": 0.7654,
-   "gain": 0.0379,
+   "gain": 0.7839,
    "tags": []
   },
   {
@@ -517,9 +525,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7038,
+   "ssim": 0.9082,
    "blank": 0.7101,
-   "gain": -0.0217,
+   "gain": 0.6833,
    "tags": []
   },
   {
@@ -545,9 +553,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8679,
+   "ssim": 0.9475,
    "blank": 0.8551,
-   "gain": 0.0883,
+   "gain": 0.6377,
    "tags": []
   },
   {
@@ -559,9 +567,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7537,
+   "ssim": 0.9181,
    "blank": 0.7579,
-   "gain": -0.0173,
+   "gain": 0.6617,
    "tags": []
   },
   {
@@ -573,9 +581,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.841,
+   "ssim": 0.9454,
    "blank": 0.7892,
-   "gain": 0.2457,
+   "gain": 0.741,
    "tags": []
   },
   {
@@ -587,9 +595,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.728,
+   "ssim": 0.9504,
    "blank": 0.7087,
-   "gain": 0.0663,
+   "gain": 0.8297,
    "tags": []
   },
   {
@@ -601,9 +609,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7022,
+   "ssim": 0.9178,
    "blank": 0.6923,
-   "gain": 0.0322,
+   "gain": 0.7329,
    "tags": []
   },
   {
@@ -615,9 +623,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8612,
+   "ssim": 0.9466,
    "blank": 0.8413,
-   "gain": 0.1254,
+   "gain": 0.6635,
    "tags": []
   },
   {
@@ -629,9 +637,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.697,
+   "ssim": 0.7191,
    "blank": 0.7506,
-   "gain": -0.2149,
+   "gain": -0.1263,
    "tags": []
   },
   {
@@ -643,9 +651,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7736,
+   "ssim": 0.9549,
    "blank": 0.7562,
-   "gain": 0.0714,
+   "gain": 0.815,
    "tags": []
   },
   {
@@ -657,9 +665,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7694,
+   "ssim": 0.9182,
    "blank": 0.7644,
-   "gain": 0.0212,
+   "gain": 0.6528,
    "tags": []
   },
   {
@@ -671,9 +679,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7724,
+   "ssim": 0.9472,
    "blank": 0.7685,
-   "gain": 0.0168,
+   "gain": 0.7719,
    "tags": []
   },
   {
@@ -685,9 +693,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7966,
+   "ssim": 0.9415,
    "blank": 0.7839,
-   "gain": 0.0588,
+   "gain": 0.7293,
    "tags": []
   },
   {
@@ -713,9 +721,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8901,
+   "ssim": 0.9653,
    "blank": 0.8528,
-   "gain": 0.2534,
+   "gain": 0.7643,
    "tags": []
   },
   {
@@ -741,9 +749,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8822,
+   "ssim": 0.9599,
    "blank": 0.8819,
-   "gain": 0.0025,
+   "gain": 0.6605,
    "tags": []
   },
   {
@@ -769,9 +777,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8694,
+   "ssim": 0.939,
    "blank": 0.8241,
-   "gain": 0.2575,
+   "gain": 0.6532,
    "tags": []
   },
   {
@@ -783,9 +791,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9521,
+   "ssim": 0.9812,
    "blank": 0.9307,
-   "gain": 0.3088,
+   "gain": 0.7287,
    "tags": []
   },
   {
@@ -811,9 +819,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7031,
+   "ssim": 0.7668,
    "blank": 0.556,
-   "gain": 0.3313,
+   "gain": 0.4748,
    "tags": []
   },
   {
@@ -844,9 +852,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8769,
+   "ssim": 0.9181,
    "blank": 0.8028,
-   "gain": 0.3758,
+   "gain": 0.5847,
    "tags": []
   },
   {
@@ -858,9 +866,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8724,
+   "ssim": 0.946,
    "blank": 0.6944,
-   "gain": 0.5825,
+   "gain": 0.8233,
    "tags": []
   },
   {
@@ -872,9 +880,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4904,
+   "ssim": 0.6244,
    "blank": 0.5246,
-   "gain": -0.0719,
+   "gain": 0.2099,
    "tags": []
   },
   {
@@ -886,9 +894,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4413,
+   "ssim": 0.6292,
    "blank": 0.434,
-   "gain": 0.0129,
+   "gain": 0.3449,
    "tags": []
   },
   {
@@ -900,9 +908,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4502,
+   "ssim": 0.5867,
    "blank": 0.4542,
-   "gain": -0.0073,
+   "gain": 0.2428,
    "tags": []
   },
   {
@@ -914,9 +922,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6696,
+   "ssim": 0.7396,
    "blank": 0.6592,
-   "gain": 0.0305,
+   "gain": 0.2359,
    "tags": []
   },
   {
@@ -928,9 +936,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.324,
+   "ssim": 0.3346,
    "blank": 0.1958,
-   "gain": 0.1594,
+   "gain": 0.1726,
    "tags": [
     "not-drawn"
    ]
@@ -944,9 +952,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7829,
+   "ssim": 0.8152,
    "blank": 0.7354,
-   "gain": 0.1795,
+   "gain": 0.3016,
    "tags": []
   },
   {
@@ -958,9 +966,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7091,
+   "ssim": 0.8548,
    "blank": 0.6523,
-   "gain": 0.1634,
+   "gain": 0.5824,
    "tags": []
   },
   {
@@ -1010,9 +1018,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8771,
+   "ssim": 0.9205,
    "blank": 0.803,
-   "gain": 0.3761,
+   "gain": 0.5964,
    "tags": []
   },
   {
@@ -1024,9 +1032,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8724,
+   "ssim": 0.946,
    "blank": 0.6944,
-   "gain": 0.5825,
+   "gain": 0.8233,
    "tags": []
   },
   {
@@ -1038,9 +1046,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4904,
+   "ssim": 0.6244,
    "blank": 0.5246,
-   "gain": -0.0719,
+   "gain": 0.2099,
    "tags": []
   },
   {
@@ -1052,9 +1060,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4413,
+   "ssim": 0.6292,
    "blank": 0.434,
-   "gain": 0.0129,
+   "gain": 0.3449,
    "tags": []
   },
   {
@@ -1066,9 +1074,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4502,
+   "ssim": 0.5867,
    "blank": 0.4542,
-   "gain": -0.0073,
+   "gain": 0.2428,
    "tags": []
   },
   {
@@ -1080,9 +1088,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6696,
+   "ssim": 0.7396,
    "blank": 0.6592,
-   "gain": 0.0305,
+   "gain": 0.2359,
    "tags": []
   },
   {
@@ -1094,9 +1102,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.324,
+   "ssim": 0.3346,
    "blank": 0.1958,
-   "gain": 0.1594,
+   "gain": 0.1726,
    "tags": [
     "not-drawn"
    ]
@@ -1110,9 +1118,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7829,
+   "ssim": 0.8152,
    "blank": 0.7354,
-   "gain": 0.1795,
+   "gain": 0.3016,
    "tags": []
   },
   {
@@ -1124,9 +1132,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7091,
+   "ssim": 0.8548,
    "blank": 0.6523,
-   "gain": 0.1634,
+   "gain": 0.5824,
    "tags": []
   },
   {
@@ -1176,9 +1184,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.896,
+   "ssim": 0.9351,
    "blank": 0.8162,
-   "gain": 0.4342,
+   "gain": 0.6469,
    "tags": []
   },
   {
@@ -1190,9 +1198,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8724,
+   "ssim": 0.946,
    "blank": 0.6944,
-   "gain": 0.5825,
+   "gain": 0.8233,
    "tags": []
   },
   {
@@ -1204,9 +1212,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4904,
+   "ssim": 0.6244,
    "blank": 0.5246,
-   "gain": -0.0719,
+   "gain": 0.2099,
    "tags": []
   },
   {
@@ -1218,9 +1226,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4413,
+   "ssim": 0.6292,
    "blank": 0.434,
-   "gain": 0.0129,
+   "gain": 0.3449,
    "tags": []
   },
   {
@@ -1232,9 +1240,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4502,
+   "ssim": 0.5867,
    "blank": 0.4542,
-   "gain": -0.0073,
+   "gain": 0.2428,
    "tags": []
   },
   {
@@ -1246,9 +1254,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6696,
+   "ssim": 0.7396,
    "blank": 0.6592,
-   "gain": 0.0305,
+   "gain": 0.2359,
    "tags": []
   },
   {
@@ -1260,9 +1268,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.324,
+   "ssim": 0.3346,
    "blank": 0.1958,
-   "gain": 0.1594,
+   "gain": 0.1726,
    "tags": [
     "not-drawn"
    ]
@@ -1276,9 +1284,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7829,
+   "ssim": 0.8152,
    "blank": 0.7354,
-   "gain": 0.1795,
+   "gain": 0.3016,
    "tags": []
   },
   {
@@ -1290,9 +1298,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7091,
+   "ssim": 0.8548,
    "blank": 0.6523,
-   "gain": 0.1634,
+   "gain": 0.5824,
    "tags": []
   },
   {
@@ -1409,9 +1417,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8122,
+   "ssim": 0.9199,
    "blank": 0.7837,
-   "gain": 0.1318,
+   "gain": 0.6297,
    "tags": []
   },
   {
@@ -1423,9 +1431,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4711,
+   "ssim": 0.7646,
    "blank": 0.4944,
-   "gain": -0.0461,
+   "gain": 0.5344,
    "tags": []
   },
   {
@@ -1465,9 +1473,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4561,
+   "ssim": 0.7,
    "blank": 0.4227,
-   "gain": 0.0579,
+   "gain": 0.4803,
    "tags": []
   },
   {
@@ -1493,9 +1501,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6825,
+   "ssim": 0.936,
    "blank": 0.6101,
-   "gain": 0.1857,
+   "gain": 0.8359,
    "tags": []
   },
   {
@@ -1507,9 +1515,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8369,
+   "ssim": 0.8941,
    "blank": 0.3428,
-   "gain": 0.7518,
+   "gain": 0.8389,
    "tags": []
   },
   {
@@ -1521,9 +1529,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.563,
+   "ssim": 0.8168,
    "blank": 0.5644,
-   "gain": -0.0032,
+   "gain": 0.5794,
    "tags": []
   },
   {
@@ -1535,9 +1543,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6626,
+   "ssim": 0.723,
    "blank": 0.5202,
-   "gain": 0.2968,
+   "gain": 0.4227,
    "tags": []
   },
   {
@@ -1605,9 +1613,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5359,
+   "ssim": 0.6517,
    "blank": 0.6026,
-   "gain": -0.1678,
+   "gain": 0.1236,
    "tags": []
   },
   {
@@ -1619,9 +1627,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4577,
+   "ssim": 0.6719,
    "blank": 0.5176,
-   "gain": -0.1242,
+   "gain": 0.3199,
    "tags": []
   },
   {
@@ -1633,9 +1641,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6916,
+   "ssim": 0.8417,
    "blank": 0.5562,
-   "gain": 0.3051,
+   "gain": 0.6433,
    "tags": []
   },
   {
@@ -1647,9 +1655,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5829,
+   "ssim": 0.6802,
    "blank": 0.5643,
-   "gain": 0.0427,
+   "gain": 0.266,
    "tags": []
   },
   {
@@ -1661,9 +1669,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4221,
+   "ssim": 0.662,
    "blank": 0.489,
-   "gain": -0.1309,
+   "gain": 0.3386,
    "tags": []
   },
   {
@@ -1675,9 +1683,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6386,
+   "ssim": 0.8795,
    "blank": 0.4965,
-   "gain": 0.2822,
+   "gain": 0.7607,
    "tags": []
   },
   {
@@ -1773,9 +1781,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7774,
+   "ssim": 0.9594,
    "blank": 0.656,
-   "gain": 0.3529,
+   "gain": 0.882,
    "tags": []
   },
   {
@@ -1843,9 +1851,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.4904,
+   "ssim": 0.5039,
    "blank": 0.4253,
-   "gain": 0.1133,
+   "gain": 0.1368,
    "tags": [
     "not-drawn"
    ]
@@ -2165,9 +2173,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9352,
+   "ssim": 0.99,
    "blank": 0.9419,
-   "gain": -0.1153,
+   "gain": 0.8279,
    "tags": []
   },
   {
@@ -2179,9 +2187,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9791,
+   "ssim": 0.9993,
    "blank": 0.9804,
-   "gain": -0.0663,
+   "gain": 0.9643,
    "tags": []
   },
   {
@@ -2193,9 +2201,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9741,
+   "ssim": 0.999,
    "blank": 0.9763,
-   "gain": -0.0928,
+   "gain": 0.9578,
    "tags": []
   },
   {
@@ -2207,9 +2215,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.8364,
+   "ssim": 0.8521,
    "blank": 0.7246,
-   "gain": 0.406,
+   "gain": 0.463,
    "tags": [
     "not-drawn"
    ]
@@ -2239,9 +2247,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9479,
+   "ssim": 0.996,
    "blank": 0.9097,
-   "gain": 0.423,
+   "gain": 0.9557,
    "tags": []
   },
   {
@@ -2253,9 +2261,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8756,
+   "ssim": 0.9542,
    "blank": 0.8574,
-   "gain": 0.1276,
+   "gain": 0.6788,
    "tags": []
   },
   {
@@ -2267,9 +2275,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9897,
+   "ssim": 0.9985,
    "blank": 0.9401,
-   "gain": 0.828,
+   "gain": 0.975,
    "tags": []
   },
   {
@@ -2295,9 +2303,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9703,
+   "ssim": 0.9906,
    "blank": 0.8986,
-   "gain": 0.7071,
+   "gain": 0.9073,
    "tags": []
   },
   {
@@ -2309,9 +2317,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.966,
+   "ssim": 0.9761,
    "blank": 0.9247,
-   "gain": 0.5485,
+   "gain": 0.6826,
    "tags": []
   },
   {
@@ -2337,9 +2345,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6844,
+   "ssim": 0.9392,
    "blank": 0.6603,
-   "gain": 0.0709,
+   "gain": 0.821,
    "tags": []
   },
   {
@@ -2453,9 +2461,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9146,
+   "ssim": 0.9839,
    "blank": 0.7802,
-   "gain": 0.6115,
+   "gain": 0.9268,
    "tags": []
   },
   {
@@ -2467,9 +2475,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.7994,
+   "ssim": 0.8024,
    "blank": 0.4935,
-   "gain": 0.6039,
+   "gain": 0.6099,
    "tags": [
     "not-drawn"
    ]
@@ -2567,9 +2575,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7148,
+   "ssim": 0.8527,
    "blank": 0.6515,
-   "gain": 0.1816,
+   "gain": 0.5773,
    "tags": []
   },
   {
@@ -2703,9 +2711,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.3657,
+   "ssim": 0.4644,
    "blank": 0.3967,
-   "gain": -0.0514,
+   "gain": 0.1122,
    "tags": [
     "not-drawn"
    ]
@@ -2733,9 +2741,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7202,
+   "ssim": 0.9195,
    "blank": 0.2735,
-   "gain": 0.6149,
+   "gain": 0.8892,
    "tags": []
   },
   {
@@ -2791,9 +2799,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4802,
+   "ssim": 0.5725,
    "blank": 0.3776,
-   "gain": 0.1648,
+   "gain": 0.3131,
    "tags": []
   },
   {
@@ -2805,9 +2813,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8528,
+   "ssim": 0.9648,
    "blank": 0.7348,
-   "gain": 0.4449,
+   "gain": 0.8673,
    "tags": []
   },
   {
@@ -2903,9 +2911,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7111,
+   "ssim": 0.8561,
    "blank": 0.4284,
-   "gain": 0.4946,
+   "gain": 0.7483,
    "tags": []
   },
   {
@@ -3029,9 +3037,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.3473,
+   "ssim": 0.5965,
    "blank": 0.3835,
-   "gain": -0.0587,
+   "gain": 0.3455,
    "tags": []
   },
   {
@@ -3043,9 +3051,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4307,
+   "ssim": 0.4419,
    "blank": 0.3071,
-   "gain": 0.1784,
+   "gain": 0.1945,
    "tags": []
   },
   {
@@ -3057,9 +3065,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6924,
+   "ssim": 0.7279,
    "blank": 0.5303,
-   "gain": 0.3451,
+   "gain": 0.4207,
    "tags": []
   },
   {
@@ -3071,9 +3079,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6509,
+   "ssim": 0.6864,
    "blank": 0.5038,
-   "gain": 0.2965,
+   "gain": 0.368,
    "tags": []
   },
   {
@@ -3085,9 +3093,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8751,
+   "ssim": 0.896,
    "blank": 0.8727,
-   "gain": 0.0189,
+   "gain": 0.183,
    "tags": []
   },
   {
@@ -3099,9 +3107,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7334,
+   "ssim": 0.7639,
    "blank": 0.7388,
-   "gain": -0.0207,
+   "gain": 0.0961,
    "tags": []
   },
   {
@@ -3113,9 +3121,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7721,
+   "ssim": 0.8074,
    "blank": 0.7731,
-   "gain": -0.0044,
+   "gain": 0.1512,
    "tags": []
   },
   {
@@ -3127,9 +3135,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5066,
+   "ssim": 0.5917,
    "blank": 0.5342,
-   "gain": -0.0593,
+   "gain": 0.1234,
    "tags": []
   },
   {
@@ -3141,9 +3149,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7134,
+   "ssim": 0.7881,
    "blank": 0.7049,
-   "gain": 0.0288,
+   "gain": 0.2819,
    "tags": []
   },
   {
@@ -3169,9 +3177,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.6039,
+   "ssim": 0.7099,
    "blank": 0.6821,
-   "gain": -0.246,
+   "gain": 0.0874,
    "tags": [
     "not-drawn"
    ]
@@ -3185,9 +3193,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.573,
+   "ssim": 0.6183,
    "blank": 0.6444,
-   "gain": -0.2008,
+   "gain": -0.0734,
    "tags": []
   },
   {
@@ -3199,9 +3207,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5667,
+   "ssim": 0.6328,
    "blank": 0.5906,
-   "gain": -0.0584,
+   "gain": 0.1031,
    "tags": []
   },
   {
@@ -3213,9 +3221,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6971,
+   "ssim": 0.761,
    "blank": 0.6579,
-   "gain": 0.1146,
+   "gain": 0.3014,
    "tags": []
   },
   {
@@ -3227,9 +3235,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7429,
+   "ssim": 0.7963,
    "blank": 0.7318,
-   "gain": 0.0414,
+   "gain": 0.2405,
    "tags": []
   },
   {
@@ -3241,9 +3249,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8603,
+   "ssim": 0.9057,
    "blank": 0.5333,
-   "gain": 0.7007,
+   "gain": 0.7979,
    "tags": []
   },
   {
@@ -3255,9 +3263,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6626,
+   "ssim": 0.8766,
    "blank": 0.4839,
-   "gain": 0.3463,
+   "gain": 0.7609,
    "tags": []
   },
   {
@@ -3269,9 +3277,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6123,
+   "ssim": 0.9091,
    "blank": 0.4744,
-   "gain": 0.2624,
+   "gain": 0.8271,
    "tags": []
   },
   {
@@ -3283,9 +3291,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.804,
+   "ssim": 0.9041,
    "blank": 0.51,
-   "gain": 0.6,
+   "gain": 0.8043,
    "tags": []
   },
   {
@@ -3297,9 +3305,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7849,
+   "ssim": 0.9019,
    "blank": 0.5005,
-   "gain": 0.5694,
+   "gain": 0.8036,
    "tags": []
   },
   {
@@ -3311,9 +3319,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6187,
+   "ssim": 0.8794,
    "blank": 0.4888,
-   "gain": 0.2541,
+   "gain": 0.7641,
    "tags": []
   },
   {
@@ -3325,9 +3333,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6148,
+   "ssim": 0.7026,
    "blank": 0.5308,
-   "gain": 0.179,
+   "gain": 0.3662,
    "tags": []
   },
   {
@@ -3339,9 +3347,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7672,
+   "ssim": 0.8514,
    "blank": 0.6404,
-   "gain": 0.3526,
+   "gain": 0.5868,
    "tags": []
   },
   {
@@ -3353,9 +3361,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7358,
+   "ssim": 0.8889,
    "blank": 0.6315,
-   "gain": 0.283,
+   "gain": 0.6985,
    "tags": []
   },
   {
@@ -3381,9 +3389,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.3958,
+   "ssim": 0.6026,
    "blank": 0.3445,
-   "gain": 0.0783,
+   "gain": 0.3937,
    "tags": []
   },
   {
@@ -3409,9 +3417,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6721,
+   "ssim": 0.8215,
    "blank": 0.5294,
-   "gain": 0.3032,
+   "gain": 0.6207,
    "tags": []
   },
   {
@@ -3423,9 +3431,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5626,
+   "ssim": 0.7494,
    "blank": 0.4461,
-   "gain": 0.2103,
+   "gain": 0.5476,
    "tags": []
   },
   {
@@ -3451,9 +3459,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.7243,
+   "ssim": 0.8696,
    "blank": 0.5515,
-   "gain": 0.3853,
+   "gain": 0.7093,
    "tags": [
     "not-drawn"
    ]
@@ -3467,9 +3475,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7823,
+   "ssim": 0.907,
    "blank": 0.4545,
-   "gain": 0.6009,
+   "gain": 0.8295,
    "tags": []
   },
   {
@@ -3481,9 +3489,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5572,
+   "ssim": 0.8597,
    "blank": 0.3929,
-   "gain": 0.2706,
+   "gain": 0.7689,
    "tags": []
   },
   {
@@ -3495,9 +3503,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.65,
+   "ssim": 0.8269,
    "blank": 0.4692,
-   "gain": 0.3406,
+   "gain": 0.6739,
    "tags": []
   },
   {
@@ -3509,9 +3517,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6054,
+   "ssim": 0.7434,
    "blank": 0.435,
-   "gain": 0.3016,
+   "gain": 0.5458,
    "tags": []
   },
   {
@@ -3523,9 +3531,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6461,
+   "ssim": 0.6752,
    "blank": 0.5239,
-   "gain": 0.2567,
+   "gain": 0.3178,
    "tags": []
   },
   {
@@ -3537,9 +3545,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8334,
+   "ssim": 0.9191,
    "blank": 0.7368,
-   "gain": 0.367,
+   "gain": 0.6926,
    "tags": []
   },
   {
@@ -3551,9 +3559,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7568,
+   "ssim": 0.8278,
    "blank": 0.7045,
-   "gain": 0.177,
+   "gain": 0.4173,
    "tags": []
   },
   {
@@ -3565,9 +3573,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8497,
+   "ssim": 0.8734,
    "blank": 0.8838,
-   "gain": -0.2935,
+   "gain": -0.0895,
    "tags": []
   },
   {
@@ -3579,9 +3587,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8012,
+   "ssim": 0.8557,
    "blank": 0.7264,
-   "gain": 0.2734,
+   "gain": 0.4726,
    "tags": []
   },
   {
@@ -3593,9 +3601,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7721,
+   "ssim": 0.7362,
    "blank": 0.6221,
-   "gain": 0.3969,
+   "gain": 0.3019,
    "tags": []
   },
   {
@@ -3607,9 +3615,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7027,
+   "ssim": 0.8215,
    "blank": 0.6827,
-   "gain": 0.063,
+   "gain": 0.4374,
    "tags": []
   },
   {
@@ -3621,9 +3629,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5875,
+   "ssim": 0.723,
    "blank": 0.5345,
-   "gain": 0.1139,
+   "gain": 0.4049,
    "tags": []
   },
   {
@@ -3635,9 +3643,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6307,
+   "ssim": 0.774,
    "blank": 0.5012,
-   "gain": 0.2596,
+   "gain": 0.5469,
    "tags": []
   },
   {
@@ -3649,9 +3657,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4506,
+   "ssim": 0.612,
    "blank": 0.4572,
-   "gain": -0.0122,
+   "gain": 0.2852,
    "tags": []
   },
   {
@@ -3663,9 +3671,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7209,
+   "ssim": 0.8139,
    "blank": 0.5872,
-   "gain": 0.3239,
+   "gain": 0.5492,
    "tags": []
   },
   {
@@ -3691,9 +3699,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7476,
+   "ssim": 0.8879,
    "blank": 0.762,
-   "gain": -0.0605,
+   "gain": 0.529,
    "tags": []
   },
   {
@@ -3705,9 +3713,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.891,
+   "ssim": 0.9877,
    "blank": 0.9215,
-   "gain": -0.3885,
+   "gain": 0.8433,
    "tags": []
   },
   {
@@ -3719,9 +3727,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6203,
+   "ssim": 0.9657,
    "blank": 0.7417,
-   "gain": -0.47,
+   "gain": 0.8672,
    "tags": []
   },
   {
@@ -3747,9 +3755,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7047,
+   "ssim": 0.7449,
    "blank": 0.6353,
-   "gain": 0.1903,
+   "gain": 0.3005,
    "tags": []
   },
   {
@@ -3761,9 +3769,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9181,
+   "ssim": 0.9859,
    "blank": 0.9432,
-   "gain": -0.4419,
+   "gain": 0.7518,
    "tags": []
   },
   {
@@ -3775,9 +3783,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8837,
+   "ssim": 0.9699,
    "blank": 0.6212,
-   "gain": 0.693,
+   "gain": 0.9205,
    "tags": []
   },
   {
@@ -3789,9 +3797,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8562,
+   "ssim": 0.9588,
    "blank": 0.5099,
-   "gain": 0.7066,
+   "gain": 0.9159,
    "tags": []
   },
   {
@@ -3803,9 +3811,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7491,
+   "ssim": 0.9746,
    "blank": 0.6714,
-   "gain": 0.2365,
+   "gain": 0.9227,
    "tags": []
   },
   {
@@ -3817,9 +3825,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9241,
+   "ssim": 0.9888,
    "blank": 0.9482,
-   "gain": -0.4653,
+   "gain": 0.7838,
    "tags": []
   },
   {
@@ -3831,9 +3839,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6837,
+   "ssim": 0.9401,
    "blank": 0.6804,
-   "gain": 0.0103,
+   "gain": 0.8126,
    "tags": []
   },
   {
@@ -3845,9 +3853,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7587,
+   "ssim": 0.9366,
    "blank": 0.4421,
-   "gain": 0.5675,
+   "gain": 0.8864,
    "tags": []
   },
   {
@@ -3859,9 +3867,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5447,
+   "ssim": 0.6696,
    "blank": 0.4887,
-   "gain": 0.1095,
+   "gain": 0.3538,
    "tags": []
   },
   {
@@ -3873,9 +3881,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6098,
+   "ssim": 0.8992,
    "blank": 0.5514,
-   "gain": 0.1302,
+   "gain": 0.7753,
    "tags": []
   },
   {
@@ -3887,9 +3895,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.904,
+   "ssim": 0.8711,
    "blank": 0.6267,
-   "gain": 0.7428,
+   "gain": 0.6547,
    "tags": []
   },
   {
@@ -3901,9 +3909,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9451,
+   "ssim": 0.9566,
    "blank": 0.9631,
-   "gain": -0.4878,
+   "gain": -0.1762,
    "tags": []
   },
   {
@@ -3915,9 +3923,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7752,
+   "ssim": 0.9785,
    "blank": 0.6996,
-   "gain": 0.2517,
+   "gain": 0.9284,
    "tags": []
   },
   {
@@ -3929,9 +3937,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7995,
+   "ssim": 0.8949,
    "blank": 0.7377,
-   "gain": 0.2356,
+   "gain": 0.5993,
    "tags": []
   },
   {
@@ -3943,9 +3951,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.751,
+   "ssim": 0.9596,
    "blank": 0.8354,
-   "gain": -0.5128,
+   "gain": 0.7546,
    "tags": []
   },
   {
@@ -3971,9 +3979,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.7104,
+   "ssim": 0.7339,
    "blank": 0.4888,
-   "gain": 0.4335,
+   "gain": 0.4795,
    "tags": [
     "not-drawn"
    ]
@@ -3987,9 +3995,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9044,
+   "ssim": 0.9856,
    "blank": 0.7243,
-   "gain": 0.6532,
+   "gain": 0.9478,
    "tags": []
   },
   {
@@ -4001,9 +4009,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.6051,
+   "ssim": 0.6672,
    "blank": 0.5921,
-   "gain": 0.0319,
+   "gain": 0.1841,
    "tags": [
     "not-drawn"
    ]
@@ -4017,9 +4025,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8133,
+   "ssim": 0.9712,
    "blank": 0.3673,
-   "gain": 0.7049,
+   "gain": 0.9545,
    "tags": []
   },
   {
@@ -4031,9 +4039,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.7291,
+   "ssim": 0.8006,
    "blank": 0.7095,
-   "gain": 0.0675,
+   "gain": 0.3136,
    "tags": [
     "not-drawn"
    ]
@@ -4047,9 +4055,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.781,
+   "ssim": 0.9698,
    "blank": 0.6556,
-   "gain": 0.3641,
+   "gain": 0.9123,
    "tags": []
   },
   {
@@ -4061,9 +4069,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8493,
+   "ssim": 0.9704,
    "blank": 0.7764,
-   "gain": 0.326,
+   "gain": 0.8676,
    "tags": []
   },
   {
@@ -4075,9 +4083,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9462,
+   "ssim": 0.9588,
    "blank": 0.9636,
-   "gain": -0.478,
+   "gain": -0.1319,
    "tags": []
   },
   {
@@ -4089,9 +4097,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5436,
+   "ssim": 0.7876,
    "blank": 0.5177,
-   "gain": 0.0537,
+   "gain": 0.5596,
    "tags": []
   },
   {
@@ -4103,9 +4111,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7512,
+   "ssim": 0.7493,
    "blank": 0.5005,
-   "gain": 0.5019,
+   "gain": 0.4981,
    "tags": []
   },
   {
@@ -4117,9 +4125,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.683,
+   "ssim": 0.9292,
    "blank": 0.6619,
-   "gain": 0.0624,
+   "gain": 0.7906,
    "tags": []
   },
   {
@@ -4131,9 +4139,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6682,
+   "ssim": 0.9181,
    "blank": 0.6644,
-   "gain": 0.0113,
+   "gain": 0.756,
    "tags": []
   },
   {
@@ -4145,9 +4153,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6885,
+   "ssim": 0.9589,
    "blank": 0.6621,
-   "gain": 0.0781,
+   "gain": 0.8784,
    "tags": []
   },
   {
@@ -4159,9 +4167,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9055,
+   "ssim": 0.9707,
    "blank": 0.4389,
-   "gain": 0.8316,
+   "gain": 0.9478,
    "tags": []
   },
   {
@@ -4173,9 +4181,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9463,
+   "ssim": 0.9874,
    "blank": 0.8739,
-   "gain": 0.5741,
+   "gain": 0.9001,
    "tags": []
   },
   {
@@ -4187,9 +4195,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9737,
+   "ssim": 0.9917,
    "blank": 0.8306,
-   "gain": 0.8447,
+   "gain": 0.951,
    "tags": []
   },
   {
@@ -4201,9 +4209,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7165,
+   "ssim": 0.7224,
    "blank": 0.5974,
-   "gain": 0.2958,
+   "gain": 0.3105,
    "tags": []
   },
   {
@@ -4261,9 +4269,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9595,
+   "ssim": 0.9984,
    "blank": 0.9401,
-   "gain": 0.3239,
+   "gain": 0.9733,
    "tags": []
   },
   {
@@ -4317,9 +4325,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9621,
+   "ssim": 0.9779,
    "blank": 0.9014,
-   "gain": 0.6156,
+   "gain": 0.7759,
    "tags": []
   },
   {
@@ -4363,9 +4371,9 @@
     "Graphik"
    ],
    "notDrawn": 0,
-   "ssim": 0.9758,
+   "ssim": 0.9906,
    "blank": 0.9397,
-   "gain": 0.5987,
+   "gain": 0.8441,
    "tags": [
     "font-missing"
    ]
@@ -4393,9 +4401,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9826,
+   "ssim": 0.9909,
    "blank": 0.9659,
-   "gain": 0.4897,
+   "gain": 0.7331,
    "tags": []
   },
   {
@@ -4469,9 +4477,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9787,
+   "ssim": 0.9907,
    "blank": 0.9738,
-   "gain": 0.187,
+   "gain": 0.645,
    "tags": []
   },
   {
@@ -4735,9 +4743,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7839,
+   "ssim": 0.8838,
    "blank": 0.7294,
-   "gain": 0.2014,
+   "gain": 0.5706,
    "tags": []
   },
   {
@@ -4749,9 +4757,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9549,
+   "ssim": 0.9785,
    "blank": 0.7384,
-   "gain": 0.8276,
+   "gain": 0.9178,
    "tags": []
   },
   {
@@ -4791,9 +4799,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6996,
+   "ssim": 0.9155,
    "blank": 0.6486,
-   "gain": 0.1451,
+   "gain": 0.7595,
    "tags": []
   },
   {
@@ -4903,9 +4911,9 @@
    },
    "missingFonts": [],
    "notDrawn": 1,
-   "ssim": 0.7415,
+   "ssim": 0.7427,
    "blank": 0.3469,
-   "gain": 0.6042,
+   "gain": 0.606,
    "tags": [
     "not-drawn"
    ]
@@ -4961,9 +4969,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6164,
+   "ssim": 0.6559,
    "blank": 0.5703,
-   "gain": 0.1073,
+   "gain": 0.1992,
    "tags": []
   },
   {
@@ -4989,9 +4997,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.4253,
+   "ssim": 0.5055,
    "blank": 0.4645,
-   "gain": -0.0732,
+   "gain": 0.0766,
    "tags": []
   },
   {
@@ -5087,9 +5095,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6552,
+   "ssim": 0.7714,
    "blank": 0.6455,
-   "gain": 0.0274,
+   "gain": 0.3551,
    "tags": []
   },
   {
@@ -5101,9 +5109,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5725,
+   "ssim": 0.7729,
    "blank": 0.5225,
-   "gain": 0.1047,
+   "gain": 0.5244,
    "tags": []
   },
   {
@@ -5129,9 +5137,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6949,
+   "ssim": 0.8195,
    "blank": 0.7075,
-   "gain": -0.0431,
+   "gain": 0.3829,
    "tags": []
   },
   {
@@ -5185,9 +5193,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.75,
+   "ssim": 0.7101,
    "blank": 0.7209,
-   "gain": 0.1043,
+   "gain": -0.0387,
    "tags": []
   },
   {
@@ -5535,9 +5543,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.976,
+   "ssim": 0.9887,
    "blank": 0.8815,
-   "gain": 0.7975,
+   "gain": 0.9046,
    "tags": []
   },
   {
@@ -5549,9 +5557,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9907,
+   "ssim": 0.9995,
    "blank": 0.9636,
-   "gain": 0.7445,
+   "gain": 0.9863,
    "tags": []
   },
   {
@@ -5563,9 +5571,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9245,
+   "ssim": 0.99,
    "blank": 0.9263,
-   "gain": -0.0244,
+   "gain": 0.8643,
    "tags": []
   },
   {
@@ -5591,9 +5599,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9322,
+   "ssim": 0.9924,
    "blank": 0.9184,
-   "gain": 0.1691,
+   "gain": 0.9069,
    "tags": []
   },
   {
@@ -5605,9 +5613,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9508,
+   "ssim": 0.9963,
    "blank": 0.9315,
-   "gain": 0.2818,
+   "gain": 0.946,
    "tags": []
   },
   {
@@ -5647,9 +5655,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9475,
+   "ssim": 0.9938,
    "blank": 0.9439,
-   "gain": 0.0642,
+   "gain": 0.8895,
    "tags": []
   },
   {
@@ -5661,9 +5669,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9938,
+   "ssim": 0.9968,
    "blank": 0.9045,
-   "gain": 0.9351,
+   "gain": 0.9665,
    "tags": []
   },
   {
@@ -5675,9 +5683,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8978,
+   "ssim": 0.9882,
    "blank": 0.8568,
-   "gain": 0.2863,
+   "gain": 0.9176,
    "tags": []
   },
   {
@@ -5823,9 +5831,9 @@
     "Andale Mono"
    ],
    "notDrawn": 0,
-   "ssim": 0.3912,
+   "ssim": 0.4691,
    "blank": 0.3936,
-   "gain": -0.004,
+   "gain": 0.1245,
    "tags": [
     "font-missing"
    ]
@@ -5853,9 +5861,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9923,
+   "ssim": 0.9945,
    "blank": 0.9499,
-   "gain": 0.8463,
+   "gain": 0.8902,
    "tags": []
   },
   {
@@ -5897,9 +5905,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9388,
+   "ssim": 0.9836,
    "blank": 0.8874,
-   "gain": 0.4565,
+   "gain": 0.8544,
    "tags": []
   },
   {
@@ -5911,9 +5919,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9543,
+   "ssim": 0.9922,
    "blank": 0.9025,
-   "gain": 0.5313,
+   "gain": 0.92,
    "tags": []
   },
   {
@@ -5955,9 +5963,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.96,
+   "ssim": 0.9772,
    "blank": 0.8457,
-   "gain": 0.7408,
+   "gain": 0.8522,
    "tags": []
   },
   {
@@ -5969,9 +5977,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9642,
+   "ssim": 0.9901,
    "blank": 0.9046,
-   "gain": 0.6247,
+   "gain": 0.8962,
    "tags": []
   },
   {
@@ -6011,9 +6019,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9219,
+   "ssim": 0.9303,
    "blank": 0.7961,
-   "gain": 0.617,
+   "gain": 0.6582,
    "tags": []
   },
   {
@@ -6081,9 +6089,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.902,
+   "ssim": 0.9024,
    "blank": 0.857,
-   "gain": 0.3147,
+   "gain": 0.3175,
    "tags": []
   },
   {
@@ -6095,9 +6103,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9222,
+   "ssim": 0.9202,
    "blank": 0.9157,
-   "gain": 0.0771,
+   "gain": 0.0534,
    "tags": []
   },
   {
@@ -6109,9 +6117,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9756,
+   "ssim": 0.9773,
    "blank": 0.9085,
-   "gain": 0.7333,
+   "gain": 0.7519,
    "tags": []
   },
   {
@@ -6137,9 +6145,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.6083,
+   "ssim": 0.8737,
    "blank": 0.7362,
-   "gain": -0.4848,
+   "gain": 0.5212,
    "tags": []
   },
   {
@@ -6169,9 +6177,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9921,
+   "ssim": 0.9984,
    "blank": 0.9624,
-   "gain": 0.7899,
+   "gain": 0.9574,
    "tags": []
   },
   {
@@ -6183,9 +6191,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8459,
+   "ssim": 0.9644,
    "blank": 0.8257,
-   "gain": 0.1159,
+   "gain": 0.7958,
    "tags": []
   },
   {
@@ -6197,9 +6205,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9161,
+   "ssim": 0.9505,
    "blank": 0.9,
-   "gain": 0.161,
+   "gain": 0.505,
    "tags": []
   },
   {
@@ -6211,9 +6219,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9921,
+   "ssim": 0.9984,
    "blank": 0.9624,
-   "gain": 0.7899,
+   "gain": 0.9574,
    "tags": []
   },
   {
@@ -6225,9 +6233,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8459,
+   "ssim": 0.9644,
    "blank": 0.8257,
-   "gain": 0.1159,
+   "gain": 0.7958,
    "tags": []
   },
   {
@@ -6239,9 +6247,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9161,
+   "ssim": 0.9505,
    "blank": 0.9,
-   "gain": 0.161,
+   "gain": 0.505,
    "tags": []
   },
   {
@@ -6253,9 +6261,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9921,
+   "ssim": 0.9984,
    "blank": 0.9624,
-   "gain": 0.7899,
+   "gain": 0.9574,
    "tags": []
   },
   {
@@ -6267,9 +6275,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.8459,
+   "ssim": 0.9644,
    "blank": 0.8257,
-   "gain": 0.1159,
+   "gain": 0.7958,
    "tags": []
   },
   {
@@ -6281,9 +6289,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9161,
+   "ssim": 0.9505,
    "blank": 0.9,
-   "gain": 0.161,
+   "gain": 0.505,
    "tags": []
   },
   {
@@ -6313,9 +6321,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9832,
+   "ssim": 0.9953,
    "blank": 0.8854,
-   "gain": 0.8534,
+   "gain": 0.959,
    "tags": []
   },
   {
@@ -6327,9 +6335,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9453,
+   "ssim": 0.9891,
    "blank": 0.9123,
-   "gain": 0.3763,
+   "gain": 0.8757,
    "tags": []
   },
   {
@@ -6383,9 +6391,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9582,
+   "ssim": 0.9799,
    "blank": 0.8039,
-   "gain": 0.7868,
+   "gain": 0.8975,
    "tags": []
   },
   {
@@ -6397,9 +6405,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9233,
+   "ssim": 0.9517,
    "blank": 0.923,
-   "gain": 0.0039,
+   "gain": 0.3727,
    "tags": []
   },
   {
@@ -6439,9 +6447,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9357,
+   "ssim": 0.9543,
    "blank": 0.9069,
-   "gain": 0.3093,
+   "gain": 0.5091,
    "tags": []
   },
   {
@@ -6665,9 +6673,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.7163,
+   "ssim": 0.7691,
    "blank": 0.7036,
-   "gain": 0.0428,
+   "gain": 0.221,
    "tags": []
   },
   {
@@ -6709,9 +6717,9 @@
     "Aptos"
    ],
    "notDrawn": 0,
-   "ssim": 0.8286,
+   "ssim": 0.8687,
    "blank": 0.871,
-   "gain": -0.3287,
+   "gain": -0.0178,
    "tags": [
     "font-missing"
    ]
@@ -7077,9 +7085,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9252,
+   "ssim": 0.96,
    "blank": 0.9388,
-   "gain": -0.2222,
+   "gain": 0.3464,
    "tags": []
   },
   {
@@ -7177,9 +7185,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9426,
+   "ssim": 0.9752,
    "blank": 0.9293,
-   "gain": 0.1881,
+   "gain": 0.6492,
    "tags": []
   },
   {
@@ -7347,9 +7355,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.5908,
+   "ssim": 0.621,
    "blank": 0.6974,
-   "gain": -0.3523,
+   "gain": -0.2525,
    "tags": []
   },
   {
@@ -7559,9 +7567,9 @@
     "Work Sans Light"
    ],
    "notDrawn": 0,
-   "ssim": 0.9618,
+   "ssim": 0.9687,
    "blank": 0.9694,
-   "gain": -0.2484,
+   "gain": -0.0229,
    "tags": [
     "font-missing"
    ]
@@ -7779,9 +7787,9 @@
    },
    "missingFonts": [],
    "notDrawn": 0,
-   "ssim": 0.9599,
+   "ssim": 0.992,
    "blank": 0.9696,
-   "gain": -0.3191,
+   "gain": 0.7368,
    "tags": []
   },
   {

@@ -37,7 +37,7 @@ in every total.
 
 ## Results
 
-Measured on 2026-11-25 with PowerPoint 16.0 and Edge 158.0.4370.33 on
+Measured on 2026-12-01 with PowerPoint 16.0 (exported on 2026-11-25) and Edge 158.0.4370.45 on
 Windows 11, over `scores.json` in this folder.
 
 | | Count |
@@ -53,13 +53,13 @@ Windows 11, over `scores.json` in this folder.
 | Measure | All slides | Untagged | `not-drawn` | `font-missing` |
 | --- | ---: | ---: | ---: | ---: |
 | Slides with a gain | 531 | 469 | 54 | 14 |
-| Median gain | 0.41 | 0.45 | 0.09 | 0.48 |
-| 10th percentile gain | -0.02 | 0.00 | -0.23 | -0.25 |
+| Median gain | 0.61 | 0.66 | 0.13 | 0.48 |
+| 10th percentile gain | 0.12 | 0.24 | -0.21 | -0.02 |
 
 A slide can carry both tags, so the last three columns add up to more than
-531. Over all 531 slides the gain quartiles are 0.11, 0.41 and 0.75, and the
-90th percentile is 0.95. 63 slides score below their empty slide. The median
-SSIM is 0.88 against 0.74 for the empty slides.
+531. Over all 531 slides the gain quartiles are 0.35, 0.61 and 0.87, and the
+90th percentile is 0.96. 25 slides score below their empty slide. The median
+SSIM is 0.93 against 0.74 for the empty slides.
 
 Of PowerPoint's 3,130 text lines, the reader wrote 2,992 (95.6%) the same way
 on one line. 62 slides have at least one line that differs.
@@ -76,14 +76,14 @@ PowerPoint could not export these decks, so they are not scored:
 | --- | ---: | ---: | --- |
 | libreoffice/smartart-chevron.pptx | 1 | -0.61 | SmartArt is shown as a labelled box |
 | libreoffice/chart_pt_color_bg1.pptx | 1 | -0.54 | a chart is shown as a labelled box |
-| poi/at.ecodesign…elektronik.pptx | 19 | -0.51 | all text is drawn about 20 pixels lower than in PowerPoint |
 | libreoffice/activex_checkbox.pptx | 1 | -0.50 | an ActiveX control is shown as a labelled box |
-| poi/at.ecodesign…elektronik.pptx | 16 | -0.49 | as slide 19 |
-| poi/table_test2.pptx | 1 | -0.48 | vertical text in table cells is drawn horizontally, so rows grow; the header text is black instead of white |
-| poi/at.ecodesign…elektronik.pptx | 28 | -0.48 | as slide 19 |
-| poi/at.ecodesign…elektronik.pptx | 3 | -0.47 | as slide 19 |
-| poi/at.ecodesign…elektronik.pptx | 10 | -0.47 | as slide 19 |
-| poi/at.ecodesign…elektronik.pptx | 6 | -0.44 | as slide 19 |
+| libreoffice/numfmt.pptx | 3 | -0.40 | the only text is a date field: PowerPoint shows the day of its export, the reader the date saved in the file |
+| libreoffice/rightToLeftParagraph.pptx | 1 | -0.27 | one short line on an empty slide, drawn a few pixels away |
+| libreoffice/fill-color-list.pptx | 1 | -0.25 | SmartArt is shown as a labelled box |
+| libreoffice/font-scale.pptx | 1 | -0.25 | a word wider than its box goes under its bullet instead of beside it |
+| poi/bug54570.pptx | 1 | -0.23 | an embedded object is shown as a labelled box |
+| libreoffice/smartart1.pptx | 1 | -0.21 | SmartArt is shown as a labelled box |
+| poi/LIBRE_OFFICE-100610-0.pptx | 8 | -0.20 | two charts are shown as labelled boxes |
 
 The fonts missing on the measuring PC were Monaco, Plain, Graphik,
 Andale Mono, 等线 (DengXian), Aptos, Work Sans Light and Labil Grotesk 50.
