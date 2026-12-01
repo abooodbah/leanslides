@@ -240,6 +240,9 @@ test("paging through a deck of pictures with the memory walker", async (t) => {
       // and the stage. Each picture resource is a little larger than its
       // bytes.
       const kept = Math.ceil((2 * RELEASE_MARGIN + strip.height) / strip.pitch) + 2;
+      // With a taller window or smaller thumbnails the margin could hold the
+      // whole deck, and the bound would say nothing.
+      assert.ok(kept <= SLIDES / 2, `${kept} of ${SLIDES} thumbnails fit in the release margin; the bound would not test anything`);
       const bound = 1 + kept * pictureEachMiB * 1.1;
       assert.ok(more.pictures <= bound,
         `${more.pictures} MiB of picture resources stay after a collection; at most ${kept} pictures of ` +
