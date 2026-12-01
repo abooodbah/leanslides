@@ -120,4 +120,11 @@ with one cell per grid column. A cell is
 `{"span": 1, "rowSpan": 1, "fill": Fill, "borders": {"l": Line, "r": Line,
 "t": Line, "b": Line}, "margins": [l, t, r, b], "anchor": "t", "text": TextBody}`;
 cells covered by another cell's span are `{"merged": true}`. The table style
-(first row, banded rows, and so on) is already applied.
+(first row, banded rows, and so on) is already applied. A cell's text takes
+its runs' own properties first, then the table style's parts, a later part
+over an earlier one in this order: the whole table, row bands, column
+bands, last column, first column, last row, first row; within a part, its
+own colour over its font reference's. Then come the presentation's text
+styles and the theme. The cell text's `vert` is the cell's `tcPr` `vert`
+when it has one, and the reader draws such a cell's text down the cell
+without changing the row's height.
