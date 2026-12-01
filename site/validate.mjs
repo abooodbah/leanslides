@@ -360,12 +360,15 @@ const allowedNumbers = new Set([
   "10", "11",
   // ZIP size, about 0.9 MB (907,437 bytes measured with the static runtimes).
   "0.9",
-  // Fidelity, 2026-11-25, against PowerPoint 16.0: 550 slides from 145 decks;
-  // 2,992 of 3,130 text lines (95.6%); median SSIM 0.88 against 0.74; median
-  // gain 0.41; 63 of 531 slides below their empty slide; text about 20 px lower.
-  "2026", "25", "16.0", "550", "145", "3,130", "2,992", "95.6", "0.88", "0.74", "0.41", "63", "531", "20",
+  // Fidelity, 2026-12-01, against PowerPoint 16.0: 550 slides from 145 decks;
+  // 2,992 of 3,130 text lines (95.6%); median SSIM 0.93 against 0.74; median
+  // gain 0.61; 25 of 531 slides below their empty slide.
+  "2026", "25", "16.0", "550", "145", "3,130", "2,992", "95.6", "0.93", "0.74", "0.61", "531",
   // Start-up and memory, 2026-11-25, WebView2 158, medians of 10 launches.
-  "158", "114", "424", "89.4", "23", "0.9", "455", "99.0", "240", "46", "513", "150.8", "294.4", "523",
+  "158", "114", "424", "89.4", "23", "0.9", "455", "99.0", "240", "46", "513", "150.8",
+  // Memory 30 s after paging through the large deck 1, 5 and 10 times,
+  // 2026-12-01, one launch each.
+  "193.8", "201.9", "213.0", "12", "01",
   // The tab shortcuts Ctrl+1 to Ctrl+9.
   "1", "9",
   // The audience list markers.
