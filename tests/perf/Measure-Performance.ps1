@@ -39,6 +39,11 @@ param(
 # Each figure is the median of -Runs launches. Only processes in the tree of
 # the launched LeanSlides are closed; nothing is stopped by name.
 #
+# The walk cases need Node 22 or newer, and the LeanSlides window must stay
+# visible (not minimised or covered by a locked screen) while the walker
+# walks: it waits for a frame with requestAnimationFrame, which does not run
+# in a hidden window.
+#
 #   powershell -File tests/perf/Measure-Performance.ps1 [-ExePath build\Release\LeanSlides.exe] [-Runs 10]
 
 Set-StrictMode -Version Latest

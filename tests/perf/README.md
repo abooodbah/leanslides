@@ -16,7 +16,11 @@ It writes `artifacts/perf-windows/perf-windows.json` (every launch) and
 `perf-windows.md` (the medians). The first run writes the large deck to
 `artifacts/perf-windows/large.pptx` with `make-perf-deck.py`. `package.json`
 asks for Node 20 or newer; the walk cases need Node 22 or newer, for the
-WebSocket that `visit-slides.mjs` uses.
+WebSocket that `visit-slides.mjs` uses, and `visit-slides.mjs` and
+`measure-walks.mjs` stop with a message on an older Node. Keep the
+LeanSlides window visible while a walk runs (not minimised, the screen not
+locked): the walker waits for each slide's frame with
+`requestAnimationFrame`, which does not run in a hidden window.
 
 ## What is measured
 

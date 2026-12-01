@@ -6,7 +6,9 @@
 // with
 //   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=PORT
 // The keys are sent to the page through the DevTools protocol, not to the
-// desktop, so nothing else on the screen receives them. Prints one JSON line,
+// desktop, so nothing else on the screen receives them. The window must stay
+// visible during the walk: the wait for a frame uses requestAnimationFrame,
+// which does not run in a minimised or hidden window. Prints one JSON line,
 // {"slides": n, "walks": w, "ms": total time, "msPerSlide": page time}, and
 // exits 1 if it could not walk.
 //
@@ -20,6 +22,11 @@
 //
 //   node tests/perf/visit-slides.mjs PORT [WALKS]
 import { browserWebSocket, connectCdp, pressKey, sleep, slidePainted } from "./headless.mjs";
+
+if (Number(process.versions.node.split(".")[0]) < 22) {
+  console.error(`visit-slides.mjs needs Node 22 or newer (for its WebSocket); this is Node ${process.versions.node}.`);
+  process.exit(2);
+}
 
 const port = Number(process.argv[2]);
 const walks = Number(process.argv[3] || 1);

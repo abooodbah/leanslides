@@ -43,6 +43,10 @@ const option = (name, fallback) => {
   return index >= 0 && index + 1 < args.length ? args[index + 1] : fallback;
 };
 if (process.platform !== "linux") throw new Error("measure-walks.mjs reads /proc; on Windows use Measure-Performance.ps1.");
+if (Number(process.versions.node.split(".")[0]) < 22) {
+  console.error(`measure-walks.mjs needs Node 22 or newer (for the walker's WebSocket); this is Node ${process.versions.node}.`);
+  process.exit(2);
+}
 const walkCounts = option("--walks", "1,5,10").split(",").map(Number).filter((n) => n > 0);
 const runs = Number(option("--runs", "3"));
 const afterSeconds = Number(option("--after", "30"));
