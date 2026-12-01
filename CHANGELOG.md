@@ -19,10 +19,26 @@ All notable changes to LeanSlides are listed here. The format follows
   the figure 30 seconds after. The earlier walker attached through
   Playwright, which turns on the DevTools Network domain, and in headless
   Chromium on Linux the copies of pictures that keeps were most of the
-  growth after one and five walks. It is the likely cause of the Windows
-  figures as well, which are to be measured again.
+  growth after one and five walks. On Windows the new walker gave 193.8 MiB
+  after one walk, 201.9 after five and 213.0 after ten (one launch each);
+  the earlier one gave 294.4 after one and 523 after five.
   `tests/perf/measure-walks.mjs` measures the same way in headless Chromium
   on Linux.
+
+### Fixed
+
+- Vertical text in table cells (`vert`, `vert270` and the other vertical
+  directions) is drawn down the cell, and the row keeps its height. It was
+  drawn across, which made rows grow: the table on the first slide of
+  `poi/table_test2.pptx` was 395.7 points tall, and is now 258.2 points
+  against PowerPoint's 253.13.
+- Table text takes the table style's colour: the header row of a "Medium
+  Style 2" table is white, not black. A part of a table style that
+  sets only bold no longer drops the colour the whole table sets.
+- Text whose first paragraph has space before it was drawn lower than in
+  PowerPoint by that space, up to 24 points in the public test decks.
+  PowerPoint puts no space above the first paragraph of a text box;
+  LeanSlides now leaves it out there and in table cells.
 
 ## [0.1.1] - 2026-11-25
 

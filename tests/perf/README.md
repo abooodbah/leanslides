@@ -91,9 +91,22 @@ These figures were taken with the earlier method: the settled sample, and an
 earlier `visit-slides.mjs` that attached to the page through Playwright and
 moved on as soon as each slide was in the page, without waiting for it to
 be painted. With that walker one walk through the 240 slides took 4.8 s
-(median of 10), about 20 ms a slide. The two walk rows are to be measured
-again with the method above; the next section gives the likely cause of
-what they add.
+(median of 10), about 20 ms a slide. The next section gives the likely cause
+of what they add.
+
+The walk rows were measured again with the method above on 2026-12-01 on the
+same laptop (WebView2 158.0.4370.45), one launch each, with other programs
+running:
+
+| Case | Page time a slide | Peak during walk | Memory 30 s after | Settled memory |
+| --- | ---: | ---: | ---: | ---: |
+| large, after every slide | 33.5 ms | 213.7 MiB | 193.8 MiB | 219.0 MiB |
+| large, after five walks | 298.8 ms | 234.8 MiB | 201.9 MiB | 202.9 MiB |
+| large, after ten walks | 35.5 ms | 251.3 MiB | 213.0 MiB | 212.3 MiB |
+
+30 seconds after, five walks are 4.2 percent above one walk and ten are 9.9
+percent above. The page time of the five-walk launch is not explained; the
+other two launches do not show it.
 
 ## Memory while paging
 
@@ -126,8 +139,9 @@ grow the renderer during the walk.
 
 These are figures for the reader in a browser, served over HTTP. On Windows
 the page is served through WebView2's `WebResourceRequested`, so the
-earlier walker is the likely cause of the Windows rows, not a measured one,
-until they are measured again with the method above.
+earlier walker is the likely cause of the Windows rows, not a measured one:
+the new walker's rows above are far lower, but the two walkers were not run
+side by side on the same day.
 
 The decoded pictures are not part of the growth. Chromium keeps them in
 discardable shared memory, about 450 MiB for the large deck on Linux, which

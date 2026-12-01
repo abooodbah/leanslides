@@ -101,33 +101,24 @@ The method is in [tests/perf/README.md](tests/perf/README.md).
 | 3 slides, 8 KB | 115 ms | 450 ms | 91.9 MiB |
 | 23 slides, 0.9 MB | 115 ms | 455 ms | 99.0 MiB |
 | 240 slides with a picture each, 46 MB | 124 ms | 513 ms | 150.8 MiB |
-| the same, after paging through every slide | | | 294.4 MiB |
+| the same, after paging through every slide | | | 193.8 MiB |
 
-The last row was measured with an earlier walker that attached to the page
-through Playwright, did not wait for each slide to be painted, and was
-sampled before Chromium had collected the garbage of the walk. In headless
-Chromium on Linux most of what such a walk adds came from that walker, which
-is the likely cause here too until the row is measured again. Memory after
-paging is now taken 30 seconds after the walk ends, as
-[tests/perf/README.md](tests/perf/README.md) describes.
+The last row is one launch on 2026-12-01, 30 seconds after the last slide.
+After five walks through the same deck it was 201.9 MiB and after ten
+213.0 MiB, one launch each. An earlier walker attached to the page through
+Playwright and was sampled sooner; it gave 294.4 MiB after one walk and
+523 MiB after five. [tests/perf/README.md](tests/perf/README.md) describes
+both.
 
 ## Known gaps
 
 - Charts, SmartArt, ActiveX controls, video, audio, 3D models, and ink are
   not drawn (see above).
-- In some decks all text is drawn about 20 pixels lower than in PowerPoint.
-- Vertical text in table cells is drawn horizontally, and some table-style
-  header text has the wrong colour.
 - Double and triple (compound) lines are drawn as one line.
 - A font the deck asks for that is not installed is replaced by a similar
   one, so line breaks can differ.
 - Animations and transitions are not played; the slide show shows each slide
   in its final state.
-- Memory keeps growing while the same large deck is paged through again and
-  again: 523 MiB after five walks through the 240-picture deck. This was
-  measured with the earlier walker, which is the likely cause; it is to be
-  measured again with the method in
-  [tests/perf/README.md](tests/perf/README.md).
 - Windows only, x64 only. The ZIP is not code-signed.
 
 ## Keyboard
