@@ -103,6 +103,14 @@ The method is in [tests/perf/README.md](tests/perf/README.md).
 | 240 slides with a picture each, 46 MB | 124 ms | 513 ms | 150.8 MiB |
 | the same, after paging through every slide | | | 294.4 MiB |
 
+The last row was measured with an earlier walker that attached to the page
+through Playwright, did not wait for each slide to be painted, and was
+sampled before Chromium had collected the garbage of the walk. In headless
+Chromium on Linux most of what such a walk adds came from that walker, which
+is the likely cause here too until the row is measured again. Memory after
+paging is now taken 30 seconds after the walk ends, as
+[tests/perf/README.md](tests/perf/README.md) describes.
+
 ## Known gaps
 
 - Charts, SmartArt, ActiveX controls, video, audio, 3D models, and ink are
@@ -116,7 +124,10 @@ The method is in [tests/perf/README.md](tests/perf/README.md).
 - Animations and transitions are not played; the slide show shows each slide
   in its final state.
 - Memory keeps growing while the same large deck is paged through again and
-  again: 523 MiB after five walks through the 240-picture deck.
+  again: 523 MiB after five walks through the 240-picture deck. This was
+  measured with the earlier walker, which is the likely cause; it is to be
+  measured again with the method in
+  [tests/perf/README.md](tests/perf/README.md).
 - Windows only, x64 only. The ZIP is not code-signed.
 
 ## Keyboard

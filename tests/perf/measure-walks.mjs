@@ -5,24 +5,27 @@
 //
 // Each launch starts a new headless Chromium with the host's browser
 // arguments, serves the reader and one deck as the Windows host does
-// (headless.mjs), and sends the deck. Recorded per launch:
+// (headless.mjs), and sends the deck. The measuring connection finds the
+// page's renderer and then detaches, so no DevTools client but the walker is
+// attached while the page is walked and measured. Recorded per launch:
 //   - first slide: milliseconds from the "document" message to the drawn
 //     slide 0, measured in the page;
-//   - settled memory: private memory (RssAnon + VmSwap) of the browser and
-//     every process under it, once three samples 500 ms apart agree within
-//     1.5 MiB (at least 3 s, at most 12 s); resident shared memory beside it;
-//   - the renderer's allocators from a memory-infra dump taken after that
-//     (no garbage collection first).
+//   - memory 30 s after (--after): private memory (RssAnon + VmSwap) of the
+//     browser and every process under it, that long after the first slide
+//     or the end of the walk. Chromium collects the garbage of a walk a few
+//     seconds after the page goes quiet, so this is the figure that says
+//     whether memory grows with the walks;
+//   - in the walk cases, the highest private memory during the walk and the
+//     walker's page time a slide (until each slide is painted);
+//   - the settled sample of the earlier figures: once three samples 500 ms apart
+//     agree within 1.5 MiB (at least 3 s, at most 12 s), with resident
+//     shared memory beside it;
+//   - the page's renderer: its private memory 30 s after, and its allocators
+//     from a memory-infra dump taken after that (no garbage collection first).
 // The "after N walks" cases run the walker (visit-slides.mjs, or --walker)
-// once with N walks, sample while it runs for the highest figure, and
-// measure after it has left, as on Windows.
+// once with N walks.
 //
-// With --idle SECONDS, private memory is sampled once more that many seconds
-// after the walk (or the first slide), with nothing but the memory dump in
-// between: Chromium collects the garbage of the walk a few seconds after
-// the page goes quiet, which can be after the settled sample.
-//
-//   node tests/perf/measure-walks.mjs [--walks 1,5,10] [--runs 3] [--idle 30] [--assets DIR] [--walker FILE]
+//   node tests/perf/measure-walks.mjs [--walks 1,5,10] [--runs 3] [--after 30] [--assets DIR] [--walker FILE]
 //     [--inspect PATH] [--out artifacts/perf-linux/walks.json]
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,8 +33,8 @@ import os from "node:os";
 import path from "node:path";
 import { findBrowser, findInspect, loadDeck } from "../reader/fake-host.mjs";
 import {
-  connectCdp, launchBrowser, linuxTreeMemory, openReader, readDeckMedia, rendererAllocators, repository, settledMemory,
-  showDeck, sleep, startHost,
+  connectCdp, launchBrowser, linuxTreeMemory, openReader, pageRendererPid, readDeckMedia, rendererAllocators, repository,
+  settledMemory, showDeck, sleep, startHost,
 } from "./headless.mjs";
 
 const args = process.argv.slice(2);
@@ -42,7 +45,7 @@ const option = (name, fallback) => {
 if (process.platform !== "linux") throw new Error("measure-walks.mjs reads /proc; on Windows use Measure-Performance.ps1.");
 const walkCounts = option("--walks", "1,5,10").split(",").map(Number).filter((n) => n > 0);
 const runs = Number(option("--runs", "3"));
-const idleSeconds = Number(option("--idle", "0"));
+const afterSeconds = Number(option("--after", "30"));
 const assets = path.resolve(option("--assets", path.join(repository, "assets")));
 const walker = path.resolve(option("--walker", path.join(repository, "tests", "perf", "visit-slides.mjs")));
 const inspect = option("--inspect", "") ? path.resolve(option("--inspect", "")) : findInspect();
@@ -83,8 +86,14 @@ function runWalker(port, walks, onSample) {
     child.on("exit", (code) => {
       clearInterval(timer);
       clearTimeout(deadline);
-      if (code === 0) resolve(JSON.parse(output.trim().split("\n").pop()));
-      else reject(new Error(`the walker exited with ${code}: ${output.slice(-600)}`));
+      const last = output.trim().split("\n").pop();
+      if (code !== 0) reject(new Error(`the walker exited with ${code}: ${output.slice(-600)}`));
+      else if (!last) reject(new Error("the walker printed nothing"));
+      else {
+        const walked = JSON.parse(last);
+        if (walked.walks !== walks || !(walked.slides > 1)) reject(new Error(`the walker did not walk: ${last}`));
+        else resolve(walked);
+      }
     });
   });
 }
@@ -97,30 +106,30 @@ async function launch(name, file, walks) {
   try {
     const reader = await openReader(cdp, host.origin);
     const firstSlideMs = await showDeck(reader, host.origin, deck, path.basename(file));
+    const pid = await pageRendererPid(cdp, reader);
+    await cdp.send("Target.detachFromTarget", { sessionId: reader.sessionId });
     let quietSince = Date.now();
+    const sample = () => linuxTreeMemory(browser.pid, pid);
     const record = { name, walks, firstSlideMs: Math.round(firstSlideMs) };
     if (walks) {
       // Memory settles after the deck opens before the walk starts, as the
       // walker on Windows connects only once the first slide is drawn.
-      await settledMemory(() => linuxTreeMemory(browser.pid));
-      let highest = 0;
-      const walked = await runWalker(browser.port, walks, () => {
-        highest = Math.max(highest, linuxTreeMemory(browser.pid).privateMiB);
-      });
+      await settledMemory(sample);
+      let peak = 0;
+      const walked = await runWalker(browser.port, walks, () => { peak = Math.max(peak, sample().privateMiB); });
       quietSince = Date.now();
-      record.walkMs = walked.ms;
-      record.msPerSlide = Math.round(walked.ms / (walked.walks * walked.slides) * 10) / 10;
-      record.highestDuringWalkMiB = highest;
+      Object.assign(record, {
+        walkMs: walked.ms, msPerSlide: walked.msPerSlide ?? null,
+        walkerMsPerSlide: Math.round(walked.ms / (walked.walks * walked.slides) * 10) / 10, peakDuringWalkMiB: peak,
+      });
     }
-    const memory = await settledMemory(() => linuxTreeMemory(browser.pid));
+    const settled = await settledMemory(sample);
+    await sleep(Math.max(0, quietSince + afterSeconds * 1000 - Date.now()));
+    const after = sample();
     Object.assign(record, {
-      settledMiB: memory.privateMiB, sharedMiB: memory.sharedMiB, rendererMiB: memory.rendererPrivateMiB,
-      settled: memory.settled, renderer: await rendererAllocators(cdp, memory.rendererPid),
+      afterMiB: after.privateMiB, rendererAfterMiB: after.rendererPrivateMiB, settledMiB: settled.privateMiB,
+      sharedMiB: settled.sharedMiB, settled: settled.settled, renderer: await rendererAllocators(cdp, pid),
     });
-    if (idleSeconds) {
-      await sleep(Math.max(0, quietSince + idleSeconds * 1000 - Date.now()));
-      record.afterIdleMiB = linuxTreeMemory(browser.pid).privateMiB;
-    }
     return record;
   } finally {
     cdp.close();
@@ -163,32 +172,32 @@ for (const item of cases) {
   for (let run = 0; run < runs; run += 1) {
     const record = await launch(item.name, item.file, item.walks);
     launches.push(record);
-    console.error(`  ${item.name} #${run + 1}: first slide ${record.firstSlideMs} ms, settled ${record.settledMiB} MiB` +
-      (item.walks ? `, ${record.msPerSlide} ms a slide, highest ${record.highestDuringWalkMiB} MiB` : "") +
-      `, buffer partition ${record.renderer.bufferPartition} MiB, Blink heap ${record.renderer.blinkGc} MiB` +
-      (idleSeconds ? `, ${record.afterIdleMiB} MiB after ${idleSeconds} s` : ""));
+    console.error(`  ${item.name} #${run + 1}: first slide ${record.firstSlideMs} ms, ${record.afterMiB} MiB ${afterSeconds} s after` +
+      (item.walks ? `, peak during walk ${record.peakDuringWalkMiB} MiB, page ${record.msPerSlide ?? "-"} ms a slide` : "") +
+      `, settled ${record.settledMiB} MiB, renderer ${record.rendererAfterMiB} MiB, Blink heap ${record.renderer.blinkGc} MiB`);
     await sleep(500);
   }
   const pick = (key) => median(launches.map((record) => record[key]));
   const pickRenderer = (key) => median(launches.map((record) => record.renderer[key]));
   results.push({
     name: item.name, deck: path.basename(item.file), walks: item.walks, runs: launches.length,
-    firstSlideMs: pick("firstSlideMs"), msPerSlide: pick("msPerSlide"), settledMiB: pick("settledMiB"),
-    highestDuringWalkMiB: pick("highestDuringWalkMiB"), afterIdleMiB: pick("afterIdleMiB"), sharedMiB: pick("sharedMiB"),
-    rendererMiB: pick("rendererMiB"),
+    firstSlideMs: pick("firstSlideMs"), msPerSlide: pick("msPerSlide"), walkerMsPerSlide: pick("walkerMsPerSlide"),
+    peakDuringWalkMiB: pick("peakDuringWalkMiB"), afterMiB: pick("afterMiB"), rendererAfterMiB: pick("rendererAfterMiB"),
+    settledMiB: pick("settledMiB"), sharedMiB: pick("sharedMiB"),
     bufferPartitionMiB: pickRenderer("bufferPartition"), blinkHeapMiB: pickRenderer("blinkGc"), mallocMiB: pickRenderer("malloc"),
     decodedImagesMiB: pickRenderer("decodedImages"), unsettled: launches.filter((record) => !record.settled).length, launches,
   });
 }
 
 mkdirSync(path.dirname(outFile), { recursive: true });
-writeFileSync(outFile, JSON.stringify({ machine, assets, walker, runsPerCase: runs, idleSeconds, cases: results }, null, 1));
-const idleColumn = idleSeconds ? ` After ${idleSeconds} s |` : "";
+writeFileSync(outFile, JSON.stringify({ machine, assets, walker, runsPerCase: runs, afterSeconds, cases: results }, null, 1));
+const cell = (value, unit = "") => (value === null || value === undefined ? "" : `${value}${unit}`);
 const lines = [
-  `| Case | First slide | ms a slide | Settled memory |${idleColumn} Shared memory | Renderer | Buffer partition | Blink heap | malloc | Decoded pictures |`,
-  `| --- | ---: | ---: | ---: |${idleSeconds ? " ---: |" : ""} ---: | ---: | ---: | ---: | ---: | ---: |`,
-  ...results.map((r) => `| ${r.name} | ${r.firstSlideMs} ms | ${r.msPerSlide ?? ""} | ${r.settledMiB} MiB |` +
-    `${idleSeconds ? ` ${r.afterIdleMiB} MiB |` : ""} ${r.sharedMiB} MiB | ${r.rendererMiB} MiB | ${r.bufferPartitionMiB} MiB | ` +
-    `${r.blinkHeapMiB} MiB | ${r.mallocMiB} MiB | ${r.decodedImagesMiB} MiB |`),
+  `| Case | First slide | Page time a slide | Peak during walk | Memory ${afterSeconds} s after | Renderer ${afterSeconds} s after | ` +
+    "Settled memory (earlier method) | Shared memory | Buffer partition | Blink heap | Decoded pictures |",
+  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+  ...results.map((r) => `| ${r.name} | ${cell(r.firstSlideMs, " ms")} | ${cell(r.msPerSlide, " ms")} | ${cell(r.peakDuringWalkMiB, " MiB")} | ` +
+    `${cell(r.afterMiB, " MiB")} | ${cell(r.rendererAfterMiB, " MiB")} | ${cell(r.settledMiB, " MiB")} | ${cell(r.sharedMiB, " MiB")} | ` +
+    `${cell(r.bufferPartitionMiB, " MiB")} | ${cell(r.blinkHeapMiB, " MiB")} | ${cell(r.decodedImagesMiB, " MiB")} |`),
 ];
 console.log(lines.join("\n"));
