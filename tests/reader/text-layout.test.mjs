@@ -67,7 +67,7 @@ function drawnParagraphs(number) {
   });
 }
 
-test("the first paragraph of a text body has no space before, as in PowerPoint", async () => {
+test("the first paragraph of a text body, in a shape or a table cell, has no space before it", async () => {
   const inch = 914400;
   const model = {
     index: 0, w: 12192000, h: 6858000, background: { type: "solid", color: "#ffffff" },

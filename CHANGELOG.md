@@ -4,6 +4,15 @@ All notable changes to LeanSlides are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Text whose first paragraph has space before it was drawn lower than in
+  PowerPoint by that space, up to 24 points in the public test decks.
+  PowerPoint puts no space above the first paragraph of a text box;
+  LeanSlides now leaves it out there and in table cells.
+
 ## [0.1.1] - 2026-11-25
 
 ### Fixed
