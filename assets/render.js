@@ -526,6 +526,24 @@
     return px(width) + " " + style + " " + cssColor(line.color, line.alpha);
   }
 
+  // Text that runs down a cell fills the cell inside its margins without
+  // setting the row's height: its lines are as long as the cell is tall and
+  // follow one another across it.
+  function verticalCell(td, body, cell, margins) {
+    td.style.position = "relative";
+    var style = body.style;
+    style.position = "absolute";
+    style.left = px(pt(margins[0]));
+    style.top = px(pt(margins[1]));
+    style.right = px(pt(margins[2]));
+    style.bottom = px(pt(margins[3]));
+    style.display = "flex";
+    style.flexDirection = "column";
+    style.writingMode = "vertical-rl";
+    style.justifyContent = cell.anchor === "ctr" ? "center" : (cell.anchor === "b" ? "flex-end" : "flex-start");
+    if (cell.text.vert === "vert270") style.transform = "rotate(180deg)";
+  }
+
   function drawTable(shape, frame, ctx) {
     var box = boxOf(shape);
     var holder = el("div", "table-frame");
@@ -563,6 +581,7 @@
           var body = textBody(Object.assign({}, cell.text, { insets: [0, 0, 0, 0] }), { x: 0, y: 0, w: 0, h: 0 }, ctx);
           body.className = "cell-body";
           body.removeAttribute("style");
+          if (cell.text.vert && cell.text.vert !== "horz") verticalCell(td, body, cell, margins);
           td.appendChild(body);
         }
         tr.appendChild(td);

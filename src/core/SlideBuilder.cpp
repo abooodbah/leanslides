@@ -912,7 +912,7 @@ private:
         const pugi::xml_node body = Child(shape, "txBody");
         if (body) {
             Key(out, "text");
-            EmitTextBody(out, owner, body, inherited, Child(shape, "style"), {});
+            EmitTextBody(out, owner, body, inherited, Child(shape, "style"));
         }
         out += '}';
     }
@@ -1103,7 +1103,7 @@ private:
     struct CellStyle {
         std::string fill;             // JSON fill, empty for none set
         pugi::xml_node borders[4];    // l, r, t, b: a:ln nodes
-        pugi::xml_node textStyle;     // tcTxStyle
+        std::vector<pugi::xml_node> textStyles;  // tcTxStyle of each part, in the order applied
     };
 
     pugi::xml_node FindTableStyle(pugi::xml_node table) {
@@ -1148,7 +1148,7 @@ private:
             if (!top) cell.borders[2] = node;
             if (!bottom) cell.borders[3] = node;
         }
-        if (const pugi::xml_node text = Child(part, "tcTxStyle")) cell.textStyle = text;
+        if (const pugi::xml_node text = Child(part, "tcTxStyle")) cell.textStyles.push_back(text);
     }
 
     void EmitTable(std::string& out, const LoadedPart& owner, pugi::xml_node table,
@@ -1274,7 +1274,7 @@ private:
         KeyString(out, "anchor", AttrText(properties, "anchor").empty() ? "t" : AttrText(properties, "anchor"));
         const pugi::xml_node body = Child(cell, "txBody");
         Key(out, "text");
-        EmitTextBody(out, owner, body, Inherited{}, {}, style.textStyle, true);
+        EmitTextBody(out, owner, body, Inherited{}, {}, style.textStyles, true, properties);
         out += '}';
     }
 
@@ -1318,16 +1318,19 @@ private:
             } else if (source.textStyle) {
                 if (HasAttr(source.textStyle, "b")) style.run.bold = AttrText(source.textStyle, "b") == "on";
                 if (HasAttr(source.textStyle, "i")) style.run.italic = AttrText(source.textStyle, "i") == "on";
-                if (auto color = ResolveColorIn(source.textStyle, colors_)) style.run.color = color;
+                // A part's own colour wins over its font reference's colour.
                 if (const pugi::xml_node reference = Child(source.textStyle, "fontRef")) {
                     if (auto color = ResolveColorIn(reference, colors_)) style.run.color = color;
                 }
+                if (auto color = ResolveColorIn(source.textStyle, colors_)) style.run.color = color;
             }
         }
         return style;
     }
 
-    void EmitBodyProperties(std::string& out, const std::vector<pugi::xml_node>& bodies, bool tableCell) {
+    // A table cell passes its tcPr, whose vert sets the text direction.
+    void EmitBodyProperties(std::string& out, const std::vector<pugi::xml_node>& bodies, bool tableCell,
+                            pugi::xml_node cellProperties) {
         std::string anchor = "t";
         bool anchorCenter = false;
         long long insets[4] = {91440, 45720, 91440, 45720};
@@ -1364,6 +1367,7 @@ private:
                 lineReduction = 0;
             }
         }
+        if (HasAttr(cellProperties, "vert")) vertical = std::string(AttrText(cellProperties, "vert"));
         if (!tableCell) {
             KeyString(out, "anchor", anchor);
             if (anchorCenter) KeyBool(out, "anchorCenter", true);
@@ -1469,15 +1473,18 @@ private:
         return std::nullopt;
     }
 
+    // For a table cell, `tableTextStyles` are the table style's text styles
+    // for the cell in the order its parts apply, and `cellProperties` its tcPr.
     void EmitTextBody(std::string& out, const LoadedPart& owner, pugi::xml_node body,
                       const Inherited& inherited, pugi::xml_node shapeStyle,
-                      pugi::xml_node tableTextStyle, bool tableCell = false) {
+                      const std::vector<pugi::xml_node>& tableTextStyles = {}, bool tableCell = false,
+                      pugi::xml_node cellProperties = {}) {
         out += '{';
         std::vector<pugi::xml_node> bodies;
         if (inherited.master) bodies.push_back(Child(Child(inherited.master->shape, "txBody"), "bodyPr"));
         if (inherited.layout) bodies.push_back(Child(Child(inherited.layout->shape, "txBody"), "bodyPr"));
         bodies.push_back(Child(body, "bodyPr"));
-        EmitBodyProperties(out, bodies, tableCell);
+        EmitBodyProperties(out, bodies, tableCell, cellProperties);
 
         std::vector<StyleSource> chain;
         chain.push_back({deck_.defaultTextStyle, {}, {}});
@@ -1485,7 +1492,7 @@ private:
         if (inherited.master) chain.push_back({Child(Child(inherited.master->shape, "txBody"), "lstStyle"), {}, {}});
         if (inherited.layout) chain.push_back({Child(Child(inherited.layout->shape, "txBody"), "lstStyle"), {}, {}});
         if (const pugi::xml_node fontRef = Child(shapeStyle, "fontRef")) chain.push_back({{}, fontRef, {}});
-        if (tableTextStyle) chain.push_back({{}, {}, tableTextStyle});
+        for (const pugi::xml_node textStyle : tableTextStyles) chain.push_back({{}, {}, textStyle});
         chain.push_back({Child(body, "lstStyle"), {}, {}});
 
         ParaStyle levels[9];
