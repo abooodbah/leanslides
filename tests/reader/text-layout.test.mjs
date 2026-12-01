@@ -35,9 +35,9 @@ function modelDeck(models) {
   };
 }
 
-function paragraph(text, spaceBefore, size = 20) {
-  return { align: "l", marL: 0, indent: 0, spaceBefore, bullet: null, runs: [{ t: text, size, font: "Arial", color: "#000000" }],
-    endSize: size };
+function paragraph(text, spaceBefore, size = 20, spaceAfter = undefined) {
+  return { align: "l", marL: 0, indent: 0, spaceBefore, spaceAfter, bullet: null,
+    runs: [{ t: text, size, font: "Arial", color: "#000000" }], endSize: size };
 }
 
 function textShape(id, box, anchor, paragraphs) {
@@ -72,10 +72,12 @@ test("the first paragraph of a text body, in a shape or a table cell, has no spa
   const model = {
     index: 0, w: 12192000, h: 6858000, background: { type: "solid", color: "#ffffff" },
     shapes: [
-      // Top: the first paragraph starts at the top inset; the second keeps
-      // its 12 points.
+      // Top: the first paragraph starts at the top inset. Only its space
+      // before goes: it keeps its 6 points after, and the second and third
+      // keep their 12 points before and 6 after.
       textShape(2, { x: inch, y: inch, w: 6 * inch, h: 3 * inch }, "t",
-        [paragraph("First", { pct: 0.5 }), paragraph("Second", { pt: 12 })]),
+        [paragraph("First", { pct: 0.5 }, 20, { pt: 6 }), paragraph("Second", { pt: 12 }, 20, { pt: 6 }),
+          paragraph("Third", { pt: 12 }, 20, { pt: 6 })]),
       // Centred: one paragraph sits in the middle of the box.
       textShape(3, { x: inch, y: 4.5 * inch, w: 6 * inch, h: 2 * inch }, "ctr", [paragraph("Middle", { pt: 24 })]),
       // A table cell's text body follows the same rule.
@@ -95,7 +97,9 @@ test("the first paragraph of a text body, in a shape or a table cell, has no spa
 
     near(top.paragraphs[0].top, 72 + 3.6, "the first paragraph's top");
     near(top.paragraphs[0].marginTop, 0, "the first paragraph's space before");
-    near(top.paragraphs[1].top, top.paragraphs[0].bottom + 12, "the second paragraph's top");
+    near(top.paragraphs[0].marginBottom, 6, "the first paragraph's space after");
+    near(top.paragraphs[1].top, top.paragraphs[0].bottom + 6 + 12, "the second paragraph's top");
+    near(top.paragraphs[2].top, top.paragraphs[1].bottom + 6 + 12, "the third paragraph's top");
 
     const centre = (middle.top + middle.bottom) / 2;
     near((middle.paragraphs[0].top + middle.paragraphs[0].bottom) / 2, centre, "the centred paragraph's middle");
