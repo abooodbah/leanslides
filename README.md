@@ -76,16 +76,16 @@ labelled box instead.
 
 ## How close it is to PowerPoint
 
-Measured on 2026-11-25 against PowerPoint 16.0's own export of every slide,
+Measured on 2026-12-01 against PowerPoint 16.0's own export of every slide,
 over 550 slides from 145 public decks. The method and all numbers are in
 [tests/parity/README.md](tests/parity/README.md).
 
 - Of PowerPoint's 3,130 text lines, LeanSlides wrote 2,992 (95.6%) the same
   way on one line.
-- The median structural similarity (SSIM) of a slide is 0.88, against 0.74
+- The median structural similarity (SSIM) of a slide is 0.93, against 0.74
   for an empty slide with the right background.
 - The median gain, how far the drawing moves that score from the empty slide
-  towards identical, is 0.41; the quartiles are 0.11 and 0.75. 63 of 531
+  towards identical, is 0.61; the quartiles are 0.35 and 0.87. 25 of 531
   slides score below their empty slide.
 
 ## Start-up time and memory
