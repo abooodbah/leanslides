@@ -1,27 +1,41 @@
-// Paging again and again through a deck of pictures, as the Windows memory
-// measurement does with tests/perf/visit-slides.mjs, must leave no picture
-// bytes behind in the renderer. The deck is made here: 60 slides, each with
-// its own 640 x 480 picture of noise (about 0.9 MB, so it does not
-// compress), served the way the Windows host serves it (no-store). Each
-// visit loads the slide's picture again, and the thumbnails far from the
-// current slide are dropped, so pictures of earlier visits become garbage;
-// the test collects garbage while the walker runs, so whatever still holds
-// those pictures shows in the renderer's buffer partition afterwards.
+// Paging again and again through a deck of pictures with the walker of the
+// Windows memory measurement (tests/perf/visit-slides.mjs). The deck is made
+// here: 120 slides, each with its own 320 x 240 picture of noise (about
+// 0.23 MB, so it does not compress), served the way the Windows host serves
+// it (no-store). Every visit loads the slide's picture again, and the
+// thumbnails far from the current slide are dropped, so the pictures of
+// earlier visits become garbage. The test collects garbage while the walker
+// walks, and checks:
+//   - the walker works when started through a symbolic link;
+//   - it waits until each slide's picture is painted before the next key;
+//   - it leaves no copies of the pictures in the renderer;
+//   - after a collection, the reader holds the same DOM after one walk and
+//     after four, and no more picture resources than the stage and the
+//     thumbnails it keeps drawn.
 //
 //   node --test tests/reader/paging-memory.test.mjs
 //
 // It needs a Chromium-based browser (see fake-host.mjs) and Node 22.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import zlib from "node:zlib";
 import { findBrowser, repository } from "./fake-host.mjs";
-import { connectCdp, launchBrowser, openReader, rendererAllocators, showDeck, sleep, slideDrawn, startHost } from "../perf/headless.mjs";
+import {
+  collectGarbage, connectCdp, launchBrowser, openReader, pageRendererPid, rendererAllocators, showDeck, sleep, slideDrawn,
+  startHost,
+} from "../perf/headless.mjs";
 
-const SLIDES = 60;
+const SLIDES = 120;
 const MORE_WALKS = 3;
 const EMU = 12700;
+// The reader draws a thumbnail 400 px before it comes into view and drops
+// it 2,400 px after it leaves (assets/reader.js).
+const RELEASE_MARGIN = 2400;
+const WALKER = path.join(repository, "tests", "perf", "visit-slides.mjs");
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -44,8 +58,8 @@ function chunk(kind, data) {
   return Buffer.concat([head, data, crc]);
 }
 
-// A 640 x 480 RGB PNG of pseudo-random noise, different for each seed.
-function noisePng(seed, width = 640, height = 480) {
+// An RGB PNG of pseudo-random noise, different for each seed.
+function noisePng(seed, width = 320, height = 240) {
   const raw = Buffer.alloc((width * 3 + 1) * height);
   let state = (seed * 2654435761) >>> 0 || 1;
   for (let i = 0; i < raw.length; i += 1) {
@@ -85,82 +99,154 @@ function pictureDeck() {
     slides.push({ text: JSON.stringify(model) });
     details.push({ index: n, hidden: false, title, text: title, notes: "" });
   }
+  const pictureMiB = [...media.values()].reduce((sum, item) => sum + item.body.length, 0) / 1048576;
   return {
     index: { ok: true, kind: "pptx", slideWidth: 12192000, slideHeight: 6858000, slideCount: SLIDES, features: [] },
     detailsText: JSON.stringify({ slides: details, features: [] }),
-    slides,
-    media,
-    pictureMiB: [...media.values()].reduce((sum, item) => sum + item.body.length, 0) / 1048576,
+    slides, media, pictureMiB,
   };
 }
 
 // Runs the walker; onDone is called when it prints its result, which it
 // does before it leaves the page.
-function runWalker(port, walks, onDone) {
+function runWalker(script, port, walks, onDone) {
   return new Promise((resolve, reject) => {
-    const walker = spawn(process.execPath, [path.join(repository, "tests", "perf", "visit-slides.mjs"), String(port), String(walks)],
-      { stdio: ["ignore", "pipe", "pipe"] });
+    const walker = spawn(process.execPath, [script, String(port), String(walks)], { stdio: ["ignore", "pipe", "pipe"] });
     let output = "";
     walker.stdout.on("data", (data) => {
       output += data;
       onDone();
     });
     walker.stderr.on("data", (data) => { output += data; });
-    const timer = setTimeout(() => walker.kill(), 120_000);
+    const timer = setTimeout(() => walker.kill(), 300_000);
     walker.on("exit", (code) => {
       clearTimeout(timer);
-      if (code === 0) resolve(JSON.parse(output.trim().split("\n").pop()));
-      else reject(new Error(`visit-slides.mjs exited with ${code}: ${output.slice(-600)}`));
+      const last = output.trim().split("\n").pop();
+      if (code !== 0) reject(new Error(`visit-slides.mjs exited with ${code}: ${output.slice(-600)}`));
+      else if (!last) reject(new Error("visit-slides.mjs printed nothing"));
+      else resolve(JSON.parse(last));
     });
   });
 }
 
-test("paging through a deck of pictures again and again leaves no picture bytes in the renderer", async (t) => {
+// Collects the page's garbage every 100 ms while the walker walks, so the
+// pictures nothing uses any more are gone unless something keeps them.
+async function walkCollecting(cdp, reader, script, port, walks) {
+  let walking = true;
+  const collecting = (async () => {
+    while (walking) {
+      await cdp.send("HeapProfiler.collectGarbage", {}, reader.sessionId).catch(() => {});
+      await sleep(100);
+    }
+  })();
+  try {
+    return await runWalker(script, port, walks, () => { walking = false; });
+  } finally {
+    walking = false;
+    await collecting;
+  }
+}
+
+// After the walker has left: the renderer's buffer partition as it is (as
+// Measure-Performance.ps1 samples), then, after a collection, the DOM nodes,
+// the picture resources in Blink's memory cache and the Blink heap's
+// objects.
+async function measure(cdp, reader, pid) {
+  await sleep(500);
+  const asLeft = await rendererAllocators(cdp, pid);
+  await collectGarbage(cdp, reader.sessionId);
+  const collected = await rendererAllocators(cdp, pid);
+  const { nodes } = await cdp.send("Memory.getDOMCounters", {}, reader.sessionId);
+  return { asLeft: asLeft.bufferPartition, nodes, pictures: collected.imageResources, blinkObjects: collected.blinkObjects };
+}
+
+test("paging through a deck of pictures with the memory walker", async (t) => {
   const deck = pictureDeck();
+  const pictureEachMiB = deck.pictureMiB / SLIDES;
   const host = await startHost({ deck });
   const browser = await launchBrowser(findBrowser());
   const cdp = await connectCdp(browser.webSocketUrl);
+  const linkFolder = mkdtempSync(path.join(os.tmpdir(), "leanslides-walker-"));
   try {
     const reader = await openReader(cdp, host.origin);
     await showDeck(reader, host.origin, deck, "pictures.pptx");
-
-    // Garbage is collected while the walker walks, so pictures nothing uses
-    // any more are gone unless something keeps them.
-    const walk = async (walks) => {
-      let walking = true;
-      const collecting = (async () => {
-        while (walking) {
-          await cdp.send("HeapProfiler.collectGarbage", {}, reader.sessionId).catch(() => {});
-          await sleep(300);
+    const pid = await pageRendererPid(cdp, reader);
+    // Every picture put on the stage is named for element timing, so the
+    // page records which ones were painted.
+    await reader.evaluate(`(() => {
+      window.__painted = new Set();
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) if (entry.renderTime > 0) window.__painted.add(entry.identifier);
+      }).observe({ type: "element", buffered: true });
+      new MutationObserver(() => {
+        for (const image of document.querySelectorAll("#stage [data-rendered-slide] img:not([elementtiming])")) {
+          image.setAttribute("elementtiming", "slide " + image.closest("[data-rendered-slide]").dataset.renderedSlide);
         }
-      })();
-      const walked = await runWalker(browser.port, walks, () => { walking = false; }).finally(() => { walking = false; });
-      await collecting;
-      assert.deepEqual([walked.slides, walked.walks], [SLIDES, walks]);
+      }).observe(document.getElementById("stage"), { childList: true, subtree: true });
+      return true;
+    })()`);
+
+    let script = WALKER;
+    try {
+      script = path.join(linkFolder, "visit-slides.mjs");
+      symlinkSync(WALKER, script, "file");
+    } catch {
+      script = WALKER;
+    }
+    await t.test("visit-slides.mjs walks the deck when started through a symbolic link", async (t2) => {
+      if (script === WALKER) t2.diagnostic("this system made no symbolic link; the walker ran from its own path");
+      const walked = await walkCollecting(cdp, reader, script, browser.port, 1);
+      assert.deepEqual([walked.slides, walked.walks], [SLIDES, 1]);
       assert.equal(await reader.evaluate(`document.querySelector("#stage [data-rendered-slide]").dataset.renderedSlide`),
         String(SLIDES - 1));
-      // Measured as tests/perf/Measure-Performance.ps1 does: after the
-      // walker has left, without collecting garbage again.
-      await sleep(500);
-      return rendererAllocators(cdp);
-    };
+    });
+    const once = await measure(cdp, reader, pid);
 
-    // One walk, then back to the first slide and three more: both end on
-    // the last slide with the same thumbnails drawn.
-    const once = await walk(1);
-    assert.notEqual(once.bufferPartition, null, "the memory dump names the buffer partition");
+    await t.test("the walker waits until each slide's picture is painted before the next key", async () => {
+      const painted = new Set(await reader.evaluate("[...window.__painted]"));
+      const missed = [];
+      for (let n = 1; n < SLIDES; n += 1) if (!painted.has(`slide ${n}`)) missed.push(n);
+      assert.deepEqual(missed, [], `${missed.length} of ${SLIDES - 1} slides were left before their picture was painted`);
+    });
+
     await reader.press("Home");
     await reader.evaluate(slideDrawn(0));
-    const more = await walk(MORE_WALKS);
+    const walked = await walkCollecting(cdp, reader, WALKER, browser.port, MORE_WALKS);
+    assert.deepEqual([walked.slides, walked.walks], [SLIDES, MORE_WALKS]);
+    const more = await measure(cdp, reader, pid);
+    t.diagnostic(`after one walk: ${JSON.stringify(once)}; after ${MORE_WALKS} more: ${JSON.stringify(more)}; ` +
+      `pictures ${deck.pictureMiB.toFixed(1)} MiB`);
 
-    // Each walk loads every picture again (the host sends no-store), so a
-    // walker that keeps them adds about one deck of pictures per walk.
-    const grown = more.bufferPartition - once.bufferPartition;
-    t.diagnostic(`buffer partition after one walk ${once.bufferPartition} MiB, after ${MORE_WALKS} more ${more.bufferPartition} MiB`);
-    assert.ok(grown < deck.pictureMiB / 4,
-      `the renderer's buffer partition grew by ${grown.toFixed(1)} MiB over ${MORE_WALKS} more walks ` +
-      `(${once.bufferPartition} -> ${more.bufferPartition} MiB; the pictures are ${deck.pictureMiB.toFixed(1)} MiB)`);
+    await t.test("the walker leaves no copies of the pictures in the renderer", async () => {
+      // A walker that keeps them adds about a deck of pictures (in base64)
+      // per walk; what is left uncollected of the last walk is far less.
+      const grown = more.asLeft - once.asLeft;
+      assert.ok(grown < deck.pictureMiB,
+        `the renderer's buffer partition grew by ${grown.toFixed(1)} MiB over ${MORE_WALKS} more walks ` +
+        `(${once.asLeft} -> ${more.asLeft} MiB; the pictures are ${deck.pictureMiB.toFixed(1)} MiB)`);
+    });
+
+    await t.test("after a collection the reader holds the same DOM after one walk and after four", async () => {
+      // Both end on the last slide with the same thumbnails drawn.
+      assert.ok(Math.abs(more.nodes - once.nodes) <= 20, `${once.nodes} DOM nodes after one walk, ${more.nodes} after four`);
+    });
+
+    await t.test("after a collection the renderer holds no more pictures than the stage and the thumbnails it keeps drawn", async () => {
+      const strip = await reader.evaluate(`(() => {
+        const items = document.querySelectorAll("#thumbList > li");
+        return { height: document.getElementById("thumbs").clientHeight, pitch: items[1].offsetTop - items[0].offsetTop };
+      })()`);
+      // The thumbnails within the release margin above and below the strip,
+      // and the stage. Each picture resource is a little larger than its
+      // bytes.
+      const kept = Math.ceil((2 * RELEASE_MARGIN + strip.height) / strip.pitch) + 2;
+      const bound = 1 + kept * pictureEachMiB * 1.1;
+      assert.ok(more.pictures <= bound,
+        `${more.pictures} MiB of picture resources stay after a collection; at most ${kept} pictures of ` +
+        `${pictureEachMiB.toFixed(2)} MiB should (${bound.toFixed(1)} MiB; the deck has ${deck.pictureMiB.toFixed(1)} MiB)`);
+    });
   } finally {
+    rmSync(linkFolder, { recursive: true, force: true });
     cdp.close();
     await browser.close();
     await host.close();

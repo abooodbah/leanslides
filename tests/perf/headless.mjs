@@ -240,6 +240,43 @@ export function slideDrawn(number, timeoutMs = 30_000) {
   })`;
 }
 
+// Resolves when the stage shows slide `number` and it is on the screen: its
+// pictures are decoded and the page has produced a frame with them, as a
+// person paging through would see it. Keeps no handle.
+export function slidePainted(number, timeoutMs = 30_000) {
+  return `new Promise((resolve, reject) => {
+    const selector = '#stage [data-rendered-slide="${number}"]';
+    const timer = setTimeout(() => {
+      observer.disconnect();
+      reject(new Error("slide ${number} was not painted"));
+    }, ${timeoutMs});
+    const painted = (slide) => {
+      observer.disconnect();
+      Promise.all(Array.from(slide.querySelectorAll("img"), (image) => image.decode().catch(() => {})))
+        .then(() => new Promise((frame) => requestAnimationFrame(() => requestAnimationFrame(frame))))
+        .then(() => {
+          clearTimeout(timer);
+          resolve(true);
+        });
+    };
+    const observer = new MutationObserver(() => {
+      const slide = document.querySelector(selector);
+      if (slide) painted(slide);
+    });
+    const found = document.querySelector(selector);
+    if (found) painted(found);
+    else observer.observe(document.getElementById("stage"), { childList: true, subtree: true });
+  })`;
+}
+
+// Collects garbage in the page's renderer, twice, as a heap snapshot does.
+export async function collectGarbage(cdp, sessionId) {
+  await cdp.send("HeapProfiler.collectGarbage", {}, sessionId);
+  await sleep(200);
+  await cdp.send("HeapProfiler.collectGarbage", {}, sessionId);
+  await sleep(300);
+}
+
 const KEY_CODES = { Home: 36, End: 35, PageDown: 34, PageUp: 33 };
 
 // Presses a key in the page, as the keyboard would.
@@ -263,9 +300,9 @@ export async function showDeck(reader, origin, deck, fileName) {
   })()`);
 }
 
-// The renderer's allocators from one memory-infra dump, in MiB. The dump
-// does not run a garbage collection first.
-export async function rendererAllocators(cdp, rendererPid) {
+// Every process's allocators from one memory-infra dump, as
+// [{ pid, allocators }]. The dump does not run a garbage collection first.
+async function memoryDumps(cdp) {
   const events = [];
   let finished;
   const complete = new Promise((resolve) => { finished = resolve; });
@@ -287,23 +324,52 @@ export async function rendererAllocators(cdp, rendererPid) {
   } finally {
     stop();
   }
-  const dumps = events.filter((event) => event.ph === "v" && event.args?.dumps?.allocators);
-  const pids = new Set(dumps.map((event) => event.pid));
-  // The renderer is the process whose dump has a Blink heap; with one page
-  // there is one.
-  const renderer = dumps.find((event) => rendererPid && event.pid === rendererPid) ||
-    dumps.find((event) => event.args.dumps.allocators.blink_gc);
-  if (!renderer) throw new Error(`no renderer memory dump (processes ${[...pids].join(", ")})`);
-  const allocators = renderer.args.dumps.allocators;
-  const size = (name) => {
-    const value = allocators[name]?.attrs?.size?.value;
-    return value === undefined ? null : Math.round(parseInt(value, 16) / 1048576 * 10) / 10;
-  };
+  return events.filter((event) => event.ph === "v" && event.args?.dumps?.allocators)
+    .map((event) => ({ pid: event.pid, allocators: event.args.dumps.allocators }));
+}
+
+function allocatorMiB(allocators, name) {
+  const value = allocators[name]?.attrs?.size?.value;
+  return value === undefined ? null : Math.round(parseInt(value, 16) / 1048576 * 10) / 10;
+}
+
+const MARKER_MIB = 48;
+
+// The process id of the renderer that runs the reader's page. A browser can
+// have several renderers (a full Chrome has spare and extension ones), so
+// the page holds a 48 MiB array buffer while one dump is taken, and the
+// renderer is the one process whose array buffer partition holds it. The
+// buffer is freed before this returns.
+export async function pageRendererPid(cdp, reader) {
+  await reader.evaluate(`(window.__rendererMarker = new Uint8Array(${MARKER_MIB} * 1048576).fill(1), true)`);
+  try {
+    const dumps = await memoryDumps(cdp);
+    const holders = dumps.filter((dump) => (allocatorMiB(dump.allocators, "partition_alloc/partitions/array_buffer") ?? 0) >= MARKER_MIB);
+    if (holders.length !== 1) {
+      throw new Error(`the page's renderer is not one process: ${holders.length} of ${dumps.length} dumps hold the marker`);
+    }
+    return holders[0].pid;
+  } finally {
+    // Transferring the buffer away detaches it and frees its memory at
+    // once, without waiting for a garbage collection.
+    await reader.evaluate("(window.__rendererMarker.buffer.transfer(0), delete window.__rendererMarker, true)");
+  }
+}
+
+// The allocators of the renderer `pid` from one memory-infra dump, in MiB.
+// The dump does not run a garbage collection first.
+export async function rendererAllocators(cdp, pid) {
+  const dumps = await memoryDumps(cdp);
+  const renderer = dumps.find((dump) => dump.pid === pid);
+  if (!renderer) throw new Error(`no memory dump of renderer ${pid} (processes ${dumps.map((dump) => dump.pid).join(", ")})`);
+  const size = (name) => allocatorMiB(renderer.allocators, name);
   return {
-    pid: renderer.pid,
+    pid,
     partitionAlloc: size("partition_alloc"),
     bufferPartition: size("partition_alloc/partitions/buffer"),
     blinkGc: size("blink_gc"),
+    blinkObjects: size("blink_gc/main/allocated_objects"),
+    imageResources: size("web_cache/Image_resources"),
     malloc: size("malloc"),
     v8: size("v8"),
     decodedImages: size("cc/image_memory"),
@@ -313,9 +379,10 @@ export async function rendererAllocators(cdp, rendererPid) {
 }
 
 // Private memory of a process tree on Linux (RssAnon + VmSwap of the root
-// and every process under it), and its resident shared memory, in MiB.
-// The tracing service a memory dump starts is left out.
-export function linuxTreeMemory(rootPid) {
+// and every process under it), its resident shared memory, and the private
+// memory of the renderer `rendererPid`, in MiB. The tracing service a memory
+// dump starts is left out.
+export function linuxTreeMemory(rootPid, rendererPid = 0) {
   const children = new Map();
   for (const name of readdirSync("/proc")) {
     if (!/^\d+$/.test(name)) continue;
@@ -338,19 +405,15 @@ export function linuxTreeMemory(rootPid) {
       const command = readFileSync(`/proc/${pid}/cmdline`, "utf8");
       if (/tracing\.mojom\.TracingService/.test(command)) continue;
       const kib = (key) => Number((new RegExp(`^${key}:\\s+(\\d+)`, "m").exec(status) || [0, 0])[1]);
-      processes.push({
-        pid, type: (/--type=([a-z-]+)/.exec(command) || [0, "browser"])[1],
-        privateMiB: (kib("RssAnon") + kib("VmSwap")) / 1024, sharedMiB: kib("RssShmem") / 1024,
-      });
+      processes.push({ pid, privateMiB: (kib("RssAnon") + kib("VmSwap")) / 1024, sharedMiB: kib("RssShmem") / 1024 });
     } catch {
       // The process has gone.
     }
   }
   const total = (list, key) => Math.round(list.reduce((sum, item) => sum + item[key], 0) * 10) / 10;
-  const renderers = processes.filter((item) => item.type === "renderer");
   return {
     privateMiB: total(processes, "privateMiB"), sharedMiB: total(processes, "sharedMiB"),
-    rendererPrivateMiB: total(renderers, "privateMiB"), rendererPid: renderers.length === 1 ? renderers[0].pid : null,
+    rendererPrivateMiB: total(processes.filter((item) => item.pid === rendererPid), "privateMiB"),
   };
 }
 
