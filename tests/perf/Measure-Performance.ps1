@@ -3,7 +3,8 @@ param(
     [string]$ExePath,
     [ValidateRange(1, 50)][int]$Runs = 10,
     [string]$OutputDirectory = 'artifacts/perf-windows',
-    [ValidateRange(1, 60)][int]$SettleSeconds = 12
+    [ValidateRange(1, 60)][int]$SettleSeconds = 12,
+    [ValidateRange(0, 600)][int]$AfterSeconds = 30
 )
 
 # Start-up time and memory of LeanSlides on Windows, for the README and the
@@ -12,10 +13,10 @@ param(
 # public corpus, 23 slides, 0.9 MB) and a large deck (240 slides with a
 # 1280 x 720 picture each, 48 MB, written by make-perf-deck.py). A fifth case
 # opens the large deck and goes through all 240 slides with Page Down (sent
-# to the page over DevTools by visit-slides.mjs) before memory is sampled, to
-# show whether memory grows with the slides seen. A sixth goes through them
-# five times (three launches at most, as each takes a few minutes), to show
-# where it levels off.
+# to the page over DevTools by visit-slides.mjs, which waits until each slide
+# is painted) before memory is sampled, to show whether memory grows with
+# the slides seen. The sixth and seventh go through them five and ten times
+# (three launches at most, as each takes a few minutes).
 #
 # Method, after LeanDoc's Measure-LeanDocPerf.ps1: before each launch, wait
 # until no WebView2 process still uses LeanSlides' profile folder. Launch with
@@ -23,14 +24,25 @@ param(
 # milliseconds since the process was created). Then sample the whole process
 # tree (LeanSlides.exe and every WebView2 process it started) every 500 ms
 # until three samples agree within 1.5 MiB of private bytes (at least 3 s, at
-# most -SettleSeconds). Recorded per launch:
-#   - settled private bytes of the tree;
+# most -SettleSeconds), and once more -AfterSeconds (30) after the first
+# slide was drawn or the walk ended. Chromium collects the garbage of a walk
+# a few seconds after the page goes quiet, often after the settled sample,
+# so the figure 30 s after is the one that says whether memory grows with
+# the walks. Recorded per launch:
+#   - private bytes of the tree 30 s after the first slide or the walk;
+#   - the highest private-bytes total during the walk (walk cases);
+#   - settled private bytes of the tree, the earlier method of the Results;
 #   - the highest private-bytes total seen while settling (and, in the walk
 #     cases, while going through the slides);
 #   - the sum of each process's own peak working set (an upper bound on the
 #     tree's peak, since the processes need not peak at the same moment).
 # Each figure is the median of -Runs launches. Only processes in the tree of
 # the launched LeanSlides are closed; nothing is stopped by name.
+#
+# The walk cases need Node 22 or newer, and the LeanSlides window must stay
+# visible (not minimised or covered by a locked screen) while the walker
+# walks: it waits for a frame with requestAnimationFrame, which does not run
+# in a hidden window.
 #
 #   powershell -File tests/perf/Measure-Performance.ps1 [-ExePath build\Release\LeanSlides.exe] [-Runs 10]
 
@@ -135,7 +147,7 @@ public static class LeanSlidesTraceReader {
 }
 '@
 
-function Measure-Launch([string]$Deck, [switch]$VisitAll, [int]$Walks = 1) {
+function Measure-Launch([string]$Deck, [switch]$VisitAll, [int]$Walks = 1, [int]$ExpectedSlides = 0) {
     [void](Wait-ProfileIdle)
     $info = [System.Diagnostics.ProcessStartInfo]::new()
     $info.FileName = $ExePath
@@ -166,6 +178,8 @@ function Measure-Launch([string]$Deck, [switch]$VisitAll, [int]$Walks = 1) {
         }
         $visit = $null
         $highest = 0.0
+        $peakDuringWalk = 0.0
+        $quietSince = [DateTime]::UtcNow
         if ($VisitAll) {
             # Every slide once, with Page Down sent to the page over DevTools.
             # Memory is sampled while it runs, so "highest" covers the walk;
@@ -179,11 +193,22 @@ function Measure-Launch([string]$Deck, [switch]$VisitAll, [int]$Walks = 1) {
             $walkerOutput = $walker.StandardOutput.ReadToEndAsync()
             $walkDeadline = [DateTime]::UtcNow.AddMinutes(10 * $Walks)
             while (-not $walker.WaitForExit(500)) {
-                $highest = [Math]::Max($highest, (Get-TreeSample $process.Id $start).PrivateMiB)
+                $now = (Get-TreeSample $process.Id $start).PrivateMiB
+                $highest = [Math]::Max($highest, $now)
+                $peakDuringWalk = [Math]::Max($peakDuringWalk, $now)
                 if ([DateTime]::UtcNow -gt $walkDeadline) { $walker.Kill(); throw 'visit-slides.mjs took too long' }
             }
+            $quietSince = [DateTime]::UtcNow
             if ($walker.ExitCode -ne 0) { throw 'visit-slides.mjs failed' }
-            $visit = @($walkerOutput.Result.Trim() -split "`n")[-1] | ConvertFrom-Json
+            # A walker that did not walk must not pass for one that did: the
+            # memory of the opened deck would be reported as after N walks.
+            $lines = @(([string]$walkerOutput.Result).Trim() -split "`n" | Where-Object { $_.Trim() })
+            if ($lines.Count -eq 0) { throw 'visit-slides.mjs printed nothing' }
+            $visit = $lines[-1] | ConvertFrom-Json
+            if ([int]$visit.walks -ne $Walks -or ($ExpectedSlides -gt 0 -and [int]$visit.slides -ne $ExpectedSlides)) {
+                throw ('visit-slides.mjs walked {0} slides {1} times, not {2} slides {3} times' -f
+                    $visit.slides, $visit.walks, $ExpectedSlides, $Walks)
+            }
         }
         $clock = [System.Diagnostics.Stopwatch]::StartNew()
         $samples = [System.Collections.Generic.List[object]]::new()
@@ -199,6 +224,12 @@ function Measure-Launch([string]$Deck, [switch]$VisitAll, [int]$Walks = 1) {
             if ($clock.Elapsed.TotalSeconds -ge $SettleSeconds) { break }
             Start-Sleep -Milliseconds 500
         }
+        $after = $null
+        if ($AfterSeconds -gt 0) {
+            $wait = ($quietSince.AddSeconds($AfterSeconds) - [DateTime]::UtcNow).TotalMilliseconds
+            if ($wait -gt 0) { Start-Sleep -Milliseconds ([int]$wait) }
+            $after = Get-TreeSample $process.Id $start
+        }
         [pscustomobject]@{
             WindowVisibleMs = $events['window-visible']
             ReadyMs = $events[$target]
@@ -208,6 +239,9 @@ function Measure-Launch([string]$Deck, [switch]$VisitAll, [int]$Walks = 1) {
             Processes = $sample.Processes
             Settled = $clock.Elapsed.TotalSeconds -lt $SettleSeconds
             VisitMs = if ($visit) { $visit.ms } else { $null }
+            MsPerSlide = if ($visit) { $visit.msPerSlide } else { $null }
+            PeakDuringWalkMiB = if ($VisitAll) { [Math]::Round($peakDuringWalk, 1) } else { $null }
+            AfterPrivateMiB = if ($after) { [Math]::Round($after.PrivateMiB, 1) } else { $null }
         }
     } finally {
         Stop-Tree $process $start
@@ -248,7 +282,8 @@ $cases = @(
     [ordered]@{ name = 'typical'; deck = $typical; slides = 23 },
     [ordered]@{ name = 'large'; deck = $large; slides = 240 },
     [ordered]@{ name = 'large, after every slide'; deck = $large; slides = 240; visitAll = $true },
-    [ordered]@{ name = 'large, after five walks'; deck = $large; slides = 240; visitAll = $true; walks = 5; runs = 3 })
+    [ordered]@{ name = 'large, after five walks'; deck = $large; slides = 240; visitAll = $true; walks = 5; runs = 3 },
+    [ordered]@{ name = 'large, after ten walks'; deck = $large; slides = 240; visitAll = $true; walks = 10; runs = 3 })
 $results = @()
 foreach ($case in $cases) {
     $records = [System.Collections.Generic.List[object]]::new()
@@ -256,11 +291,12 @@ foreach ($case in $cases) {
     $caseRuns = if ($case['runs']) { [Math]::Min($Runs, [int]$case['runs']) } else { $Runs }
     while ($records.Count -lt $caseRuns -and $failed -lt 5) {
         try {
-            $record = Measure-Launch $case.deck -VisitAll:([bool]$case['visitAll']) -Walks $(if ($case['walks']) { [int]$case['walks'] } else { 1 })
+            $record = Measure-Launch $case.deck -VisitAll:([bool]$case['visitAll']) -Walks $(if ($case['walks']) { [int]$case['walks'] } else { 1 }) -ExpectedSlides $case.slides
             $records.Add($record)
-            Write-Host ('  {0} #{1}: visible {2} ms, ready {3} ms, settled {4} MiB, highest {5} MiB, peak sum {6} MiB, {7} processes' -f
-                $case.name, $records.Count, $record.WindowVisibleMs, $record.ReadyMs, $record.SettledPrivateMiB,
-                $record.HighestPrivateMiB, $record.PeakWorkingSetSumMiB, $record.Processes)
+            Write-Host ('  {0} #{1}: visible {2} ms, ready {3} ms, {4} MiB {5} s after, peak during walk {6} MiB, page {7} ms a slide, settled {8} MiB, highest {9} MiB, peak sum {10} MiB, {11} processes' -f
+                $case.name, $records.Count, $record.WindowVisibleMs, $record.ReadyMs, $record.AfterPrivateMiB, $AfterSeconds,
+                $record.PeakDuringWalkMiB, $record.MsPerSlide, $record.SettledPrivateMiB, $record.HighestPrivateMiB,
+                $record.PeakWorkingSetSumMiB, $record.Processes)
         } catch {
             $failed += 1
             Write-Warning ('{0}: {1}' -f $case.name, $_.Exception.Message)
@@ -278,18 +314,24 @@ foreach ($case in $cases) {
         peakWorkingSetSumMiB = Get-Median @($records | ForEach-Object { $_.PeakWorkingSetSumMiB })
         unsettledRuns = @($records | Where-Object { -not $_.Settled }).Count
         visitAllMs = Get-Median @($records | Where-Object { $null -ne $_.VisitMs } | ForEach-Object { $_.VisitMs })
+        msPerSlide = Get-Median @($records | Where-Object { $null -ne $_.MsPerSlide } | ForEach-Object { $_.MsPerSlide })
+        peakDuringWalkMiB = Get-Median @($records | Where-Object { $null -ne $_.PeakDuringWalkMiB } | ForEach-Object { $_.PeakDuringWalkMiB })
+        afterPrivateMiB = Get-Median @($records | Where-Object { $null -ne $_.AfterPrivateMiB } | ForEach-Object { $_.AfterPrivateMiB })
         launches = @($records)
     }
 }
 
-$report = [ordered]@{ machine = $machine; exe = $ExePath; runsPerCase = $Runs; cases = $results }
+$report = [ordered]@{ machine = $machine; exe = $ExePath; runsPerCase = $Runs; afterSeconds = $AfterSeconds; cases = $results }
 $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'perf-windows.json') -Encoding utf8
-$lines = @('| Case | Slides | Size | Window visible | First slide drawn (no deck: page ready) | Settled memory | Highest | Peak working sets (sum) |',
-           '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
+$lines = @(('| Case | Slides | Size | Window visible | First slide drawn (no deck: page ready) | Page time a slide | Peak during walk | Memory {0} s after | Settled memory (earlier method) | Highest | Peak working sets (sum) |' -f $AfterSeconds),
+           '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
 foreach ($r in $results) {
     $size = if ($r.bytes) { '{0:N1} MB' -f ($r.bytes / 1MB) } else { '' }
-    $lines += '| {0} | {1} | {2} | {3} ms | {4} ms | {5} MiB | {6} MiB | {7} MiB |' -f $r.name, $r.slides, $size,
-        $r.windowVisibleMs, $r.readyMs, $r.settledPrivateMiB, $r.highestPrivateMiB, $r.peakWorkingSetSumMiB
+    $page = if ($null -ne $r.msPerSlide) { '{0} ms' -f $r.msPerSlide } else { '' }
+    $peak = if ($null -ne $r.peakDuringWalkMiB) { '{0} MiB' -f $r.peakDuringWalkMiB } else { '' }
+    $lines += '| {0} | {1} | {2} | {3} ms | {4} ms | {5} | {6} | {7} MiB | {8} MiB | {9} MiB | {10} MiB |' -f $r.name, $r.slides, $size,
+        $r.windowVisibleMs, $r.readyMs, $page, $peak, $r.afterPrivateMiB, $r.settledPrivateMiB, $r.highestPrivateMiB,
+        $r.peakWorkingSetSumMiB
 }
 $lines | Set-Content -LiteralPath (Join-Path $out 'perf-windows.md') -Encoding utf8
 $lines | Write-Host

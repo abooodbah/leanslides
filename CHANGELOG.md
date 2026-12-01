@@ -6,6 +6,25 @@ All notable changes to LeanSlides are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The memory measurement for paging through a large deck again and again
+  works as a person paging would and samples later.
+  `tests/perf/visit-slides.mjs` speaks the DevTools protocol itself with the
+  Target, Runtime and Input domains only, waits until each slide is painted
+  (its pictures decoded and a frame produced) before the next key, works when
+  started through a link, and `Measure-Performance.ps1` fails when it did
+  not walk. Memory is reported at its peak during the walk and 30 seconds
+  after it; the target, five walks within 10 percent of one walk, applies to
+  the figure 30 seconds after. The earlier walker attached through
+  Playwright, which turns on the DevTools Network domain, and in headless
+  Chromium on Linux the copies of pictures that keeps were most of the
+  growth after one and five walks. On Windows the new walker gave 193.8 MiB
+  after one walk, 201.9 after five and 213.0 after ten (one launch each);
+  the earlier one gave 294.4 after one and 523 after five.
+  `tests/perf/measure-walks.mjs` measures the same way in headless Chromium
+  on Linux.
+
 ### Fixed
 
 - Vertical text in table cells (`vert`, `vert270` and the other vertical
