@@ -448,6 +448,160 @@ void TestDeck() {
     ExpectContains(details, "\"code\":\"transitions\",\"count\":1", "details count transitions");
 }
 
+// ------------------------------------------------------------- tables
+
+// One cell: text in one run (with run properties `rPr`), and cell properties.
+std::string Cell(const std::string& text, const std::string& tcPr = "", const std::string& rPr = "",
+                 const std::string& bodyPr = "<a:bodyPr/>") {
+    return "<a:tc><a:txBody>" + bodyPr + "<a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\"" +
+           (rPr.empty() ? std::string("/>") : ">" + rPr + "</a:rPr>") + "<a:t>" + text +
+           "</a:t></a:r></a:p></a:txBody><a:tcPr" + (tcPr.empty() ? std::string("/>") : tcPr) + "</a:tc>";
+}
+
+std::string Table(int id, const std::string& tblPr, int columns, const std::vector<std::string>& rows) {
+    std::string grid;
+    for (int column = 0; column < columns; ++column) grid += "<a:gridCol w=\"1270000\"/>";
+    std::string body;
+    for (const std::string& row : rows) body += "<a:tr h=\"381000\">" + row + "</a:tr>";
+    return "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"" + std::to_string(id) + "\" name=\"Table " +
+           std::to_string(id) + "\"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"0\" y=\"0\"/>"
+           "<a:ext cx=\"3810000\" cy=\"1524000\"/></p:xfrm><a:graphic><a:graphicData "
+           "uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl>" + tblPr + "<a:tblGrid>" + grid +
+           "</a:tblGrid>" + body + "</a:tbl></a:graphicData></a:graphic></p:graphicFrame>";
+}
+
+// Three table styles. "{PARTS}" gives every part its own text colour; its
+// whole table has only the colour of its font reference, and its header row
+// has a font reference in black and a colour of its own in lt1, as Office's
+// "Medium Style 2" has. "{MERGE}" sets the colour on the whole table and
+// only bold on the header row. "{PLAIN}" sets no text style.
+std::string TableStyles() {
+    const auto text = [](const std::string& attributes, const std::string& inner) {
+        return "<a:tcTxStyle" + attributes + ">" + inner + "</a:tcTxStyle>";
+    };
+    const std::string black = "<a:fontRef idx=\"minor\"><a:prstClr val=\"black\"/></a:fontRef>";
+    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?><a:tblStyleLst " + std::string(kNs).substr(1) +
+           " def=\"{PLAIN}\">"
+           "<a:tblStyle styleId=\"{PARTS}\" styleName=\"Parts\">"
+           "<a:wholeTbl>" + text("", black) + "</a:wholeTbl>"
+           "<a:band1H>" + text("", "<a:srgbClr val=\"00AA00\"/>") + "</a:band1H>"
+           "<a:lastCol>" + text("", "<a:srgbClr val=\"AA00AA\"/>") + "</a:lastCol>"
+           "<a:firstCol>" + text("", "<a:srgbClr val=\"AA0000\"/>") + "</a:firstCol>"
+           "<a:lastRow>" + text("", "<a:srgbClr val=\"0000AA\"/>") + "</a:lastRow>"
+           "<a:firstRow>" + text(" b=\"on\"", black + "<a:schemeClr val=\"lt1\"/>") + "</a:firstRow>"
+           "</a:tblStyle>"
+           "<a:tblStyle styleId=\"{MERGE}\" styleName=\"Merge\">"
+           "<a:wholeTbl>" + text("", "<a:schemeClr val=\"accent2\"/>") + "</a:wholeTbl>"
+           "<a:firstRow>" + text(" b=\"on\"", "") + "</a:firstRow>"
+           "</a:tblStyle>"
+           "<a:tblStyle styleId=\"{PLAIN}\" styleName=\"Plain\"><a:wholeTbl><a:tcStyle><a:tcBdr/></a:tcStyle></a:wholeTbl>"
+           "</a:tblStyle></a:tblStyleLst>";
+}
+
+std::string TableSlide() {
+    const std::string all = "<a:tblPr firstRow=\"1\" firstCol=\"1\" lastRow=\"1\" lastCol=\"1\" bandRow=\"1\">"
+                            "<a:tableStyleId>{PARTS}</a:tableStyleId></a:tblPr>";
+    const std::string parts = Table(70, all, 3, {
+        Cell("corner") + Cell("header") + Cell("own run", "", "<a:solidFill><a:srgbClr val=\"123456\"/></a:solidFill>"),
+        Cell("first column") + Cell("band one") + Cell("last column"),
+        Cell("first column 2") + Cell("band two") + Cell("last column 2"),
+        Cell("last row 1") + Cell("last row") + Cell("last row 3"),
+    });
+    const std::string merge = Table(71, "<a:tblPr firstRow=\"1\"><a:tableStyleId>{MERGE}</a:tableStyleId></a:tblPr>", 1,
+                                    {Cell("merged header"), Cell("merged body")});
+    const std::string plain = Table(72, "<a:tblPr firstRow=\"1\"/>", 1, {Cell("plain header")});
+    const std::string vertical = Table(73, "<a:tblPr/>", 4, {
+        Cell("up", " vert=\"vert270\"/>") + Cell("down", " vert=\"vert\"/>") +
+        Cell("body down", "", "", "<a:bodyPr vert=\"vert\"/>") + Cell("across"),
+    });
+    return Part("sld", "<p:cSld>" + Tree(parts + merge + plain + vertical) + "</p:cSld>");
+}
+
+std::string BuildTableDeck() {
+    std::vector<TestEntry> entries;
+    entries.push_back(
+        {"[Content_Types].xml",
+         "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
+         "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>"
+         "<Default Extension=\"xml\" ContentType=\"application/xml\"/>"
+         "<Override PartName=\"/ppt/presentation.xml\" ContentType=\"application/vnd.openxmlformats-officedocument."
+         "presentationml.presentation.main+xml\"/></Types>"});
+    entries.push_back({"_rels/.rels", Rels({{"rId1", "officeDocument", "ppt/presentation.xml"}})});
+    entries.push_back(
+        {"ppt/presentation.xml",
+         Part("presentation",
+              "<p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/></p:sldMasterIdLst>"
+              "<p:sldIdLst><p:sldId id=\"256\" r:id=\"rId2\"/></p:sldIdLst>"
+              "<p:sldSz cx=\"9144000\" cy=\"6858000\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/>"
+              "<p:defaultTextStyle><a:lvl1pPr><a:defRPr sz=\"1800\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill>"
+              "<a:latin typeface=\"+mn-lt\"/></a:defRPr></a:lvl1pPr></p:defaultTextStyle>")});
+    entries.push_back({"ppt/_rels/presentation.xml.rels",
+                       Rels({{"rId1", "slideMaster", "slideMasters/slideMaster1.xml"},
+                             {"rId2", "slide", "slides/slide1.xml"},
+                             {"rId3", "theme", "theme/theme1.xml"},
+                             {"rId4", "tableStyles", "tableStyles.xml"}})});
+    entries.push_back({"ppt/tableStyles.xml", TableStyles()});
+    entries.push_back({"ppt/theme/theme1.xml", Theme()});
+    entries.push_back({"ppt/slideMasters/slideMaster1.xml", Master()});
+    entries.push_back({"ppt/slideMasters/_rels/slideMaster1.xml.rels",
+                       Rels({{"rId1", "slideLayout", "../slideLayouts/slideLayout1.xml"},
+                             {"rId2", "theme", "../theme/theme1.xml"}})});
+    entries.push_back({"ppt/slideLayouts/slideLayout1.xml", Layout()});
+    entries.push_back({"ppt/slideLayouts/_rels/slideLayout1.xml.rels",
+                       Rels({{"rId1", "slideMaster", "../slideMasters/slideMaster1.xml"}})});
+    entries.push_back({"ppt/slides/slide1.xml", TableSlide()});
+    entries.push_back({"ppt/slides/_rels/slide1.xml.rels",
+                       Rels({{"rId1", "slideLayout", "../slideLayouts/slideLayout1.xml"}})});
+    return BuildZip(entries);
+}
+
+// A run in the model: its text, size and font, then the colour.
+std::string RunColor(const std::string& text, const std::string& color) {
+    return "\"t\":\"" + text + "\",\"size\":18,\"font\":\"Verdana\",\"color\":\"" + color + "\"";
+}
+
+void TestTables() {
+    const core::OpenResult result = core::OpenPresentationBytes(BuildTableDeck());
+    Expect(result.ok && result.presentation, "table deck opens: " + result.errorCode + " " + result.errorMessage);
+    if (!result.presentation) return;
+    const std::string slide = SlideOf(*result.presentation, 0);
+
+    // Text colour: the cell's run properties, then the table style's parts
+    // (the later part wins, and a part's own colour beats its font
+    // reference's), then the theme through the presentation's text style.
+    const std::string parts = ShapeJson(slide, 70);
+    ExpectContains(parts, RunColor("own run", "#123456"), "a run's own colour wins over the table style");
+    ExpectContains(parts, RunColor("header", "#ffffff") + ",\"b\":true",
+                   "header row text takes the part's own colour (lt1), not its font reference's black, and bold");
+    ExpectContains(parts, RunColor("corner", "#ffffff"), "the header row wins over the first column in the corner");
+    ExpectContains(parts, RunColor("first column", "#aa0000"), "first column colour");
+    ExpectContains(parts, RunColor("last column", "#aa00aa"), "last column colour");
+    ExpectContains(parts, RunColor("band one", "#00aa00"), "first row band colour");
+    ExpectContains(parts, RunColor("band two", "#000000"),
+                   "a band with no text style keeps the whole table's: its font reference's black");
+    ExpectContains(parts, RunColor("last row", "#0000aa"), "last row colour");
+
+    const std::string merge = ShapeJson(slide, 71);
+    ExpectContains(merge, RunColor("merged header", "#ed7d31") + ",\"b\":true",
+                   "a header row that sets only bold keeps the whole table's colour");
+    ExpectContains(merge, RunColor("merged body", "#ed7d31"), "whole table colour in the body");
+
+    ExpectContains(ShapeJson(slide, 72), RunColor("plain header", "#112233"),
+                   "with no table text colour, text takes the theme's (tx1 through the colour map)");
+
+    // Vertical text: the cell's tcPr vert, or its text body's.
+    const std::string vertical = ShapeJson(slide, 73);
+    const auto cellText = [&](const std::string& text) {
+        const std::size_t at = vertical.find("\"t\":\"" + text + "\"");
+        const std::size_t start = vertical.rfind("\"text\":{", at);
+        return at == std::string::npos || start == std::string::npos ? std::string() : vertical.substr(start, at - start);
+    };
+    ExpectContains(cellText("up"), "\"vert\":\"vert270\"", "tcPr vert270 reaches the cell's text body");
+    ExpectContains(cellText("down"), "\"vert\":\"vert\"", "tcPr vert reaches the cell's text body");
+    ExpectContains(cellText("body down"), "\"vert\":\"vert\"", "a cell's bodyPr vert is kept");
+    ExpectContains(cellText("across"), "\"vert\":\"horz\"", "a cell without vert is horizontal");
+}
+
 void TestMacros() {
     DeckOptions pptm;
     pptm.mainType = "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml";
@@ -489,6 +643,7 @@ void TestLimits() {
 int main() {
     TestColors();
     TestDeck();
+    TestTables();
     TestMacros();
     TestLimits();
     std::cout << checks << " checks, " << failures << " failed\n";
