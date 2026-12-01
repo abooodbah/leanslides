@@ -337,7 +337,7 @@
       style.display = "block";
     }
     var scale = body.fontScale || 1;
-    (body.paragraphs || []).forEach(function (paragraph) {
+    (body.paragraphs || []).forEach(function (paragraph, index) {
       var p = el("p", "para");
       var runs = paragraph.runs || [];
       var firstRun = runs.find(function (run) { return !run.br; }) || {};
@@ -348,7 +348,8 @@
       ps.marginLeft = px(pt(paragraph.marL || 0));
       ps.textIndent = px(pt(paragraph.indent || 0));
       ps.lineHeight = lineHeight(paragraph, size, body);
-      ps.marginTop = px(spacing(paragraph.spaceBefore, size) * (scale < 1 ? scale : 1));
+      // PowerPoint puts no space above the first paragraph of a text body.
+      ps.marginTop = px(index === 0 ? 0 : spacing(paragraph.spaceBefore, size) * (scale < 1 ? scale : 1));
       ps.marginBottom = px(spacing(paragraph.spaceAfter, size) * (scale < 1 ? scale : 1));
       ps.fontSize = px(size);
       var hasText = runs.some(function (run) { return run.t; });
