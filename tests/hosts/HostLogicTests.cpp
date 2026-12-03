@@ -181,6 +181,7 @@ void TestDeckUrls() {
         "3/2/slide/1.json?x=1",        // a query on a slide
         "3/2/slide/1234567890.json",   // ten digits
         "3/2/index.json#top",          // a fragment
+        "3/2/media?id=a#top",          // a fragment after a media id
         "3/2/document.pptx",           // an unknown resource
         "3/2/../2/index.json",         // a dot segment
         "3/2/media?id=",               // an empty id
