@@ -65,12 +65,10 @@ jobs:
         shell: pwsh
         run: |
           git log -1 --format='Commit %H (%s)'
-          $runtime = Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue
-          'WebView2 Runtime {0}' -f $runtime.pv
           Get-CimInstance Win32_OperatingSystem | Format-List Caption, Version
 
       # Shows whether the browser process got the port argument, which the
-      # capture needs; see docs/HOST.md#network for the runner's history.
+      # capture needs (docs/HOST.md#network), and the WebView2 version used.
       - name: Check that the WebView2 browser gets the DevTools port
         shell: pwsh
         env:

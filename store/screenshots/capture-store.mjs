@@ -53,6 +53,10 @@ try {
   await slide(0);
   await page.keyboard.press("F5");
   await page.locator("html[data-presenting]").waitFor({ timeout: 10000 });
+  // The host makes the window fill the screen for the show, and the resize
+  // drops the override on a screen smaller than 1920x1080, such as the CI
+  // runner's. Set it again so the capture keeps the Store size.
+  await session.send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false, screenWidth: 1920, screenHeight: 1080 });
   await page.waitForTimeout(1200);
   await page.screenshot({ path: join(here, "03-present.png") });
   await page.keyboard.press("Escape");
