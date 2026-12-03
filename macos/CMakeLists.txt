@@ -78,9 +78,24 @@ add_custom_command(TARGET LeanSlides POST_BUILD
   COMMAND "${CMAKE_COMMAND}" -E copy_directory
           "${LEANSLIDES_ROOT}/assets" "$<TARGET_FILE_DIR:LeanSlides>/../Resources/assets"
   COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+          "${CMAKE_CURRENT_LIST_DIR}/LeanSlides.icns"
+          "$<TARGET_FILE_DIR:LeanSlides>/../Resources/LeanSlides.icns"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different
           "${LEANSLIDES_ROOT}/LICENSE" "$<TARGET_FILE_DIR:LeanSlides>/../Resources/LICENSE.txt"
   COMMAND "${CMAKE_COMMAND}" -E copy_if_different
           "${LEANSLIDES_ROOT}/THIRD_PARTY_NOTICES.md"
           "$<TARGET_FILE_DIR:LeanSlides>/../Resources/THIRD_PARTY_NOTICES.md"
-  COMMENT "Embedding the reader assets and licence notices"
+  COMMENT "Embedding the reader assets, icon, and licence notices"
+  VERBATIM)
+
+# The preview package: ad-hoc signed, not notarized, one universal ZIP with a
+# .sha256 and a .metadata.json in release/ (macos/scripts/package-macos.sh).
+add_custom_target(package_macos
+  COMMAND bash "${CMAKE_CURRENT_LIST_DIR}/scripts/package-macos.sh"
+          --app "$<TARGET_BUNDLE_DIR:LeanSlides>"
+          --version "${PROJECT_VERSION}"
+          --output "${LEANSLIDES_ROOT}/release"
+          --sign ad-hoc
+  DEPENDS LeanSlides
+  COMMENT "Creating the ad-hoc signed universal preview package"
   VERBATIM)
