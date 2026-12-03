@@ -1,6 +1,7 @@
 #import "LSDocumentController.h"
 
 #import "LSDocument.h"
+#import "LSText.h"
 
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
@@ -43,7 +44,7 @@ NSArray<NSString *> *SupportedExtensions(void) {
 - (void)openDocument:(id)sender {
     (void)sender;
     NSOpenPanel *panel = [NSOpenPanel openPanel];
-    panel.title = @"Open Presentation";
+    panel.title = LSText(@"openTitle");
     panel.canChooseFiles = YES;
     panel.canChooseDirectories = NO;
     panel.allowsMultipleSelection = YES;

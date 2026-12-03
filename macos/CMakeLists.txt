@@ -37,6 +37,7 @@ add_executable(LeanSlides MACOSX_BUNDLE
   src/LSDocument.mm
   src/LSDocumentController.mm
   src/LSDocumentWindowController.mm
+  src/LSEditor.mm
   src/LSSchemeHandler.mm
   src/LSTiming.mm)
 
