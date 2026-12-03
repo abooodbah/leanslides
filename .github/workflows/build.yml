@@ -150,7 +150,7 @@ jobs:
         run: node scripts/Test-ReleaseEngineering.mjs
 
   macos:
-    name: macOS universal core
+    name: macOS universal core and host
     runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
@@ -187,6 +187,42 @@ jobs:
 
       - name: Compare slide models with PowerPoint's measurements
         run: node tests/model/check-model.mjs --inspect build/macos/tools/inspect/Release/leanslides-inspect
+
+      - name: Find the built application
+        id: app
+        run: |
+          app=build/macos/macos/Release/LeanSlides.app
+          test -d "$app" || { echo "LeanSlides.app was not built at $app" >&2; exit 1; }
+          bash tests/hosts/check-macos-binary.sh "$app/Contents/MacOS/LeanSlides"
+          echo "path=$app" >> "$GITHUB_OUTPUT"
+
+      - name: Check that the app is a viewer for the six presentation types
+        run: python3 -I tests/hosts/check-macos-plist.py "${{ steps.app.outputs.path }}"
+
+      - name: Smoke-test the macOS host
+        run: bash tests/hosts/Test-MacHost.sh "${{ steps.app.outputs.path }}"
+
+      - name: Watch the network while decks are open
+        run: python3 -I tests/hosts/observe-network-macos.py "${{ steps.app.outputs.path }}"
+
+      - name: Capture the sample deck
+        run: bash tests/visual/capture-macos.sh "${{ steps.app.outputs.path }}" artifacts/visual-macos
+
+      - name: Measure window time and memory on the sample decks
+        run: python3 -I tests/perf/measure-macos.py "${{ steps.app.outputs.path }}" 5 5
+
+      - name: Upload the captures and measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-host-checks
+          path: |
+            artifacts/visual-macos/
+            artifacts/network-macos/
+            artifacts/perf-macos/*.json
+            artifacts/perf-macos/*.md
+          if-no-files-found: ignore
+          retention-days: 30
 
   release:
     name: Publish one verified release
