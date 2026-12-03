@@ -7,6 +7,8 @@ about 0.9 MB.
 
 [Website](https://abooodbah.github.io/leanslides/) · [Releases](https://github.com/abooodbah/leanslides/releases) · [Releases feed (Atom)](https://github.com/abooodbah/leanslides/releases.atom) · [All Lean apps](https://abooodbah.github.io/)
 
+<a href="https://apps.microsoft.com/detail/9N38K66CBJZ3"><img src="site/assets/microsoft-store-badge.svg" width="201" height="55" alt="Download LeanSlides from the Microsoft Store"></a> <a href="https://alternativeto.net/software/leanslides/about/?utm_source=badge&utm_medium=referral"><img src="site/assets/alternativeto-badge.svg" width="171" height="55" alt="LeanSlides is listed on AlternativeTo, the app directory"></a>
+
 LeanSlides opens `.pptx`, `.ppsx`, and `.potx` files, and the macro-enabled
 `.pptm`, `.ppsm`, and `.potm` without running their macros. It is the fourth
 of the Lean apps, small read-only viewers with the same look:
