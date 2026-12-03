@@ -32,7 +32,8 @@ project(
 include(CTest)
 
 # The portable core, leanslides-inspect, and the core tests build on every
-# platform. The Windows host is added only on Windows.
+# platform. The Windows host is added only on Windows, the macOS host only on
+# Apple platforms.
 add_subdirectory(src/core)
 add_subdirectory(tools/inspect)
 if(BUILD_TESTING)
@@ -41,4 +42,6 @@ endif()
 
 if(WIN32)
   include(cmake/Hosts.cmake)
+elseif(APPLE)
+  add_subdirectory(macos)
 endif()
