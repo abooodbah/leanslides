@@ -42,6 +42,10 @@ in `validate.mjs` with the source beside them.
   makes both: it starts the real app with the demo deck and a DevTools port,
   sizes the page to 1440x900, captures slide 2, then renders the preview.
   Never replace them with a drawn mock-up.
+- `.github/workflows/screenshots.yml` builds the app on `windows-latest`,
+  runs that script and `store/screenshots/capture-store.mjs`, and uploads the
+  five PNGs as an artifact. Run it by hand from the Actions tab; it also runs
+  on pull requests that change the capture scripts.
 - `assets/leanslides-icon.png` (256x256) is drawn by `draw()` in
   `scripts/make-icon.py`; `assets/leanslides-icon.svg` draws the same shapes.
 - `assets/fonts/` holds IBM Plex WOFF2 files copied from the pinned

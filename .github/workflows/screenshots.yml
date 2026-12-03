@@ -1,0 +1,110 @@
+name: Screenshots
+
+# Builds LeanSlides on Windows and captures the website and Microsoft Store
+# screenshots from the real app with the demo deck in
+# docs/images/screenshot-source/. The PNGs are uploaded as an artifact; commit
+# them by hand after a look. Runs by hand, and on pull requests that change
+# the capture scripts or this workflow, so they are known to still work.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build and capture."
+        required: false
+        default: "main"
+  pull_request:
+    paths:
+      - "docs/images/screenshot-source/**"
+      - "store/screenshots/capture-store.mjs"
+      - ".github/workflows/screenshots.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: Capture on Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || '' }}
+
+      - name: Fetch the pinned WebView2 SDK
+        shell: pwsh
+        run: ./scripts/Get-WebView2Sdk.ps1
+
+      - name: Build LeanSlides
+        shell: cmd
+        run: scripts\dev-build.cmd Release
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install Playwright (no browser download)
+        run: npm ci --ignore-scripts
+
+      # The capture scripts open a DevTools port through
+      # WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS. The same arguments also go in
+      # the WebView2 policy key for LeanSlides.exe, which the loader reads too.
+      - name: Allow a DevTools port for LeanSlides.exe
+        shell: pwsh
+        run: |
+          $key = 'HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name 'LeanSlides.exe' -Value '--remote-debugging-port=9361' -PropertyType String -Force | Out-Null
+
+      - name: Record what the screenshots were taken with
+        shell: pwsh
+        run: |
+          git log -1 --format='Commit %H (%s)'
+          $runtime = Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue
+          'WebView2 Runtime {0}' -f $runtime.pv
+          Get-CimInstance Win32_OperatingSystem | Format-List Caption, Version
+
+      - name: Capture the website screenshots
+        run: node docs/images/screenshot-source/capture.mjs build/Release/LeanSlides.exe
+
+      - name: Point the policy key at the Store capture port
+        shell: pwsh
+        run: |
+          Set-ItemProperty -Path 'HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments' -Name 'LeanSlides.exe' -Value '--remote-debugging-port=9362'
+
+      - name: Capture the Microsoft Store screenshots
+        run: node store/screenshots/capture-store.mjs build/Release/LeanSlides.exe
+
+      - name: List the captures
+        shell: pwsh
+        run: |
+          Get-FileHash site/assets/leanslides-window.png, site/assets/social-preview.png, store/screenshots/0*.png -Algorithm SHA256 |
+            ForEach-Object { '{0}  {1}  {2} bytes' -f $_.Hash.ToLowerInvariant(), (Resolve-Path -Relative $_.Path), (Get-Item $_.Path).Length }
+
+      # For a reviewer who cannot download artifacts: each PNG as base64 in
+      # the job log, between BEGIN and END lines. The hashes above check it.
+      - name: Print the captures as base64
+        shell: pwsh
+        run: |
+          foreach ($file in @('site/assets/leanslides-window.png', 'site/assets/social-preview.png', 'store/screenshots/01-slides.png', 'store/screenshots/02-table.png', 'store/screenshots/03-present.png')) {
+            $text = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path $file)))
+            "BEGIN $file"
+            for ($i = 0; $i -lt $text.Length; $i += 1000) { 'B64 ' + $text.Substring($i, [Math]::Min(1000, $text.Length - $i)) }
+            "END $file"
+          }
+
+      - name: Upload the screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: leanslides-screenshots
+          path: |
+            site/assets/leanslides-window.png
+            site/assets/social-preview.png
+            store/screenshots/01-slides.png
+            store/screenshots/02-table.png
+            store/screenshots/03-present.png
+          if-no-files-found: error
+          retention-days: 30
