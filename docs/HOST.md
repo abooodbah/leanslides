@@ -111,3 +111,38 @@ runtime made none. Other PCs have not been measured.
 there on Word documents. LeanSlides has not measured them on slides yet;
 `LEANSLIDES_BROWSER_PROFILE=gpu` or `plain` runs without them for that
 comparison.
+
+## macOS host
+
+`LeanSlides.app` (`macos/`) is an AppKit NSDocument app with the system
+WKWebView. Each deck opens read-only in its own window, and windows group as
+macOS window tabs, so the reader's own tab strip stays hidden (`tabs: false`
+in the `host` message).
+
+The reader page and everything it loads come from `leanslides://app/`,
+answered by `LSSchemeHandler`: the same `assets/` files as on Windows, from
+`Contents/Resources/assets`, and the same deck addresses, below
+`leanslides://app/deck/<tab>/<generation>/`, parsed by `core/DeckUrl.h`. A
+deck address is answered only for the window's own deck and its current
+generation. There is no local server and no `file://` access.
+
+The reader posts through the `leanslides` script message handler and hears
+the host through a `leanslides-message` event; the messages are the ones
+above, plus `present`/`presenting`, which put the window in and out of macOS
+full screen. Only `reader.html` may load in the main frame; new windows,
+dialogs, media capture, link previews, and WebKit's fetching menu items are
+refused, and the data store is non-persistent.
+
+`--smoke-test`, `--trace-timing`, and `--exit-after-render` work as on
+Windows. WebKit leaves custom-scheme loads out of the page's resource timing,
+so the macOS probe asks the host which addresses it answered.
+`tests/hosts/Test-MacHost.sh` runs the smoke test on `smoke.pptx` and
+`fallback.odp`, in Japanese and Simplified Chinese, with real key events
+(Command+Return, Esc, Command+Shift+C), and with a second deck as a tab.
+
+`tests/hosts/observe-network-macos.py` is the macOS network check: the same
+listener on `127.0.0.1:47913` that `network.pptm` points at, and `lsof` over
+the LeanSlides process and the WebKit processes it starts, with no deck,
+`smoke.pptx`, `network.pptm`, and the sample deck. A case fails on any
+listener connection or any internet socket. It has no equivalent of
+Chromium's network log.
