@@ -12,6 +12,8 @@
   <string>LeanSlides</string>
   <key>CFBundleExecutable</key>
   <string>LeanSlides</string>
+  <key>CFBundleIconFile</key>
+  <string>LeanSlides</string>
   <key>CFBundleIdentifier</key>
   <string>@LEANSLIDES_BUNDLE_IDENTIFIER@</string>
   <key>CFBundleInfoDictionaryVersion</key>

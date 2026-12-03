@@ -2,6 +2,7 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
 *.ico binary
+*.icns binary
 *.png binary
 *.woff2 binary
 

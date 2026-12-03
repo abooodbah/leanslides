@@ -1,8 +1,13 @@
 """Draws LeanSlides.ico: the family's dark tile with a light landscape slide,
 a blue title bar and two text lines, on a small stand. Run with
 `python -I scripts/make-icon.py` from the repository root; it writes
-src/windows/LeanSlides.ico and assets/icon.png."""
+src/windows/LeanSlides.ico and assets/icon.png.
 
+`python -I scripts/make-icon.py --macos` writes only macos/LeanSlides.icns:
+the same tile at 824 of 1024 pixels, centred, as macOS app icons sit on
+their grid."""
+
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -22,7 +27,7 @@ def s(value):
     return int(round(value * SCALE))
 
 
-def draw():
+def draw(final=256):
     image = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     pen = ImageDraw.Draw(image)
     pen.rounded_rectangle([0, 0, SIZE - 1, SIZE - 1], radius=s(56), fill=TILE)
@@ -34,10 +39,21 @@ def draw():
     pen.rounded_rectangle([s(60), s(84), s(146), s(98)], radius=s(7), fill=BLUE)
     pen.rounded_rectangle([s(60), s(116), s(196), s(127)], radius=s(5.5), fill=INK)
     pen.rounded_rectangle([s(60), s(142), s(164), s(153)], radius=s(5.5), fill=INK)
-    return image.resize((256, 256), Image.LANCZOS)
+    return image.resize((final, final), Image.LANCZOS)
+
+
+def main_macos():
+    canvas = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+    tile = draw(824)
+    canvas.paste(tile, (100, 100), tile)
+    canvas.save(ROOT / "macos" / "LeanSlides.icns",
+                sizes=[(16, 16), (32, 32), (64, 64), (128, 128), (256, 256), (512, 512), (1024, 1024)])
 
 
 def main():
+    if sys.argv[1:] == ["--macos"]:
+        main_macos()
+        return
     icon = draw()
     sizes = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
     icon.save(ROOT / "src" / "windows" / "LeanSlides.ico", sizes=sizes)
