@@ -2,7 +2,9 @@
 
 #import "LSAppDelegate.h"
 #import "LSDocument.h"
+#import "LSEditor.h"
 #import "LSSchemeHandler.h"
+#import "LSText.h"
 #import "LSTiming.h"
 
 #import <WebKit/WebKit.h>
@@ -25,7 +27,6 @@ NSNumber *OrZero(NSNumber *value) {
 }
 
 NSString *const LSThemeKey = @"LeanSlidesTheme";
-NSString *const LSLanguageKey = @"LeanSlidesLanguage";
 NSString *const LSReaderURLString = @"leanslides://app/reader.html";
 constexpr NSUInteger kMaximumMessageLength = 65536;
 
@@ -44,9 +45,7 @@ NSString *CurrentTheme(void) {
 
 // auto, en, zh-CN, or ja; anything else saved reads as auto.
 NSString *CurrentLanguage(void) {
-    NSString *saved = [NSUserDefaults.standardUserDefaults stringForKey:LSLanguageKey];
-    return @(leanslides::settings::LanguageName(
-        leanslides::settings::ParseLanguage(saved.UTF8String != nullptr ? saved.UTF8String : "")));
+    return @(leanslides::settings::LanguageName(LSLanguageSetting()));
 }
 
 BOOL IsAppURL(NSURL *URL) {
@@ -124,6 +123,7 @@ try {
     encodeURIComponent("/ppt/slideMasters/slideMaster1.xml"));
   result.detailSlides = (details.slides || []).length;
   result.notes = (details.slides || []).filter(function (s) { return s.notes; }).length;
+  window.__leanslidesFirstText = details.slides && details.slides[0] ? details.slides[0].text : "";
   var id = null;
   (second.shapes || []).forEach(function (shape) { id = id || picture(shape); });
   if (!id) {
@@ -150,6 +150,7 @@ result.offOrigin = offOrigin.length;
 result.firstOffOrigin = offOrigin[0] || "";
 result.csp = window.__leanslidesCspViolations || 0;
 result.lang = root.lang;
+result.open = document.getElementById("openButton").textContent;
 return JSON.stringify(result);
 )JS";
 
@@ -218,7 +219,7 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
 }
 @end
 
-@interface LSDocumentWindowController () <WKNavigationDelegate, WKUIDelegate,
+@interface LSDocumentWindowController () <NSWindowDelegate, WKNavigationDelegate, WKUIDelegate,
                                           WKScriptMessageHandler> {
     WKWebView *_webView;
     LSSchemeHandler *_schemeHandler;
@@ -232,6 +233,12 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
     // then the window stays as it is.
     NSTimeInterval _recoveryWindowStart;
     NSUInteger _recoveriesInWindow;
+    // The show: the window is in full screen because the reader asked.
+    BOOL _presenting;
+    // Set when AppKit has finished entering full screen, cleared when it has
+    // finished leaving. The style mask says full screen from the start of
+    // the transition, while macOS still drops keys.
+    BOOL _inFullScreen;
 }
 @end
 
@@ -251,9 +258,12 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
     // macOS; the reader's own strip stays hidden.
     window.tabbingMode = NSWindowTabbingModePreferred;
     window.tabbingIdentifier = @"io.github.abooodbah.LeanSlides.reader";
+    // Presenting is the window in macOS full screen, on its own Space.
+    window.collectionBehavior |= NSWindowCollectionBehaviorFullScreenPrimary;
 
     self = [super initWithWindow:window];
     if (self != nil) {
+        window.delegate = self;
         [self configureWebViewForDocument:document];
         [self applyWindowTheme:CurrentTheme()];
         [window center];
@@ -323,6 +333,11 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
 
 - (void)loadReader {
     _readerReady = NO;
+    // A new page starts out of the show, so the window does too.
+    if ([self isPresenting]) {
+        _presenting = NO;
+        [self.window toggleFullScreen:nil];
+    }
     [_webView loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:LSReaderURLString]
                                            cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
                                        timeoutInterval:15.0]];
@@ -383,7 +398,7 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
         @"type" : @"host",
         @"platform" : @"macos",
         @"version" : @LEANSLIDES_VERSION_STRING,
-        @"editor" : @{@"kind" : @"", @"label" : @""},
+        @"editor" : @{@"kind" : LSEditor.shared.kind, @"label" : LSEditor.shared.label},
         @"language" : CurrentLanguage(),
         @"tabs" : @NO,
     }];
@@ -463,6 +478,11 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
         }
     } else if ([type isEqualToString:@"link"]) {
         [self handleLink:StringValue(body, @"href")];
+    } else if ([type isEqualToString:@"openInEditor"]) {
+        [self openInEditor];
+    } else if ([type isEqualToString:@"present"]) {
+        id on = body[@"on"];
+        [self setPresenting:on == (__bridge id)kCFBooleanTrue];
     } else if ([type isEqualToString:@"setTheme"]) {
         NSString *theme = StringValue(body, @"theme");
         if (theme != nil && theme.UTF8String != nullptr &&
@@ -477,6 +497,14 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
                 setObject:@(leanslides::settings::LanguageName(
                               leanslides::settings::ParseLanguage(language.UTF8String)))
                    forKey:LSLanguageKey];
+            // The menus follow the choice, and so does every other window.
+            [Delegate() installMainMenu];
+            for (NSWindow *window in NSApp.windows) {
+                id controller = window.windowController;
+                if (controller != self && [controller isKindOfClass:LSDocumentWindowController.class]) {
+                    [controller sendHost];
+                }
+            }
         }
     } else if ([type isEqualToString:@"reload"]) {
         [self.deckDocument reloadFromDisk];
@@ -534,6 +562,61 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
     if (![NSWorkspace.sharedWorkspace openURL:URL]) {
         [self showStatus:@"macOS could not open that link." tone:@"error"];
     }
+}
+
+- (void)openInEditor {
+    LSDocument *document = self.deckDocument;
+    if (!document.hasSourceFile || document.fileURL == nil) {
+        return;
+    }
+    __weak LSDocumentWindowController *weakSelf = self;
+    [LSEditor.shared openFileURL:document.fileURL
+                      completion:^(NSString *message, NSString *tone) {
+                        if (message != nil) {
+                            [weakSelf showStatus:message tone:tone];
+                        }
+                      }];
+}
+
+#pragma mark - Presenting
+
+// The reader asked for the show (Command+Return, F5, the Present button) or
+// for its end (Esc). The window goes in and out of macOS full screen; the
+// reader hears "presenting" once the window has changed, and also when the
+// user leaves full screen another way (the green button, Control+Command+F).
+- (void)setPresenting:(BOOL)on {
+    const BOOL fullScreen = (self.window.styleMask & NSWindowStyleMaskFullScreen) != 0;
+    _presenting = on;
+    if (on != fullScreen) {
+        [self.window toggleFullScreen:nil];
+    } else {
+        [self deliver:@{@"type" : @"presenting", @"on" : @(on)}];
+    }
+}
+
+- (BOOL)isPresenting {
+    return _presenting && _inFullScreen;
+}
+
+- (void)windowDidEnterFullScreen:(NSNotification *)notification {
+    (void)notification;
+    _inFullScreen = YES;
+    if (_presenting) {
+        [self deliver:@{@"type" : @"presenting", @"on" : @YES}];
+    }
+}
+
+- (void)windowDidExitFullScreen:(NSNotification *)notification {
+    (void)notification;
+    _inFullScreen = NO;
+    _presenting = NO;
+    [self deliver:@{@"type" : @"presenting", @"on" : @NO}];
+}
+
+- (void)windowDidFailToEnterFullScreen:(NSWindow *)window {
+    (void)window;
+    _presenting = NO;
+    [self deliver:@{@"type" : @"presenting", @"on" : @NO}];
 }
 
 - (void)storeTheme:(NSString *)theme {
@@ -602,9 +685,15 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
                                  options:0
                                    error:nil];
                   NSDictionary *values = [parsed isKindOfClass:NSDictionary.class] ? parsed : @{};
+                  // The page shows the interface language the host resolved,
+                  // and a language other than English is translated.
+                  NSString *expected = LSInterfaceLanguage();
+                  const BOOL translated =
+                      [values[@"lang"] isEqual:expected] &&
+                      ([expected isEqualToString:@"en"] || ![values[@"open"] isEqual:@"Open"]);
                   const NSInteger slides = [values[@"slides"] integerValue];
                   const BOOL success =
-                      [values[@"state"] isEqual:@"ready"] && slides >= 1 &&
+                      translated && [values[@"state"] isEqual:@"ready"] && slides >= 1 &&
                       [values[@"text"] integerValue] > 0 &&
                       [values[@"detailSlides"] integerValue] == slides &&
                       [values[@"notes"] integerValue] >= 1 &&
@@ -615,13 +704,173 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
                       values[@"error"] == nil && values[@"offOrigin"] != nil &&
                       [values[@"offOrigin"] integerValue] == 0 && values[@"csp"] != nil &&
                       [values[@"csp"] integerValue] == 0;
-                  [self finishSmoke:success
-                             detail:[NSString stringWithFormat:@"%@ answered=%lu renderMs=%lu", summary,
-                                                               static_cast<unsigned long>(
-                                                                   self->_schemeHandler.answeredPaths.count),
-                                                               static_cast<unsigned long>(
-                                                                   self->_smokeRenderMs)]];
+                  NSString *detail = [NSString
+                      stringWithFormat:@"%@ answered=%lu renderMs=%lu editor=%@", summary,
+                                       static_cast<unsigned long>(
+                                           self->_schemeHandler.answeredPaths.count),
+                                       static_cast<unsigned long>(self->_smokeRenderMs),
+                                       LSEditor.shared.kind];
+                  if (!success) {
+                      [self finishSmoke:NO detail:detail];
+                      return;
+                  }
+                  [self runSmokeExtrasWithDetail:detail];
                 }];
+}
+
+#pragma mark - Smoke test extras
+
+// Polls condition every 0.1 s until it holds or timeout passes.
+- (void)waitFor:(BOOL (^)(void))condition
+        timeout:(NSTimeInterval)timeout
+           then:(void (^)(BOOL ok))next {
+    if (condition()) {
+        next(YES);
+        return;
+    }
+    if (timeout <= 0) {
+        next(NO);
+        return;
+    }
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 100 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+      [self waitFor:condition timeout:timeout - 0.1 then:next];
+    });
+}
+
+// A real key press, through NSApp as AppKit delivers one, so WebKit treats
+// it as the user's.
+- (void)pressKey:(NSString *)characters
+        ignoring:(NSString *)ignoring
+            code:(unsigned short)code
+           flags:(NSEventModifierFlags)flags {
+    for (NSNumber *type in @[ @(NSEventTypeKeyDown), @(NSEventTypeKeyUp) ]) {
+        NSEvent *event = [NSEvent keyEventWithType:static_cast<NSEventType>(type.unsignedIntegerValue)
+                                          location:NSZeroPoint
+                                     modifierFlags:flags
+                                         timestamp:NSProcessInfo.processInfo.systemUptime
+                                      windowNumber:self.window.windowNumber
+                                           context:nil
+                                        characters:characters
+                       charactersIgnoringModifiers:ignoring
+                                         isARepeat:NO
+                                           keyCode:code];
+        [NSApp sendEvent:event];
+    }
+}
+
+- (void)bringToFront {
+    [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+    [NSApp activateIgnoringOtherApps:YES];
+    [self.window makeKeyAndOrderFront:nil];
+    [self.window makeFirstResponder:_webView];
+}
+
+// After the probe passes: LEANSLIDES_SMOKE_WALK=1 sends real keys (copy,
+// then the show and its end), and LEANSLIDES_SMOKE_SECOND opens a second
+// deck that must join this window as a tab.
+- (void)runSmokeExtrasWithDetail:(NSString *)detail {
+    NSDictionary<NSString *, NSString *> *environment = NSProcessInfo.processInfo.environment;
+    if ([environment[@"LEANSLIDES_SMOKE_WALK"] isEqualToString:@"1"]) {
+        [self bringToFront];
+        [self walkCopyWithDetail:detail];
+        return;
+    }
+    [self runSmokeTabsWithDetail:detail];
+}
+
+- (void)walkCopyWithDetail:(NSString *)detail {
+    NSPasteboard *pasteboard = NSPasteboard.generalPasteboard;
+    [pasteboard clearContents];
+    // Let activation settle before the first key.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 500 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+      [self pressKey:@"C" ignoring:@"c" code:8 flags:NSEventModifierFlagCommand | NSEventModifierFlagShift];
+      [self waitFor:^BOOL { return [pasteboard stringForType:NSPasteboardTypeString].length > 0; }
+            timeout:3
+               then:^(BOOL copiedSomething) {
+                 [self->_webView evaluateJavaScript:@"window.__leanslidesFirstText || ''"
+                                  completionHandler:^(id expected, NSError *error) {
+                                    (void)error;
+                                    NSString *copied = [pasteboard stringForType:NSPasteboardTypeString];
+                                    copied = [copied stringByReplacingOccurrencesOfString:@"\r\n"
+                                                                               withString:@"\n"];
+                                    const BOOL same = copiedSomething && [expected isKindOfClass:NSString.class] &&
+                                                      [expected length] > 0 && [copied isEqualToString:expected];
+                                    if (!same) {
+                                        [self finishSmoke:NO
+                                                   detail:[NSString stringWithFormat:
+                                                                        @"%@ walk: the pasteboard holds \"%@\", "
+                                                                        @"not slide 1's text \"%@\"",
+                                                                        detail, OrBlank(copied),
+                                                                        [expected isKindOfClass:NSString.class]
+                                                                            ? expected
+                                                                            : @""]];
+                                        return;
+                                    }
+                                    [self walkPresentWithDetail:detail];
+                                  }];
+               }];
+    });
+}
+
+- (void)walkPresentWithDetail:(NSString *)detail {
+    [self pressKey:@"\r" ignoring:@"\r" code:36 flags:NSEventModifierFlagCommand];
+    [self waitFor:^BOOL { return [self isPresenting]; }
+          timeout:8
+             then:^(BOOL entered) {
+               if (!entered) {
+                   [self finishSmoke:NO
+                              detail:[detail stringByAppendingString:
+                                                 @" walk: Command+Return did not put the window in full screen"]];
+                   return;
+               }
+               // isPresenting holds once AppKit has finished entering full
+               // screen; the key window may still be settling on its Space.
+               dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+                 [self.window makeKeyAndOrderFront:nil];
+                 [self.window makeFirstResponder:self->_webView];
+                 [self pressKey:@"\x1b" ignoring:@"\x1b" code:53 flags:0];
+                 [self waitFor:^BOOL { return !self->_inFullScreen; }
+                       timeout:8
+                          then:^(BOOL left) {
+                            if (!left) {
+                                [self finishSmoke:NO
+                                           detail:[detail stringByAppendingString:
+                                                              @" walk: Esc did not leave full screen"]];
+                                return;
+                            }
+                            [self runSmokeTabsWithDetail:[detail stringByAppendingString:
+                                                                     @" walk=fullscreen,windowed,copied"]];
+                          }];
+               });
+             }];
+}
+
+- (void)runSmokeTabsWithDetail:(NSString *)detail {
+    NSString *second = NSProcessInfo.processInfo.environment[@"LEANSLIDES_SMOKE_SECOND"];
+    if (second.length == 0) {
+        [self finishSmoke:YES detail:detail];
+        return;
+    }
+    [self bringToFront];
+    [NSDocumentController.sharedDocumentController
+        openDocumentWithContentsOfURL:[NSURL fileURLWithPath:second]
+                              display:YES
+                    completionHandler:^(NSDocument *document, BOOL wasOpen, NSError *error) {
+                      (void)wasOpen;
+                      if (document == nil || error != nil) {
+                          [self finishSmoke:NO
+                                     detail:[detail stringByAppendingString:@" tabs: the second deck did not open"]];
+                          return;
+                      }
+                      [self waitFor:^BOOL { return self.window.tabbedWindows.count == 2; }
+                            timeout:5
+                               then:^(BOOL grouped) {
+                                 [self finishSmoke:grouped
+                                            detail:[NSString stringWithFormat:@"%@ tabs=%lu", detail,
+                                                                              static_cast<unsigned long>(
+                                                                                  self.window.tabbedWindows.count)]];
+                               }];
+                    }];
 }
 
 #pragma mark - WKNavigationDelegate

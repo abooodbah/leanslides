@@ -3,6 +3,7 @@
 #import "LSDocument.h"
 #import "LSDocumentController.h"
 #import "LSDocumentWindowController.h"
+#import "LSText.h"
 #import "LSTiming.h"
 
 #include <cstdio>
@@ -86,47 +87,49 @@ NSMenuItem *MenuItem(NSString *title, SEL action, NSString *keyEquivalent, id ta
                                                             action:nil
                                                      keyEquivalent:@""];
     NSMenu *applicationMenu = [[NSMenu alloc] initWithTitle:@"LeanSlides"];
-    [applicationMenu addItem:MenuItem(@"About LeanSlides",
+    [applicationMenu addItem:MenuItem(LSText(@"about"),
                                       @selector(orderFrontStandardAboutPanel:), @"", NSApp)];
     [applicationMenu addItem:NSMenuItem.separatorItem];
-    NSMenuItem *services = [[NSMenuItem alloc] initWithTitle:@"Services" action:nil keyEquivalent:@""];
-    services.submenu = [[NSMenu alloc] initWithTitle:@"Services"];
+    NSMenuItem *services = [[NSMenuItem alloc] initWithTitle:LSText(@"services") action:nil keyEquivalent:@""];
+    services.submenu = [[NSMenu alloc] initWithTitle:LSText(@"services")];
     NSApp.servicesMenu = services.submenu;
     [applicationMenu addItem:services];
     [applicationMenu addItem:NSMenuItem.separatorItem];
-    [applicationMenu addItem:MenuItem(@"Hide LeanSlides", @selector(hide:), @"h", NSApp)];
-    NSMenuItem *hideOthers = MenuItem(@"Hide Others", @selector(hideOtherApplications:), @"h", NSApp);
+    [applicationMenu addItem:MenuItem(LSText(@"hide"), @selector(hide:), @"h", NSApp)];
+    NSMenuItem *hideOthers = MenuItem(LSText(@"hideOthers"), @selector(hideOtherApplications:), @"h", NSApp);
     hideOthers.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption;
     [applicationMenu addItem:hideOthers];
-    [applicationMenu addItem:MenuItem(@"Show All", @selector(unhideAllApplications:), @"", NSApp)];
+    [applicationMenu addItem:MenuItem(LSText(@"showAll"), @selector(unhideAllApplications:), @"", NSApp)];
     [applicationMenu addItem:NSMenuItem.separatorItem];
-    [applicationMenu addItem:MenuItem(@"Quit LeanSlides", @selector(terminate:), @"q", NSApp)];
+    [applicationMenu addItem:MenuItem(LSText(@"quit"), @selector(terminate:), @"q", NSApp)];
     applicationRoot.submenu = applicationMenu;
     [mainMenu addItem:applicationRoot];
 
-    NSMenuItem *fileRoot = [[NSMenuItem alloc] initWithTitle:@"File" action:nil keyEquivalent:@""];
-    NSMenu *fileMenu = [[NSMenu alloc] initWithTitle:@"File"];
-    [fileMenu addItem:MenuItem(@"Open…", @selector(openDocument:), @"o",
+    NSMenuItem *fileRoot = [[NSMenuItem alloc] initWithTitle:LSText(@"file") action:nil keyEquivalent:@""];
+    NSMenu *fileMenu = [[NSMenu alloc] initWithTitle:LSText(@"file")];
+    [fileMenu addItem:MenuItem(LSText(@"open"), @selector(openDocument:), @"o",
                                NSDocumentController.sharedDocumentController)];
     [fileMenu addItem:NSMenuItem.separatorItem];
-    [fileMenu addItem:MenuItem(@"Close", @selector(performClose:), @"w", nil)];
+    [fileMenu addItem:MenuItem(LSText(@"close"), @selector(performClose:), @"w", nil)];
     fileRoot.submenu = fileMenu;
     [mainMenu addItem:fileRoot];
 
-    NSMenuItem *editRoot = [[NSMenuItem alloc] initWithTitle:@"Edit" action:nil keyEquivalent:@""];
-    NSMenu *editMenu = [[NSMenu alloc] initWithTitle:@"Edit"];
-    [editMenu addItem:MenuItem(@"Copy", @selector(copy:), @"c", nil)];
-    [editMenu addItem:MenuItem(@"Select All", @selector(selectAll:), @"a", nil)];
+    NSMenuItem *editRoot = [[NSMenuItem alloc] initWithTitle:LSText(@"edit") action:nil keyEquivalent:@""];
+    NSMenu *editMenu = [[NSMenu alloc] initWithTitle:LSText(@"edit")];
+    [editMenu addItem:MenuItem(LSText(@"copy"), @selector(copy:), @"c", nil)];
+    [editMenu addItem:MenuItem(LSText(@"selectAll"), @selector(selectAll:), @"a", nil)];
     editRoot.submenu = editMenu;
     [mainMenu addItem:editRoot];
 
-    NSMenuItem *windowRoot = [[NSMenuItem alloc] initWithTitle:@"Window" action:nil keyEquivalent:@""];
-    NSMenu *windowMenu = [[NSMenu alloc] initWithTitle:@"Window"];
-    [windowMenu addItem:MenuItem(@"Minimize", @selector(performMiniaturize:), @"m", nil)];
-    [windowMenu addItem:MenuItem(@"Zoom", @selector(performZoom:), @"", nil)];
+    NSMenuItem *windowRoot = [[NSMenuItem alloc] initWithTitle:LSText(@"window") action:nil keyEquivalent:@""];
+    NSMenu *windowMenu = [[NSMenu alloc] initWithTitle:LSText(@"window")];
+    [windowMenu addItem:MenuItem(LSText(@"minimize"), @selector(performMiniaturize:), @"m", nil)];
+    [windowMenu addItem:MenuItem(LSText(@"zoom"), @selector(performZoom:), @"", nil)];
     [windowMenu addItem:NSMenuItem.separatorItem];
-    [windowMenu addItem:MenuItem(@"Bring All to Front", @selector(arrangeInFront:), @"", NSApp)];
+    [windowMenu addItem:MenuItem(LSText(@"bringAllToFront"), @selector(arrangeInFront:), @"", NSApp)];
     windowRoot.submenu = windowMenu;
+    // AppKit adds the window tab items (Show Next Tab, Merge All Windows)
+    // to the Windows menu.
     NSApp.windowsMenu = windowMenu;
     [mainMenu addItem:windowRoot];
 
