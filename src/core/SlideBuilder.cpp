@@ -13,8 +13,6 @@
 namespace leanslides::core::detail {
 namespace {
 
-constexpr long long kEmuPerPoint = 12700;
-
 // ---------------------------------------------------------------- JSON output
 
 void Quoted(std::string& out, std::string_view value) {

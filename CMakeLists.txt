@@ -1,5 +1,16 @@
 cmake_minimum_required(VERSION 3.22)
 
+# The macOS preview supports macOS 12 or later, as LeanDoc's does. The
+# deployment target must be set before project(), or Xcode stamps the SDK's
+# own version as the minimum; tests/hosts/check-macos-binary.sh checks it.
+if(CMAKE_HOST_APPLE)
+  if(NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET OR
+     CMAKE_OSX_DEPLOYMENT_TARGET STREQUAL "")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING
+        "Oldest supported macOS release" FORCE)
+  endif()
+endif()
+
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/package.json" LEANSLIDES_PACKAGE_JSON)
 string(JSON LEANSLIDES_MANIFEST_VERSION GET "${LEANSLIDES_PACKAGE_JSON}" version)
 
