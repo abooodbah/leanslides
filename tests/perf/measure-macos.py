@@ -42,17 +42,23 @@ FOOTPRINT = re.compile(r"Physical footprint:\s+([\d.]+)([KMG])")
 UNITS = {"K": 1 / 1024, "M": 1.0, "G": 1024.0}
 
 
-def webkit_pids():
+def webkit_processes():
+    """{pid: short name} of every running WebKit process."""
     output = subprocess.run(["ps", "-axo", "pid=,comm="], capture_output=True, text=True).stdout
-    pids = set()
+    found = {}
     for line in output.splitlines():
         parts = line.strip().split(None, 1)
         if len(parts) == 2 and "com.apple.WebKit" in parts[1]:
-            pids.add(int(parts[0]))
-    return pids
+            found[int(parts[0])] = parts[1].rsplit("/", 1)[-1]
+    return found
+
+
+def webkit_pids():
+    return set(webkit_processes())
 
 
 def footprint_mb(pid):
+    """The physical footprint in MB, or None when vmmap cannot read it."""
     result = subprocess.run(["vmmap", "--summary", str(pid)], capture_output=True, text=True)
     match = FOOTPRINT.search(result.stdout)
     if not match:
@@ -64,7 +70,11 @@ def launch(binary, deck, after):
     # With no deck there is no slide; the start page is ready at webview-ready.
     drawn = "rendered" if deck is not None else "webview-ready"
     before = webkit_pids()
-    exit_ms = int((after + 3) * 1000)
+    # The app is ended here once memory is read. --exit-after-render is only a
+    # backstop: vmmap reads one process at a time, and an app that quit on
+    # its own while the WebKit processes were still being read would leave
+    # them unread.
+    exit_ms = 60000
     arguments = [str(binary), "--trace-timing", f"--exit-after-render={exit_ms}"]
     if deck is not None:
         arguments += ["--", str(deck)]
@@ -78,6 +88,7 @@ def launch(binary, deck, after):
     deadline = time.monotonic() + 60
     memory = None
     processes = 0
+    unread = []
     rendered_at = None
     while time.monotonic() < deadline and process.poll() is None:
         while not lines.empty():
@@ -87,11 +98,16 @@ def launch(binary, deck, after):
                 if match.group(1) == drawn:
                     rendered_at = time.monotonic()
         if rendered_at is not None and memory is None and time.monotonic() - rendered_at >= after:
-            pids = {process.pid} | (webkit_pids() - before)
-            values = [footprint_mb(pid) for pid in sorted(pids)]
-            values = [value for value in values if value is not None]
+            names = {pid: name for pid, name in webkit_processes().items() if pid not in before}
+            names[process.pid] = "LeanSlides"
+            readings = {pid: footprint_mb(pid) for pid in sorted(names)}
+            values = [value for value in readings.values() if value is not None]
             memory = round(sum(values), 1) if values else None
             processes = len(values)
+            unread = [names[pid] for pid, value in readings.items() if value is None]
+            detail = ", ".join(f"{names[pid]} {'unread' if value is None else f'{value:.1f} MB'}"
+                               for pid, value in readings.items())
+            print(f"  {deck.name if deck is not None else 'no deck'}: {detail}", flush=True)
             process.terminate()
             break
         time.sleep(0.02)
@@ -108,6 +124,7 @@ def launch(binary, deck, after):
         "renderedMs": events.get(drawn),
         "memoryMb": memory,
         "processes": processes,
+        "unread": unread,
     }
 
 
@@ -146,7 +163,7 @@ def main():
         # disk cache alone.
         launch(binary, deck, 0.5)
         launches = [launch(binary, deck, after) for _ in range(runs)]
-        complete = [item for item in launches if item["renderedMs"] is not None]
+        complete = [item for item in launches if item["renderedMs"] is not None and not item["unread"]]
         failed = failed or len(complete) != runs
         report["decks"].append({
             "deck": name,
