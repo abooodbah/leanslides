@@ -55,9 +55,11 @@ jobs:
       - name: Allow a DevTools port for LeanSlides.exe
         shell: pwsh
         run: |
-          $key = 'HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
-          New-Item -Path $key -Force | Out-Null
-          New-ItemProperty -Path $key -Name 'LeanSlides.exe' -Value '--remote-debugging-port=9361' -PropertyType String -Force | Out-Null
+          foreach ($hive in 'HKCU', 'HKLM') {
+            $key = $hive + ':\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+            New-Item -Path $key -Force | Out-Null
+            New-ItemProperty -Path $key -Name 'LeanSlides.exe' -Value '--remote-debugging-port=9361' -PropertyType String -Force | Out-Null
+          }
 
       - name: Record what the screenshots were taken with
         shell: pwsh
@@ -67,13 +69,30 @@ jobs:
           'WebView2 Runtime {0}' -f $runtime.pv
           Get-CimInstance Win32_OperatingSystem | Format-List Caption, Version
 
+      # Shows whether the browser process got the port argument, which the
+      # capture needs; see docs/HOST.md#network for the runner's history.
+      - name: Check that the WebView2 browser gets the DevTools port
+        shell: pwsh
+        env:
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9361
+        run: |
+          $app = Start-Process -FilePath build/Release/LeanSlides.exe -ArgumentList '--', 'docs/images/screenshot-source/community-garden-plan.pptx' -PassThru
+          Start-Sleep -Seconds 10
+          Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" |
+            Where-Object { $_.CommandLine -notmatch '--type=' } | ForEach-Object { $_.CommandLine }
+          try { (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9361/json/version).Content } catch { 'Port 9361 is closed: ' + $_.Exception.Message }
+          & taskkill /PID $app.Id | Out-Null
+          Start-Sleep -Seconds 5
+
       - name: Capture the website screenshots
         run: node docs/images/screenshot-source/capture.mjs build/Release/LeanSlides.exe
 
       - name: Point the policy key at the Store capture port
         shell: pwsh
         run: |
-          Set-ItemProperty -Path 'HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments' -Name 'LeanSlides.exe' -Value '--remote-debugging-port=9362'
+          foreach ($hive in 'HKCU', 'HKLM') {
+            Set-ItemProperty -Path ($hive + ':\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments') -Name 'LeanSlides.exe' -Value '--remote-debugging-port=9362'
+          }
 
       - name: Capture the Microsoft Store screenshots
         run: node store/screenshots/capture-store.mjs build/Release/LeanSlides.exe
