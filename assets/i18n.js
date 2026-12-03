@@ -154,7 +154,11 @@
       "shortcut.presentHere": "Present from the current slide",
       "shortcut.presentEnd": "End the slide show",
       "settings.language": "Language",
-      "language.auto": "Same as Windows"
+      "language.auto": "Same as Windows",
+      "language.autoMac": "Same as macOS",
+      "editor.keynote": "Open in Keynote",
+      "editor.none": "Open in editor",
+      "editor.missing": "Neither PowerPoint nor Keynote is installed on this Mac."
     },
     "zh-CN": {
       "list.separator": "、",
@@ -303,7 +307,11 @@
       "shortcut.presentHere": "从当前幻灯片开始放映",
       "shortcut.presentEnd": "结束放映",
       "settings.language": "语言",
-      "language.auto": "与 Windows 相同"
+      "language.auto": "与 Windows 相同",
+      "language.autoMac": "与 macOS 相同",
+      "editor.keynote": "在 Keynote 中打开",
+      "editor.none": "在编辑器中打开",
+      "editor.missing": "此 Mac 上未安装 PowerPoint 或 Keynote。"
     },
     ja: {
       "list.separator": "、",
@@ -452,7 +460,11 @@
       "shortcut.presentHere": "現在のスライドからスライドショーを開始",
       "shortcut.presentEnd": "スライドショーを終了",
       "settings.language": "言語",
-      "language.auto": "Windows と同じ"
+      "language.auto": "Windows と同じ",
+      "language.autoMac": "macOS と同じ",
+      "editor.keynote": "Keynote で開く",
+      "editor.none": "エディターで開く",
+      "editor.missing": "この Mac には PowerPoint も Keynote もインストールされていません。"
     }
   };
 

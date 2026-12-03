@@ -2,6 +2,7 @@
 
 #import "LSAppDelegate.h"
 #import "LSDocumentWindowController.h"
+#import "LSText.h"
 #import "LSTiming.h"
 
 #include "core/SlideCore.h"
@@ -144,6 +145,8 @@ BOOL SmokeTesting(void) {
 }
 
 - (void)makeWindowControllers {
+    // The window's tabbing mode (NSWindowTabbingModePreferred) makes a new
+    // deck join the front LeanSlides window as a tab.
     LSDocumentWindowController *controller =
         [[LSDocumentWindowController alloc] initWithDocument:self];
     [self addWindowController:controller];
@@ -156,7 +159,7 @@ BOOL SmokeTesting(void) {
                               std::filesystem::path(URL.fileSystemRepresentation))) {
         if (outError != nullptr) {
             *outError = DocumentError(NSFileReadUnsupportedSchemeError,
-                                      @"LeanSlides opens PowerPoint presentations only.");
+                                      LSText(@"unsupported"));
         }
         return NO;
     }
@@ -202,7 +205,7 @@ BOOL SmokeTesting(void) {
     (void)typeName;
     if (outError != nullptr) {
         *outError = DocumentError(NSFeatureUnsupportedError,
-                                  @"LeanSlides is a viewer and does not save presentations.");
+                                  LSText(@"readOnly"));
     }
     return nil;
 }

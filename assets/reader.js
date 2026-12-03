@@ -161,7 +161,9 @@
   function applyStrings() {
     root.lang = language;
     document.querySelectorAll("[data-i18n]").forEach(function (node) {
-      node.textContent = t(node.dataset.i18n);
+      // "Same as Windows" names macOS on a Mac.
+      var key = node.dataset.i18n === "language.auto" && isMac ? "language.autoMac" : node.dataset.i18n;
+      node.textContent = t(key);
     });
     document.querySelectorAll("[data-i18n-label]").forEach(function (node) {
       node.setAttribute("aria-label", t(node.dataset.i18nLabel));
@@ -283,6 +285,12 @@
   }
 
   function openInEditor() {
+    // The macOS host reports "none" when neither PowerPoint nor Keynote is
+    // installed; the reader says so in the interface language.
+    if (host.editorKind === "none") {
+      showStatus(t("editor.missing"), "warning");
+      return;
+    }
     var tab = current ? current.tab : activeTabId;
     post({ type: "openInEditor", tab: tab === undefined ? null : tab });
   }
@@ -1252,6 +1260,11 @@
   }
 
   function tabsAvailable() { return host.tabs; }
+  // The macOS host shows decks as system window tabs: macOS owns their keys
+  // (Window menu), so the reader lists them and never handles them.
+  function systemTabs() { return !host.tabs && host.platform === "macos"; }
+  function macOnly() { return isMac; }
+  function never() { return false; }
   function enoughTabs() { return tabs.length > 1; }
 
   // Slide keys act on the page, the stage and the thumbnails, never in a
@@ -1316,6 +1329,11 @@
     { group: "group.slides", keys: "F5", label: "shortcut.presentStart", present: true,
       match: function (event) { return event.key === "F5" && !event.shiftKey && !modifier(event) && !event.altKey; },
       run: function () { startPresenting(false); } },
+    { group: "group.slides", keys: "Cmd+Return", label: "shortcut.presentStart", present: true, available: macOnly,
+      match: function (event) {
+        return isMac && event.key === "Enter" && event.metaKey && !event.shiftKey && !event.altKey && !event.ctrlKey;
+      },
+      run: function () { startPresenting(false); } },
     { group: "group.slides", keys: "Shift+F5", label: "shortcut.presentHere", present: true,
       match: function (event) { return event.key === "F5" && event.shiftKey && !modifier(event) && !event.altKey; },
       run: function () { startPresenting(true); } },
@@ -1333,6 +1351,9 @@
       match: slideKey(["Home"]), run: function () { goEnd(-1); } },
     { group: "group.slides", keys: "End", label: "shortcut.lastSlide",
       match: slideKey(["End"]), run: function () { goEnd(1); } },
+    { group: "group.tabs", keys: "Control+Tab", label: "shortcut.nextTab", available: systemTabs, match: never },
+    { group: "group.tabs", keys: "Control+Shift+Tab", label: "shortcut.previousTab", available: systemTabs, match: never },
+    { group: "group.tabs", keys: "Cmd+W", label: "shortcut.closeTab", available: systemTabs, match: never },
     { group: "group.tabs", keys: "Ctrl+Tab", label: "shortcut.nextTab", available: tabsAvailable,
       match: function (event) { return event.ctrlKey && !event.shiftKey && event.key === "Tab" && enoughTabs(); },
       run: function () { cycleTab(1); } },
