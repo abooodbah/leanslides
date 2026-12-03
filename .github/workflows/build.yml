@@ -152,10 +152,25 @@ jobs:
   macos:
     name: macOS universal core and host
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 40
+    outputs:
+      version: ${{ steps.package.outputs.version }}
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
+      - name: Resolve the release version
+        id: package
+        env:
+          LEANSLIDES_REF_TYPE: ${{ github.ref_type }}
+          LEANSLIDES_REF_NAME: ${{ github.ref_name }}
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('package.json'))['version'])")
+          if [[ "$LEANSLIDES_REF_TYPE" == "tag" && "$LEANSLIDES_REF_NAME" != "v$version" ]]; then
+            echo "Tag $LEANSLIDES_REF_NAME does not match package.json version $version." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Configure a universal Release build with Xcode
         run: |
@@ -210,6 +225,26 @@ jobs:
 
       - name: Measure window time and memory on the sample decks
         run: python3 -I tests/perf/measure-macos.py "${{ steps.app.outputs.path }}" 5 5
+
+      - name: Package the ad-hoc signed universal preview
+        run: cmake --build build/macos --config Release --target package_macos
+
+      - name: Check the preview ZIP as a person downloads it
+        run: |
+          bash tests/hosts/Test-MacPackage.sh \
+            "release/LeanSlides-v${{ steps.package.outputs.version }}-macos-universal-preview.zip" \
+            "${{ steps.package.outputs.version }}"
+
+      - name: Upload the macOS preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: LeanSlides-v${{ steps.package.outputs.version }}-macos-universal-preview
+          path: |
+            release/*.zip
+            release/*.zip.sha256
+            release/*.zip.metadata.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload the captures and measurements
         if: always()
