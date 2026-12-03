@@ -196,6 +196,9 @@ jobs:
           bash tests/hosts/check-macos-binary.sh "$app/Contents/MacOS/LeanSlides"
           echo "path=$app" >> "$GITHUB_OUTPUT"
 
+      - name: Check that the app is a viewer for the six presentation types
+        run: python3 -I tests/hosts/check-macos-plist.py "${{ steps.app.outputs.path }}"
+
       - name: Smoke-test the macOS host
         run: bash tests/hosts/Test-MacHost.sh "${{ steps.app.outputs.path }}"
 
