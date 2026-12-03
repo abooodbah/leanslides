@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- LeanSlides is a viewer: every document type has the Viewer role and the
+     Alternate rank, so it never claims to edit a deck or takes over as the
+     default app on its own. The macro-enabled types open like the others;
+     the core never runs a macro. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleDisplayName</key>
+  <string>LeanSlides</string>
+  <key>CFBundleExecutable</key>
+  <string>LeanSlides</string>
+  <key>CFBundleIdentifier</key>
+  <string>@LEANSLIDES_BUNDLE_IDENTIFIER@</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>LeanSlides</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>@PROJECT_VERSION@</string>
+  <key>CFBundleVersion</key>
+  <string>@LEANSLIDES_BUILD_NUMBER@</string>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>pptx</string>
+        <string>ppsx</string>
+        <string>potx</string>
+        <string>pptm</string>
+        <string>ppsm</string>
+        <string>potm</string>
+      </array>
+      <key>CFBundleTypeName</key>
+      <string>LeanSlides Presentation</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>org.openxmlformats.presentationml.presentation</string>
+        <string>org.openxmlformats.presentationml.slideshow</string>
+        <string>org.openxmlformats.presentationml.template</string>
+        <string>org.openxmlformats.presentationml.presentation.macroenabled</string>
+        <string>org.openxmlformats.presentationml.slideshow.macroenabled</string>
+        <string>org.openxmlformats.presentationml.template.macroenabled</string>
+      </array>
+      <key>NSDocumentClass</key>
+      <string>LSDocument</string>
+    </dict>
+  </array>
+  <key>UTImportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeDescription</key>
+      <string>PowerPoint Template</string>
+      <key>UTTypeIdentifier</key>
+      <string>org.openxmlformats.presentationml.template</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>potx</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.openxmlformats-officedocument.presentationml.template</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeDescription</key>
+      <string>PowerPoint Slide Show</string>
+      <key>UTTypeIdentifier</key>
+      <string>org.openxmlformats.presentationml.slideshow</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>ppsx</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.openxmlformats-officedocument.presentationml.slideshow</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeDescription</key>
+      <string>PowerPoint Macro-Enabled Presentation</string>
+      <key>UTTypeIdentifier</key>
+      <string>org.openxmlformats.presentationml.presentation.macroenabled</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>pptm</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.ms-powerpoint.presentation.macroEnabled.12</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeDescription</key>
+      <string>PowerPoint Macro-Enabled Slide Show</string>
+      <key>UTTypeIdentifier</key>
+      <string>org.openxmlformats.presentationml.slideshow.macroenabled</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>ppsm</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.ms-powerpoint.slideshow.macroEnabled.12</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeDescription</key>
+      <string>PowerPoint Macro-Enabled Template</string>
+      <key>UTTypeIdentifier</key>
+      <string>org.openxmlformats.presentationml.template.macroenabled</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>potm</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.ms-powerpoint.template.macroEnabled.12</string>
+      </dict>
+    </dict>
+  </array>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.productivity</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>@CMAKE_OSX_DEPLOYMENT_TARGET@</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSHumanReadableCopyright</key>
+  <string>Copyright 2026 Abdulfatah Bahbouh. MIT licensed.</string>
+  <key>NSPrincipalClass</key>
+  <string>NSApplication</string>
+  <key>NSSupportsAutomaticGraphicsSwitching</key>
+  <true/>
+</dict>
+</plist>

@@ -1,0 +1,738 @@
+#import "LSDocumentWindowController.h"
+
+#import "LSAppDelegate.h"
+#import "LSDocument.h"
+#import "LSSchemeHandler.h"
+#import "LSTiming.h"
+
+#import <WebKit/WebKit.h>
+
+#include "leanslides-version.h"
+#include "core/Links.h"
+#include "core/ReaderSettings.h"
+
+#include <optional>
+#include <string>
+
+namespace {
+
+NSString *OrBlank(NSString *value) {
+    return value != nil ? value : @"";
+}
+
+NSNumber *OrZero(NSNumber *value) {
+    return value != nil ? value : @0;
+}
+
+NSString *const LSThemeKey = @"LeanSlidesTheme";
+NSString *const LSLanguageKey = @"LeanSlidesLanguage";
+NSString *const LSReaderURLString = @"leanslides://app/reader.html";
+constexpr NSUInteger kMaximumMessageLength = 65536;
+
+NSString *ThemeString(leanslides::settings::Theme theme) {
+    return @(leanslides::settings::ThemeName(theme));
+}
+
+leanslides::settings::Theme ThemeFromString(NSString *name) {
+    return leanslides::settings::ParseTheme(name.UTF8String != nullptr ? name.UTF8String : "");
+}
+
+// One of system, light, dark, dim, or dusk; anything else saved reads as System.
+NSString *CurrentTheme(void) {
+    return ThemeString(ThemeFromString([NSUserDefaults.standardUserDefaults stringForKey:LSThemeKey]));
+}
+
+// auto, en, zh-CN, or ja; anything else saved reads as auto.
+NSString *CurrentLanguage(void) {
+    NSString *saved = [NSUserDefaults.standardUserDefaults stringForKey:LSLanguageKey];
+    return @(leanslides::settings::LanguageName(
+        leanslides::settings::ParseLanguage(saved.UTF8String != nullptr ? saved.UTF8String : "")));
+}
+
+BOOL IsAppURL(NSURL *URL) {
+    return [URL.scheme.lowercaseString isEqualToString:LSAppScheme] &&
+           [URL.host.lowercaseString isEqualToString:@"app"] && URL.port == nil;
+}
+
+BOOL ContainsNUL(NSString *value) {
+    const unichar nul = 0;
+    return [value rangeOfString:[NSString stringWithCharacters:&nul length:1]].location !=
+           NSNotFound;
+}
+
+NSString *StringValue(NSDictionary *message, NSString *key) {
+    id value = message[key];
+    return [value isKindOfClass:NSString.class] ? value : nil;
+}
+
+// A non-negative whole number that fits in 32 bits, or nil.
+NSNumber *UnsignedValue(NSDictionary *message, NSString *key) {
+    id value = message[key];
+    if (![value isKindOfClass:NSNumber.class] || value == (__bridge id)kCFBooleanTrue ||
+        value == (__bridge id)kCFBooleanFalse) {
+        return nil;
+    }
+    const double number = [value doubleValue];
+    if (number < 0 || number > 4294967295.0 ||
+        number != static_cast<double>(static_cast<unsigned long long>(number))) {
+        return nil;
+    }
+    return @(static_cast<unsigned long long>(number));
+}
+
+LSAppDelegate *Delegate(void) {
+    id delegate = NSApp.delegate;
+    return [delegate isKindOfClass:LSAppDelegate.class] ? delegate : nil;
+}
+
+NSString *JSONText(id object) {
+    NSData *data = [NSJSONSerialization dataWithJSONObject:object options:0 error:nil];
+    return data == nil ? nil : [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+}
+
+// The smoke probe, after the reader reports the first slide drawn. It asks
+// the host for what the reader does not ask for yet (the details, slide 2
+// and its picture) and for three addresses the host must refuse, then
+// checks the page (docs/HOST.md, "Smoke test contract").
+constexpr char kSmokeProbe[] = R"JS(
+var root = document.documentElement;
+var origin = location.protocol + "//" + location.host + "/";
+// base, the deck address, comes from the host, which also checks that the
+// reader fetched slide/0.json from it.
+var parts = base.match(/\/deck\/(\d+)\/(\d+)\/$/);
+if (!parts) return JSON.stringify({ error: "no deck address" });
+var stale = base.replace(/\/(\d+)\/$/, "/" + (parseInt(parts[2], 10) + 1) + "/");
+function status(url) { return fetch(url).then(function (r) { return r.status; }); }
+function picture(node) {
+  if (!node) return null;
+  if (node.media) return node.media;
+  var children = node.children || [];
+  for (var i = 0; i < children.length; i += 1) {
+    var found = picture(children[i]);
+    if (found) return found;
+  }
+  return null;
+}
+var result = {};
+try {
+  var details = await fetch(base + "details.json").then(function (r) { return r.json(); });
+  var second = await fetch(base + "slide/1.json").then(function (r) { return r.json(); });
+  result.staleStatus = await status(stale + "index.json");
+  result.outOfRangeStatus = await status(base + "slide/" +
+    (parseInt(root.dataset.slides, 10) || 0) + ".json");
+  result.unnamedMediaStatus = await status(base + "media?id=" +
+    encodeURIComponent("/ppt/slideMasters/slideMaster1.xml"));
+  result.detailSlides = (details.slides || []).length;
+  result.notes = (details.slides || []).filter(function (s) { return s.notes; }).length;
+  var id = null;
+  (second.shapes || []).forEach(function (shape) { id = id || picture(shape); });
+  if (!id) {
+    result.error = "slide 2 names no picture";
+  } else {
+    result.pictureWidth = await new Promise(function (resolve) {
+      var image = new Image();
+      image.onload = function () { resolve(image.naturalWidth); };
+      image.onerror = function () { resolve(0); };
+      image.src = base + "media?id=" + encodeURIComponent(id);
+    });
+  }
+} catch (error) {
+  result.error = String(error);
+}
+var drawn = document.querySelector("[data-rendered-slide]");
+var offOrigin = performance.getEntriesByType("resource").filter(function (entry) {
+  return entry.name.indexOf(origin) !== 0;
+}).map(function (entry) { return entry.name; });
+result.state = root.dataset.renderState || "";
+result.slides = drawn ? parseInt(root.dataset.slides || "0", 10) || 0 : 0;
+result.text = drawn ? (drawn.textContent || "").trim().length : 0;
+result.offOrigin = offOrigin.length;
+result.firstOffOrigin = offOrigin[0] || "";
+result.csp = window.__leanslidesCspViolations || 0;
+result.lang = root.lang;
+return JSON.stringify(result);
+)JS";
+
+}  // namespace
+
+// WKUserContentController keeps its handler alive; this proxy keeps the
+// window controller from being retained by its own web view.
+@interface LSWeakScriptMessageHandler : NSObject <WKScriptMessageHandler>
+@property(nonatomic, weak) id<WKScriptMessageHandler> delegate;
+@end
+
+@implementation LSWeakScriptMessageHandler
+- (void)userContentController:(WKUserContentController *)userContentController
+      didReceiveScriptMessage:(WKScriptMessage *)message {
+    [self.delegate userContentController:userContentController didReceiveScriptMessage:message];
+}
+@end
+
+// The page's context menu keeps only copy and text-editing items. WebKit's
+// own items such as "Download Linked File", "Open Link", and "Open Image in
+// New Window" would fetch what the deck points to.
+static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
+    if (item.isSeparatorItem) {
+        return YES;
+    }
+    if (item.hasSubmenu) {
+        return NO;
+    }
+    static NSSet<NSString *> *allowedIdentifiers;
+    static NSSet<NSString *> *allowedActions;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+      allowedIdentifiers = [NSSet setWithArray:@[ @"WKMenuItemIdentifierCopy" ]];
+      allowedActions = [NSSet setWithArray:@[ @"copy:", @"selectAll:" ]];
+    });
+    if (item.identifier != nil && [allowedIdentifiers containsObject:item.identifier]) {
+        return YES;
+    }
+    return item.action != nullptr &&
+           [allowedActions containsObject:NSStringFromSelector(item.action)];
+}
+
+@interface LSReaderWebView : WKWebView
+@end
+
+@implementation LSReaderWebView
+- (void)willOpenMenu:(NSMenu *)menu withEvent:(NSEvent *)event {
+    [super willOpenMenu:menu withEvent:event];
+    for (NSMenuItem *item in [menu.itemArray copy]) {
+        if (!LSIsAllowedMenuItem(item)) {
+            [menu removeItem:item];
+        }
+    }
+    // Drop separators left at either end or doubled up.
+    BOOL previousSeparator = YES;
+    for (NSMenuItem *item in [menu.itemArray copy]) {
+        if (item.isSeparatorItem && previousSeparator) {
+            [menu removeItem:item];
+            continue;
+        }
+        previousSeparator = item.isSeparatorItem;
+    }
+    if (menu.itemArray.lastObject.isSeparatorItem) {
+        [menu removeItem:menu.itemArray.lastObject];
+    }
+}
+@end
+
+@interface LSDocumentWindowController () <WKNavigationDelegate, WKUIDelegate,
+                                          WKScriptMessageHandler> {
+    WKWebView *_webView;
+    LSSchemeHandler *_schemeHandler;
+    LSWeakScriptMessageHandler *_messageProxy;
+    BOOL _readerReady;
+    BOOL _windowShown;
+    void (^_smokeCompletion)(BOOL, NSString *);
+    BOOL _smokeProbeStarted;
+    NSUInteger _smokeRenderMs;
+    // Web content recoveries in the current minute: at most three reloads,
+    // then the window stays as it is.
+    NSTimeInterval _recoveryWindowStart;
+    NSUInteger _recoveriesInWindow;
+}
+@end
+
+@implementation LSDocumentWindowController
+
+- (instancetype)initWithDocument:(LSDocument *)document {
+    NSRect frame = NSMakeRect(0, 0, 1180, 780);
+    NSWindowStyleMask style = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
+                              NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:frame
+                                                   styleMask:style
+                                                     backing:NSBackingStoreBuffered
+                                                       defer:NO];
+    window.title = @"LeanSlides";
+    window.minSize = NSMakeSize(640, 480);
+    // Decks group as system window tabs, which is LeanSlides' tab strip on
+    // macOS; the reader's own strip stays hidden.
+    window.tabbingMode = NSWindowTabbingModePreferred;
+    window.tabbingIdentifier = @"io.github.abooodbah.LeanSlides.reader";
+
+    self = [super initWithWindow:window];
+    if (self != nil) {
+        [self configureWebViewForDocument:document];
+        [self applyWindowTheme:CurrentTheme()];
+        [window center];
+    }
+    return self;
+}
+
+- (LSDocument *)deckDocument {
+    return (LSDocument *)self.document;
+}
+
+- (void)configureWebViewForDocument:(LSDocument *)document {
+    WKWebViewConfiguration *configuration = [[WKWebViewConfiguration alloc] init];
+    // Nothing is kept between launches: no cookies, cache or storage on disk.
+    configuration.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
+    configuration.preferences.javaScriptCanOpenWindowsAutomatically = NO;
+    configuration.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeAll;
+    if (@available(macOS 12.3, *)) {
+        configuration.preferences.elementFullscreenEnabled = NO;
+    }
+
+    NSURL *assetRoot = [NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"assets"
+                                                                        isDirectory:YES];
+    _schemeHandler = [[LSSchemeHandler alloc] initWithAssetRoot:assetRoot document:document];
+    [configuration setURLSchemeHandler:_schemeHandler forURLScheme:LSAppScheme];
+
+    _messageProxy = [[LSWeakScriptMessageHandler alloc] init];
+    _messageProxy.delegate = self;
+    [configuration.userContentController addScriptMessageHandler:_messageProxy name:@"leanslides"];
+
+    if (Delegate().smokeTesting) {
+        _schemeHandler.recordsRequests = YES;
+        // The smoke check counts Content Security Policy violations from the
+        // first script onwards.
+        WKUserScript *probe = [[WKUserScript alloc]
+              initWithSource:@"window.__leanslidesCspViolations = 0;"
+                             @"document.addEventListener('securitypolicyviolation', function () {"
+                             @"  window.__leanslidesCspViolations += 1; });"
+               injectionTime:WKUserScriptInjectionTimeAtDocumentStart
+            forMainFrameOnly:YES];
+        [configuration.userContentController addUserScript:probe];
+    }
+
+    _webView = [[LSReaderWebView alloc] initWithFrame:NSZeroRect configuration:configuration];
+    _webView.translatesAutoresizingMaskIntoConstraints = NO;
+    _webView.navigationDelegate = self;
+    _webView.UIDelegate = self;
+    _webView.allowsMagnification = NO;
+    _webView.allowsBackForwardNavigationGestures = NO;
+    _webView.allowsLinkPreview = NO;
+    if (@available(macOS 13.3, *)) {
+        _webView.inspectable = NO;
+    }
+
+    NSView *contentView = self.window.contentView;
+    [contentView addSubview:_webView];
+    [NSLayoutConstraint activateConstraints:@[
+        [_webView.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor],
+        [_webView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor],
+        [_webView.topAnchor constraintEqualToAnchor:contentView.topAnchor],
+        [_webView.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor],
+    ]];
+    self.window.initialFirstResponder = _webView;
+
+    [self loadReader];
+}
+
+- (void)loadReader {
+    _readerReady = NO;
+    [_webView loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:LSReaderURLString]
+                                           cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                       timeoutInterval:15.0]];
+}
+
+- (void)dealloc {
+    [_webView.configuration.userContentController removeScriptMessageHandlerForName:@"leanslides"];
+    _webView.navigationDelegate = nil;
+    _webView.UIDelegate = nil;
+}
+
+- (void)showWindow:(id)sender {
+    [super showWindow:sender];
+    [self.window makeFirstResponder:_webView];
+    if (!_windowShown) {
+        _windowShown = YES;
+        LSTraceTiming(@"window-visible", nil);
+    }
+}
+
+- (void)windowDidLoad {
+    [super windowDidLoad];
+    [self updateTitle];
+}
+
+- (void)updateTitle {
+    NSString *name = self.deckDocument.hasSourceFile ? self.deckDocument.displayName : nil;
+    self.window.title = name.length > 0 ? name : @"LeanSlides";
+}
+
+#pragma mark - Host to reader
+
+// The message travels as JSON text and is parsed in the page, so numbers
+// and booleans keep their JSON types.
+- (void)deliverJSON:(NSString *)json {
+    if (!_readerReady || json == nil) {
+        return;
+    }
+    [_webView callAsyncJavaScript:@"window.dispatchEvent(new CustomEvent('leanslides-message', "
+                                  @"{detail: JSON.parse(payload)}))"
+                        arguments:@{@"payload" : json}
+                          inFrame:nil
+                   inContentWorld:WKContentWorld.pageWorld
+                completionHandler:^(id result, NSError *error) {
+                  (void)result;
+                  if (error != nil) {
+                      NSLog(@"LeanSlides could not deliver a message to its reader: %@", error);
+                  }
+                }];
+}
+
+- (void)deliver:(NSDictionary<NSString *, id> *)payload {
+    [self deliverJSON:JSONText(payload)];
+}
+
+- (void)sendHost {
+    [self deliver:@{
+        @"type" : @"host",
+        @"platform" : @"macos",
+        @"version" : @LEANSLIDES_VERSION_STRING,
+        @"editor" : @{@"kind" : @"", @"label" : @""},
+        @"language" : CurrentLanguage(),
+        @"tabs" : @NO,
+    }];
+}
+
+- (void)sendTheme {
+    [self deliver:@{@"type" : @"theme", @"theme" : CurrentTheme()}];
+}
+
+- (void)sendCurrentDocument {
+    if (!_readerReady) {
+        return;
+    }
+    [self deliverJSON:[self.deckDocument readerPayloadJSON]];
+    if (_smokeCompletion != nil && !self.deckDocument.isRenderable) {
+        [self finishSmoke:NO detail:@"the smoke fixture is not a presentation LeanSlides shows"];
+    }
+}
+
+- (void)documentContentDidChange {
+    [self updateTitle];
+    [self sendCurrentDocument];
+}
+
+- (void)showStatus:(NSString *)message tone:(NSString *)tone {
+    [self deliver:@{@"type" : @"status", @"message" : message, @"tone" : tone}];
+}
+
+#pragma mark - Reader to host
+
+- (void)userContentController:(WKUserContentController *)userContentController
+      didReceiveScriptMessage:(WKScriptMessage *)message {
+    (void)userContentController;
+    if (!message.frameInfo.isMainFrame || !IsAppURL(message.frameInfo.request.URL) ||
+        ![message.body isKindOfClass:NSString.class]) {
+        return;
+    }
+    NSString *text = (NSString *)message.body;
+    if (text.length == 0 || text.length > kMaximumMessageLength || ContainsNUL(text)) {
+        return;
+    }
+    id parsed = [NSJSONSerialization JSONObjectWithData:[text dataUsingEncoding:NSUTF8StringEncoding]
+                                                options:0
+                                                  error:nil];
+    if (![parsed isKindOfClass:NSDictionary.class]) {
+        return;
+    }
+    NSDictionary *body = parsed;
+    NSString *type = StringValue(body, @"type");
+    if (type == nil) {
+        return;
+    }
+    if ([type isEqualToString:@"ready"]) {
+        LSTraceTiming(@"webview-ready", nil);
+        _readerReady = YES;
+        [self sendHost];
+        [self sendTheme];
+        [self sendCurrentDocument];
+        return;
+    }
+    if (!_readerReady) {
+        return;
+    }
+    if ([type isEqualToString:@"rendered"] || [type isEqualToString:@"renderFailed"]) {
+        [self handleRendered:body failed:[type isEqualToString:@"renderFailed"]];
+    } else if ([type isEqualToString:@"open"]) {
+        [NSDocumentController.sharedDocumentController openDocument:nil];
+    } else if ([type isEqualToString:@"openRecent"]) {
+        NSString *path = StringValue(body, @"path");
+        if (path != nil && [[LSDocument recentPaths] containsObject:path]) {
+            [Delegate() openURL:[NSURL fileURLWithPath:path]];
+        }
+    } else if ([type isEqualToString:@"clearRecent"]) {
+        [LSDocument clearRecent];
+        if (!self.deckDocument.hasSourceFile) {
+            [self sendCurrentDocument];
+        }
+    } else if ([type isEqualToString:@"link"]) {
+        [self handleLink:StringValue(body, @"href")];
+    } else if ([type isEqualToString:@"setTheme"]) {
+        NSString *theme = StringValue(body, @"theme");
+        if (theme != nil && theme.UTF8String != nullptr &&
+            leanslides::settings::IsThemeName(theme.UTF8String)) {
+            [self storeTheme:ThemeString(ThemeFromString(theme))];
+        }
+    } else if ([type isEqualToString:@"setLanguage"]) {
+        NSString *language = StringValue(body, @"language");
+        if (language != nil && language.UTF8String != nullptr &&
+            leanslides::settings::IsLanguageName(language.UTF8String)) {
+            [NSUserDefaults.standardUserDefaults
+                setObject:@(leanslides::settings::LanguageName(
+                              leanslides::settings::ParseLanguage(language.UTF8String)))
+                   forKey:LSLanguageKey];
+        }
+    } else if ([type isEqualToString:@"reload"]) {
+        [self.deckDocument reloadFromDisk];
+    }
+}
+
+- (void)handleRendered:(NSDictionary *)body failed:(BOOL)failed {
+    NSNumber *tab = UnsignedValue(body, @"tab");
+    NSNumber *generation = UnsignedValue(body, @"generation");
+    LSDocument *document = self.deckDocument;
+    // A message for an older generation describes a view that is gone.
+    if (tab == nil || generation == nil || tab.unsignedIntValue != document.tabId ||
+        generation.unsignedIntValue != document.generation) {
+        return;
+    }
+    if (failed) {
+        if (_smokeCompletion != nil) {
+            [self finishSmoke:NO
+                       detail:[@"the reader reported renderFailed: "
+                                  stringByAppendingString:OrBlank(StringValue(body, @"message"))]];
+        }
+        return;
+    }
+    NSNumber *milliseconds = UnsignedValue(body, @"ms");
+    if (LSTimingEnabled()) {
+        LSTraceTiming(@"rendered",
+                      [NSString stringWithFormat:@"tab=%@ generation=%@ slide=%@ readerMs=%@", tab,
+                                                 generation, OrZero(UnsignedValue(body, @"slide")),
+                                                 OrZero(milliseconds)]);
+    }
+    [Delegate() documentDidRender];
+    if (_smokeCompletion != nil && !_smokeProbeStarted) {
+        _smokeProbeStarted = YES;
+        _smokeRenderMs = milliseconds.unsignedIntegerValue;
+        [self probeSmoke];
+    }
+}
+
+- (void)handleLink:(NSString *)href {
+    if (href.length == 0 || href.length > 8192 || ContainsNUL(href)) {
+        return;
+    }
+    // The same rule as every host (src/core/Links.h): http and https with a
+    // host, and mailto with only its addresses, subject, body, cc, and bcc.
+    // The link goes to the system, which opens the user's browser or mail
+    // app; LeanSlides itself fetches nothing.
+    const char *utf8 = href.UTF8String;
+    const auto normalized =
+        utf8 == nullptr ? std::nullopt : leanslides::core::NormalizeExternalLink(utf8);
+    NSURL *URL = normalized ? [NSURL URLWithString:@(normalized->c_str())] : nil;
+    if (URL == nil) {
+        [self showStatus:@"LeanSlides opens web and email links only." tone:@"warning"];
+        return;
+    }
+    if (![NSWorkspace.sharedWorkspace openURL:URL]) {
+        [self showStatus:@"macOS could not open that link." tone:@"error"];
+    }
+}
+
+- (void)storeTheme:(NSString *)theme {
+    [NSUserDefaults.standardUserDefaults setObject:theme forKey:LSThemeKey];
+    // Every window follows the same theme, as on Windows.
+    for (NSWindow *window in NSApp.windows) {
+        id controller = window.windowController;
+        if ([controller isKindOfClass:LSDocumentWindowController.class]) {
+            [controller applyWindowTheme:theme];
+            [controller sendTheme];
+        }
+    }
+}
+
+// Dark, Dim, and Dusk give the window a dark frame; System follows macOS.
+- (void)applyWindowTheme:(NSString *)theme {
+    const leanslides::settings::Theme parsed = ThemeFromString(theme);
+    if (parsed == leanslides::settings::Theme::Dark || parsed == leanslides::settings::Theme::Dim ||
+        parsed == leanslides::settings::Theme::Dusk) {
+        self.window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+    } else if (parsed == leanslides::settings::Theme::Light) {
+        self.window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
+    } else {
+        self.window.appearance = nil;
+    }
+}
+
+#pragma mark - Smoke test
+
+- (void)runSmokeCheckWithCompletion:(void (^)(BOOL success, NSString *detail))completion {
+    _smokeCompletion = [completion copy];
+    if (_readerReady && !self.deckDocument.isRenderable) {
+        [self finishSmoke:NO detail:@"the smoke fixture is not a presentation LeanSlides shows"];
+    }
+}
+
+- (void)finishSmoke:(BOOL)success detail:(NSString *)detail {
+    void (^completion)(BOOL, NSString *) = _smokeCompletion;
+    _smokeCompletion = nil;
+    if (completion != nil) {
+        completion(success, detail);
+    }
+}
+
+- (void)probeSmoke {
+    LSDocument *document = self.deckDocument;
+    NSString *deckPath = [NSString stringWithFormat:@"deck/%u/%u/", document.tabId, document.generation];
+    if (![_schemeHandler.answeredPaths containsObject:[deckPath stringByAppendingString:@"slide/0.json"]]) {
+        [self finishSmoke:NO detail:@"the reader never asked for slide 0"];
+        return;
+    }
+    NSString *base = [@"leanslides://app/" stringByAppendingString:deckPath];
+    [_webView callAsyncJavaScript:@(kSmokeProbe)
+                        arguments:@{@"base" : base}
+                          inFrame:nil
+                   inContentWorld:WKContentWorld.pageWorld
+                completionHandler:^(id result, NSError *error) {
+                  if (error != nil || ![result isKindOfClass:NSString.class]) {
+                      [self finishSmoke:NO
+                                 detail:(error.localizedDescription != nil ? error.localizedDescription : @"the DOM probe returned nothing")];
+                      return;
+                  }
+                  NSString *summary = result;
+                  id parsed = [NSJSONSerialization
+                      JSONObjectWithData:[summary dataUsingEncoding:NSUTF8StringEncoding]
+                                 options:0
+                                   error:nil];
+                  NSDictionary *values = [parsed isKindOfClass:NSDictionary.class] ? parsed : @{};
+                  const NSInteger slides = [values[@"slides"] integerValue];
+                  const BOOL success =
+                      [values[@"state"] isEqual:@"ready"] && slides >= 1 &&
+                      [values[@"text"] integerValue] > 0 &&
+                      [values[@"detailSlides"] integerValue] == slides &&
+                      [values[@"notes"] integerValue] >= 1 &&
+                      [values[@"pictureWidth"] integerValue] > 0 &&
+                      [values[@"staleStatus"] integerValue] == 404 &&
+                      [values[@"outOfRangeStatus"] integerValue] == 404 &&
+                      [values[@"unnamedMediaStatus"] integerValue] == 404 &&
+                      values[@"error"] == nil && values[@"offOrigin"] != nil &&
+                      [values[@"offOrigin"] integerValue] == 0 && values[@"csp"] != nil &&
+                      [values[@"csp"] integerValue] == 0;
+                  [self finishSmoke:success
+                             detail:[NSString stringWithFormat:@"%@ answered=%lu renderMs=%lu", summary,
+                                                               static_cast<unsigned long>(
+                                                                   self->_schemeHandler.answeredPaths.count),
+                                                               static_cast<unsigned long>(
+                                                                   self->_smokeRenderMs)]];
+                }];
+}
+
+#pragma mark - WKNavigationDelegate
+
+- (void)webView:(WKWebView *)webView
+    decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction
+                    decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler {
+    (void)webView;
+    NSURL *URL = navigationAction.request.URL;
+    // Only the reader page itself may load in the main frame; the page never
+    // navigates anywhere else, and subframes are refused by its CSP. A link
+    // in a deck reaches the host as a "link" message, never as navigation.
+    const BOOL reader = IsAppURL(URL) && [URL.path isEqualToString:@"/reader.html"] &&
+                        navigationAction.targetFrame.isMainFrame;
+    decisionHandler(reader ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
+}
+
+- (void)webView:(WKWebView *)webView
+    decidePolicyForNavigationResponse:(WKNavigationResponse *)navigationResponse
+                      decisionHandler:(void (^)(WKNavigationResponsePolicy))decisionHandler {
+    (void)webView;
+    const BOOL allow = IsAppURL(navigationResponse.response.URL) &&
+                       navigationResponse.canShowMIMEType;
+    decisionHandler(allow ? WKNavigationResponsePolicyAllow : WKNavigationResponsePolicyCancel);
+}
+
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView {
+    (void)webView;
+    if (_smokeCompletion != nil) {
+        [self finishSmoke:NO detail:@"the WebKit web content process exited"];
+        return;
+    }
+    // A deck that keeps crashing the web content process must not trap the
+    // window in a reload loop: three recoveries a minute, then it stays.
+    const NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+    if (_recoveriesInWindow == 0 || now - _recoveryWindowStart > 60.0) {
+        _recoveryWindowStart = now;
+        _recoveriesInWindow = 0;
+    }
+    _recoveriesInWindow += 1;
+    if (_recoveriesInWindow > 3) {
+        return;
+    }
+    [self loadReader];
+}
+
+#pragma mark - WKUIDelegate
+
+- (WKWebView *)webView:(WKWebView *)webView
+    createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration
+               forNavigationAction:(WKNavigationAction *)navigationAction
+                    windowFeatures:(WKWindowFeatures *)windowFeatures {
+    (void)webView;
+    (void)configuration;
+    (void)navigationAction;
+    (void)windowFeatures;
+    return nil;
+}
+
+- (void)webView:(WKWebView *)webView
+    runJavaScriptAlertPanelWithMessage:(NSString *)message
+                      initiatedByFrame:(WKFrameInfo *)frame
+                     completionHandler:(void (^)(void))completionHandler {
+    (void)webView;
+    (void)message;
+    (void)frame;
+    completionHandler();
+}
+
+- (void)webView:(WKWebView *)webView
+    runJavaScriptConfirmPanelWithMessage:(NSString *)message
+                        initiatedByFrame:(WKFrameInfo *)frame
+                       completionHandler:(void (^)(BOOL result))completionHandler {
+    (void)webView;
+    (void)message;
+    (void)frame;
+    completionHandler(NO);
+}
+
+- (void)webView:(WKWebView *)webView
+    runJavaScriptTextInputPanelWithPrompt:(NSString *)prompt
+                              defaultText:(NSString *)defaultText
+                         initiatedByFrame:(WKFrameInfo *)frame
+                        completionHandler:(void (^)(NSString *result))completionHandler {
+    (void)webView;
+    (void)prompt;
+    (void)defaultText;
+    (void)frame;
+    completionHandler(nil);
+}
+
+- (void)webView:(WKWebView *)webView
+    runOpenPanelWithParameters:(WKOpenPanelParameters *)parameters
+              initiatedByFrame:(WKFrameInfo *)frame
+             completionHandler:(void (^)(NSArray<NSURL *> *URLs))completionHandler {
+    (void)webView;
+    (void)parameters;
+    (void)frame;
+    completionHandler(nil);
+}
+
+- (void)webView:(WKWebView *)webView
+    requestMediaCapturePermissionForOrigin:(WKSecurityOrigin *)origin
+                          initiatedByFrame:(WKFrameInfo *)frame
+                                      type:(WKMediaCaptureType)type
+                           decisionHandler:(void (^)(WKPermissionDecision decision))decisionHandler {
+    (void)webView;
+    (void)origin;
+    (void)frame;
+    (void)type;
+    decisionHandler(WKPermissionDecisionDeny);
+}
+
+@end

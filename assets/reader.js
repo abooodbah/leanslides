@@ -5,7 +5,12 @@
 (function () {
   "use strict";
 
+  // WebView2 on Windows; the "leanslides" message handler of WKWebView on
+  // macOS, which only sends (the macOS host answers through the
+  // "leanslides-message" event below).
   var bridge = window.chrome && window.chrome.webview;
+  var webKitBridge = window.webkit && window.webkit.messageHandlers &&
+    window.webkit.messageHandlers.leanslides;
   var Geometry = window.LeanSlidesGeometry;
   var Render = window.LeanSlidesRender;
   var Strings = window.LeanSlidesStrings;
@@ -112,6 +117,7 @@
   function post(message) {
     try {
       if (bridge) bridge.postMessage(JSON.stringify(message));
+      else if (webKitBridge) webKitBridge.postMessage(JSON.stringify(message));
     } catch (_error) {
       // A host that has gone away cannot be told anything.
     }
@@ -1612,8 +1618,9 @@
     systemTheme.addEventListener("change", function () { applyTheme(currentTheme); });
   }
 
-  // Hosts deliver messages through the WebView2 bridge; tests may also use
-  // a "leanslides-message" event or LeanSlidesHost.receive(message).
+  // Hosts deliver messages through the WebView2 bridge (Windows) or a
+  // "leanslides-message" event (macOS); tests may use either, or
+  // LeanSlidesHost.receive(message).
   if (bridge && bridge.addEventListener) {
     bridge.addEventListener("message", function (event) { receive(event.data); });
   }
