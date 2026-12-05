@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0d0b" media="(prefers-color-scheme: dark)">
+  <title>LeanSlides for IT: install, settings, network, and allow-listing</title>
+  <meta name="description" content="Facts for administrators who deploy LeanSlides: checksums, the Microsoft Store package, the WebView2 prerequisite, where settings are kept, network behaviour, and silent install and uninstall commands.">
+  <link rel="canonical" href="https://abooodbah.github.io/leanslides/for-it/">
+  <link rel="icon" href="../assets/leanslides-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/leanslides-icon.png" sizes="256x256" type="image/png">
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/ibm-plex-serif-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="LeanSlides for IT: install, settings, network, and allow-listing">
+  <meta property="og:description" content="Facts for administrators who deploy LeanSlides: checksums, the Microsoft Store package, the WebView2 prerequisite, where settings are kept, network behaviour, and silent install and uninstall commands.">
+  <meta property="og:url" content="https://abooodbah.github.io/leanslides/for-it/">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="../" aria-label="LeanSlides home">
+        <img src="../assets/leanslides-icon.svg" width="36" height="36" alt="">
+        <span>LeanSlides</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="#get">Get it</a>
+        <a href="#verify">Verify</a>
+        <a href="#install">Install</a>
+        <a href="#data">Settings</a>
+        <a href="#network">Network</a>
+        <a href="#allow-list">Allow-list</a>
+        <a href="https://github.com/abooodbah/leanslides">Source</a>
+      </nav>
+      <a class="button button-small button-primary header-download" href="../#download">
+        Download
+      </a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top" aria-labelledby="top-heading">
+      <div class="container">
+        <div class="hero-copy">
+          <p class="eyebrow">For IT</p>
+          <h1 id="top-heading">LeanSlides for IT</h1>
+          <p class="hero-lead">
+            What an administrator needs to deploy or allow LeanSlides v0.2.0.
+            Each fact below is taken from the LeanSlides source or from its
+            builds on GitHub, which are linked.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="get" aria-labelledby="get-heading">
+      <div class="container">
+        <div class="section-copy section-intro policy-copy">
+          <h2 id="get-heading">Where to get it</h2>
+          <ul>
+            <li>
+              Microsoft Store: product ID <code>9N38K66CBJZ3</code>,
+              <a href="https://apps.microsoft.com/detail/9N38K66CBJZ3">https://apps.microsoft.com/detail/9N38K66CBJZ3</a>.
+              Microsoft signs the Store package.
+            </li>
+            <li>
+              GitHub release: <a href="https://github.com/abooodbah/leanslides/releases/download/v0.2.0/LeanSlides-v0.2.0-windows-x64.zip"><code>LeanSlides-v0.2.0-windows-x64.zip</code></a>,
+              Windows ZIP, 0.9 MB. It is not code-signed, so SmartScreen may
+              warn before it starts.
+            </li>
+            <li>winget: LeanSlides is not in winget yet.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="verify" aria-labelledby="verify-heading">
+      <div class="container">
+        <div class="section-copy section-intro policy-copy">
+          <h2 id="verify-heading">Check a download</h2>
+          <p>
+            Each release publishes a checksum file beside the ZIP,
+            <a href="https://github.com/abooodbah/leanslides/releases/download/v0.2.0/LeanSlides-v0.2.0-windows-x64.zip.sha256"><code>LeanSlides-v0.2.0-windows-x64.zip.sha256</code></a>.
+            Compute the hash in PowerShell and compare it with that file:
+          </p>
+          <div class="winget-note">
+            <pre><code>Get-FileHash LeanSlides-v0.2.0-windows-x64.zip -Algorithm SHA256</code></pre>
+          </div>
+          <p>
+            The release job builds the ZIP on GitHub Actions and publishes a
+            build provenance attestation for it before it creates the
+            release. The GitHub CLI checks the ZIP against it:
+          </p>
+          <div class="winget-note">
+            <pre><code>gh attestation verify LeanSlides-v0.2.0-windows-x64.zip --repo abooodbah/leanslides</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="requirements" aria-labelledby="requirements-heading">
+      <div class="container">
+        <div class="section-copy section-intro policy-copy">
+          <h2 id="requirements-heading">Requirements</h2>
+          <ul>
+            <li>Windows 10 or 11, x64.</li>
+            <li>
+              The Microsoft Edge WebView2 Runtime, which Windows already has.
+              LeanSlides bundles no browser. Without the runtime it shows
+              "LeanSlides needs the Microsoft Edge WebView2 Runtime. Install or
+              repair WebView2, then try again."
+            </li>
+            <li>
+              No Visual C++ Redistributable: LeanSlides links the C and C++
+              runtimes into the program, and CI checks its imports on every
+              push.
+            </li>
+            <li>No admin rights, for the ZIP or for the per-user install.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install" aria-labelledby="install-heading">
+      <div class="container">
+        <div class="section-copy section-intro policy-copy">
+          <h2 id="install-heading">Silent install and uninstall</h2>
+          <p>
+            The ZIP holds a per-user installer. It installs for the user who
+            runs it, needs no admin rights, and has no machine-wide mode. From
+            the extracted folder:
+          </p>
+          <div class="winget-note">
+            <pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1 -Quiet</code></pre>
+          </div>
+          <p>
+            It copies LeanSlides to <code>%LOCALAPPDATA%\Programs\LeanSlides</code>,
+            adds a Start menu shortcut, and registers LeanSlides in Open With
+            and Default Apps for <code>.pptx</code>, <code>.ppsx</code>,
+            <code>.potx</code>, <code>.pptm</code>, <code>.ppsm</code>, and
+            <code>.potm</code>. It makes LeanSlides the default for an
+            extension only when no app owns that extension, and it never
+            changes a default the user chose. <code>-ValidateOnly</code> lists
+            what it would register and changes nothing.
+          </p>
+          <p>
+            The installer records the silent uninstall command as
+            <code>QuietUninstallString</code> under
+            <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\LeanSlides</code>.
+            From <code>cmd.exe</code>:
+          </p>
+          <div class="winget-note">
+            <pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Programs\LeanSlides\uninstall.ps1" -Quiet</code></pre>
+          </div>
+          <p>
+            It removes the files the install recorded, LeanSlides's registry
+            keys with its settings, the Start menu shortcut, and the folder
+            <code>%LOCALAPPDATA%\LeanSlides\WebView2</code>. Files it did not
+            install are kept.
+          </p>
+          <p>
+            The Microsoft Store package leaves the installer out. Windows
+            installs, associates, and removes the Store build.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="data" aria-labelledby="data-heading">
+      <div class="container">
+        <div class="section-copy section-intro policy-copy">
+          <h2 id="data-heading">Where settings and caches are kept</h2>
+          <ul>
+            <li>
+              <code>HKCU\Software\LeanSlides</code>: the theme, the interface
+              language, and up to 10 recent file paths. The per-user installer
+              also writes its install location here.
+            </li>
+            <li>
+              <code>%LOCALAPPDATA%\LeanSlides\WebView2</code>: the WebView2
+              user-data folder, with the runtime's cache. A start that fails
+              is tried once more in <code>WebView2\Recovery</code> inside it.
+            </li>
+            <li>
+              The Store build writes the same folder into its package storage:
+              <code>%LOCALAPPDATA%\Packages\LeanAppsStudio.LeanSlides_q7qj5gk1302xr\LocalCache\Local\LeanSlides\WebView2</code>.
+              Windows removes that storage when the app is uninstalled.
+            </li>
+            <li>
+              A portable copy leaves the settings key and the folder
+              <code>%LOCALAPPDATA%\LeanSlides</code> until you delete them.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="network" aria-labelledby="network-heading">
+      <div class="container">
+        <div class="section-copy section-intro policy-copy">
+          <h2 id="network-heading">Network behaviour</h2>
+          <ul>
+            <li>
+              LeanSlides's own code makes no network requests. It has no
+              update check, no telemetry, and no account.
+            </li>
+            <li>
+              Pictures, video, backgrounds, and objects that a presentation
+              links from outside the file are never fetched. A labelled
+              placeholder shows instead.
+            </li>
+            <li>
+              A link in a slide opens in the browser or mail app only after a
+              click, and only for <code>http</code>, <code>https</code>, and
+              <code>mailto</code>. Open in the editor may open PowerPoint for
+              the web in the browser.
+            </li>
+            <li>
+              LeanSlides starts the WebView2 Runtime with background
+              networking, component updates, and sync turned off.
+            </li>
+            <li>
+              The WebView2 Runtime is a Microsoft component and may contact
+              Microsoft on its own. On 2026-11-25, on one Windows 11 laptop,
+              it opened HTTPS connections to Microsoft 365 addresses while
+              LeanSlides.exe opened no socket.
+            </li>
+            <li>
+              CI starts LeanSlides on every push with a test deck whose every
+              outside reference points at a local listener, and fails if the
+              listener gets a connection or LeanSlides.exe opens a socket.
+            </li>
+          </ul>
+          <p>
+            The measurements and their method are in
+            <a href="https://github.com/abooodbah/leanslides/blob/main/docs/HOST.md#network">docs/HOST.md</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="untrusted" aria-labelledby="untrusted-heading">
+      <div class="container">
+        <div class="section-copy section-intro policy-copy">
+          <h2 id="untrusted-heading">Untrusted files</h2>
+          <ul>
+            <li>Macros, OLE objects, and ActiveX controls never run. Macro-enabled files open without running their macros.</li>
+            <li>LeanSlides reads one file within fixed limits and refuses any part with a DTD or an entity declaration.</li>
+            <li>The page and everything it loads come from LeanSlides's own app origin. The host cancels navigation away from it, new windows, and downloads.</li>
+            <li>LeanSlides is a viewer. It opens presentations for reading and presenting.</li>
+          </ul>
+          <p>
+            <a href="https://github.com/abooodbah/leanslides/blob/main/SECURITY.md">SECURITY.md</a>
+            has the details and how to report a problem.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="allow-list" aria-labelledby="allow-list-heading">
+      <div class="container">
+        <div class="section-copy section-intro policy-copy">
+          <h2 id="allow-list-heading">Allow-listing the Store build</h2>
+          <p>
+            An AppLocker packaged app rule, or another allow-list that names
+            MSIX packages, can match the Store build by these values:
+          </p>
+          <ul>
+            <li>Publisher: <code>CN=458105B3-C316-480B-BF11-629FB6061AE2</code></li>
+            <li>Package name: <code>LeanAppsStudio.LeanSlides</code></li>
+            <li>Package family name: <code>LeanAppsStudio.LeanSlides_q7qj5gk1302xr</code></li>
+            <li>Publisher display name: Lean Apps Studio</li>
+            <li>Command alias: <code>leanslides.exe</code></li>
+          </ul>
+          <p>
+            The ZIP build is not code-signed, so a publisher rule cannot match
+            it. Use a path or file hash rule for it instead.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <a class="brand" href="../">
+        <img src="../assets/leanslides-icon.svg" width="32" height="32" alt="">
+        <span>LeanSlides</span>
+      </a>
+      <p>MIT-licensed open source software for Windows.</p>
+      <nav aria-label="Footer navigation">
+        <a href="../">LeanSlides</a>
+        <a href="https://github.com/abooodbah/leanslides">GitHub</a>
+        <a href="https://github.com/abooodbah/leanslides/releases">Releases</a>
+        <a href="https://abooodbah.github.io/">All Lean apps</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

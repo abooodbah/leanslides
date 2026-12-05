@@ -5,9 +5,16 @@ them full screen, never runs macros, and never fetches anything the file
 points to. MIT licensed, no telemetry. The 0.2.0 Windows download is a ZIP of
 about 0.9 MB.
 
-[Website](https://abooodbah.github.io/leanslides/) · [Releases](https://github.com/abooodbah/leanslides/releases) · [Releases feed (Atom)](https://github.com/abooodbah/leanslides/releases.atom) · [All Lean apps](https://abooodbah.github.io/)
+[Website](https://abooodbah.github.io/leanslides/) · [Microsoft Store](https://apps.microsoft.com/detail/9N38K66CBJZ3) · [For IT](https://abooodbah.github.io/leanslides/for-it/) · [Releases](https://github.com/abooodbah/leanslides/releases) · [Releases feed (Atom)](https://github.com/abooodbah/leanslides/releases.atom) · [All Lean apps](https://abooodbah.github.io/)
+
+[![Latest release](https://img.shields.io/github/v/release/abooodbah/leanslides)](https://github.com/abooodbah/leanslides/releases/latest) [![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9N38K66CBJZ3-0078d4)](https://apps.microsoft.com/detail/9N38K66CBJZ3) [![MIT license](https://img.shields.io/github/license/abooodbah/leanslides)](LICENSE) [![GitHub downloads](https://img.shields.io/github/downloads/abooodbah/leanslides/total)](https://github.com/abooodbah/leanslides/releases) [![Build and test](https://github.com/abooodbah/leanslides/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/abooodbah/leanslides/actions/workflows/build.yml)
 
 <a href="https://apps.microsoft.com/detail/9N38K66CBJZ3"><img src="site/assets/microsoft-store-badge.svg" width="201" height="55" alt="Download LeanSlides from the Microsoft Store"></a> <a href="https://alternativeto.net/software/leanslides/about/?utm_source=badge&utm_medium=referral"><img src="site/assets/alternativeto-badge.svg" width="171" height="55" alt="LeanSlides is listed on AlternativeTo, the app directory"></a>
+
+![LeanSlides on Windows showing slide 2 of a five-slide garden plan, with the slide thumbnails beside it](site/assets/leanslides-window.png)
+
+*LeanSlides 0.2.0 on Windows with a sample deck. The deck and the capture
+script are in [docs/images/screenshot-source/](docs/images/screenshot-source/).*
 
 LeanSlides opens `.pptx`, `.ppsx`, and `.potx` files, and the macro-enabled
 `.pptm`, `.ppsm`, and `.potm` without running their macros. It is the fourth
@@ -18,7 +25,10 @@ of the Lean apps, small read-only viewers with the same look:
 
 ## Install
 
-Download `LeanSlides-v0.2.0-windows-x64.zip` from the
+Get LeanSlides from the
+[Microsoft Store](https://apps.microsoft.com/detail/9N38K66CBJZ3), where
+Microsoft signs the package, or download
+`LeanSlides-v0.2.0-windows-x64.zip` from the
 [latest release](https://github.com/abooodbah/leanslides/releases/latest).
 It runs on Windows 10 and 11, x64. LeanSlides uses the Microsoft Edge WebView2
 Runtime that Windows already has; it does not bundle a browser.

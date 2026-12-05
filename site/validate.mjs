@@ -413,8 +413,9 @@ const allowedNumbers = new Set([
   // The audience list markers.
   "01", "02", "03",
 ]);
-// The version is checked against package.json above.
-const nameTokens = /\b9N38K66CBJZ3\b|\bCN=[0-9A-F-]+|\bLeanAppsStudio\.LeanSlides_[a-z0-9]+\b|\bv\d+\.\d+\.\d+\b|\bx64\b|\bWebView2\b|\bF5\b|\bi7-13620H\b|\b(?:SHA|sha)256\b|\b3D\b|\.ps1\b/g;
+// The version is checked against package.json above. The Store product ID,
+// the package publisher and family name, and "Microsoft 365" are names.
+const nameTokens = /\bMicrosoft 365\b|\b9N38K66CBJZ3\b|\bCN=[0-9A-F-]+|\bLeanAppsStudio\.LeanSlides_[a-z0-9]+\b|\bv\d+\.\d+\.\d+\b|\bx64\b|\bWebView2\b|\bF5\b|\bi7-13620H\b|\b(?:SHA|sha)256\b|\b3D\b|\.ps1\b/g;
 const numberPattern = /(?<![0-9.,])[0-9]+(?:[.,][0-9]+)*/g;
 const properNouns = new Set([
   "LeanSlides", "LeanMark", "LeanDoc", "LeanRows", "PowerPoint", "Microsoft", "Office", "Windows", "Edge",
