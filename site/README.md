@@ -54,6 +54,7 @@ in `validate.mjs` with the source beside them.
 ## On a new release
 
 Change the version and asset links in `index.html` (the release line, the
-download buttons, the download table, the commands, and the JSON-LD), and the
+download buttons, the download table, the commands, and the JSON-LD) and in
+`for-it/index.html`, the ZIP size beside the Download button, and the
 measurements if they were taken again. `node site/validate.mjs` fails until
 the version matches `package.json`.

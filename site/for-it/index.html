@@ -51,8 +51,9 @@
           <h1 id="top-heading">LeanSlides for IT</h1>
           <p class="hero-lead">
             What an administrator needs to deploy or allow LeanSlides v0.2.0.
-            Each fact below is taken from the LeanSlides source or from its
-            builds on GitHub, which are linked.
+            Each fact below is taken from the
+            <a href="https://github.com/abooodbah/leanslides">LeanSlides source</a>
+            or from its builds on GitHub.
           </p>
         </div>
       </div>
@@ -189,7 +190,8 @@
             <li>
               The Store build writes the same folder into its package storage:
               <code>%LOCALAPPDATA%\Packages\LeanAppsStudio.LeanSlides_q7qj5gk1302xr\LocalCache\Local\LeanSlides\WebView2</code>.
-              Windows removes that storage when the app is uninstalled.
+              Packaged apps keep this storage per package, and Windows removes
+              it when the app is uninstalled.
             </li>
             <li>
               A portable copy leaves the settings key and the folder
@@ -279,7 +281,7 @@
           </ul>
           <p>
             The ZIP build is not code-signed, so a publisher rule cannot match
-            it. Use a path or file hash rule for it instead.
+            it.
           </p>
         </div>
       </div>
