@@ -359,7 +359,8 @@ for (const [fact, source] of [
   // InitializeWebView in src/windows/App.cpp and WebViewFolder in WebViewStart.h.
   ["%LOCALAPPDATA%\\LeanSlides\\WebView2", "the WebView2 user-data folder"],
   // Test-StorePackage.ps1 step 5, as reported for v0.2.0.
-  ["LocalCache\\Local\\LeanSlides\\WebView2", "where the Store build's WebView2 folder goes"],
+  ["%LOCALAPPDATA%\\Packages\\LeanAppsStudio.LeanSlides_q7qj5gk1302xr\\LocalCache\\Local\\LeanSlides\\WebView2",
+    "where the Store build's WebView2 folder goes"],
   ["LeanSlides's own code makes no network requests", "docs/HOST.md#network and tests/hosts/Observe-Network.ps1"],
   ["Macros, OLE objects, and ActiveX controls never run", "SECURITY.md"],
   // installer/install.ps1 -Quiet and the QuietUninstallString it writes.
