@@ -167,6 +167,10 @@ for (const match of html.matchAll(/href="(https:\/\/github\.com\/abooodbah\/lean
 if (!html.includes(`gh attestation verify ${zipName} --repo abooodbah/leanslides`)) {
   fail("the page must give the gh attestation verify command for the release ZIP");
 }
+// The download size sits beside the Download button, as on the other Lean
+// sites, in the form "Windows ZIP, 0.9 MB" (decimal MB of the release asset).
+requireMatch(html, /Download for Windows\s*<\/a>[\s\S]{0,800}?<p class="release-meta">\s*Windows ZIP, \d+(?:\.\d)? MB ·/,
+  "the download size must sit beside the Download button, as \"Windows ZIP, N MB\" at the start of the release line");
 
 // --- Links, assets, images, and scripts -----------------------------------------
 
@@ -290,9 +294,9 @@ if (!html.includes(`<link rel="alternate" type="application/atom+xml" title="Lea
 // --- Task pages ---------------------------------------------------------------------
 // Each one is plain HTML in its own folder, uses the same style sheet, is linked
 // from index.html, and is listed in the sitemap. It loads no script at all.
-// There are none yet; add the folder name here when one is written.
+// Add the folder name here when one is written.
 
-const taskPages = [];
+const taskPages = ["for-it"];
 const pages = [["index.html", html]];
 for (const slug of taskPages) {
   const name = `${slug}/index.html`;
@@ -333,6 +337,38 @@ for (const slug of taskPages) {
     if (!/\swidth="\d+"/.test(match[1]) || !/\sheight="\d+"/.test(match[1])) fail(`${name}: image needs width and height`);
   }
 }
+// The For IT page: what an administrator needs, each fact traced to the code
+// or to a CI run (the sources are beside each line).
+const forIt = pages.find(([name]) => name === "for-it/index.html")?.[1] ?? "";
+for (const [fact, source] of [
+  // Release assets and the release job in .github/workflows/build.yml.
+  [`${zipName}.sha256`, "the checksum file published with the ZIP"],
+  [`Get-FileHash ${zipName} -Algorithm SHA256`, "how to compute the hash to compare"],
+  [`gh attestation verify ${zipName} --repo abooodbah/leanslides`, "the build provenance check"],
+  // Partner Center; the package identity from the MSIX_* repository variables,
+  // printed by the store-msix workflow for v0.2.0.
+  ["https://apps.microsoft.com/detail/9N38K66CBJZ3", "the Microsoft Store listing"],
+  ["LeanAppsStudio.LeanSlides", "the package name (MSIX_IDENTITY_NAME)"],
+  ["CN=458105B3-C316-480B-BF11-629FB6061AE2", "the package publisher (MSIX_PUBLISHER)"],
+  ["LeanAppsStudio.LeanSlides_q7qj5gk1302xr", "the package family name the store-msix test install reported"],
+  ["LeanSlides is not in winget yet", "no winget manifest has been merged"],
+  // src/windows/App.cpp: the error shown without the runtime; installer/install.ps1.
+  ["Microsoft Edge WebView2 Runtime", "the prerequisite"],
+  // kSettingsKey and SaveSettings in src/windows/App.cpp; kMaximumRecent in App.h.
+  ["HKCU\\Software\\LeanSlides", "the settings key"],
+  // InitializeWebView in src/windows/App.cpp and WebViewFolder in WebViewStart.h.
+  ["%LOCALAPPDATA%\\LeanSlides\\WebView2", "the WebView2 user-data folder"],
+  // Test-StorePackage.ps1 step 5, as reported for v0.2.0.
+  ["LocalCache\\Local\\LeanSlides\\WebView2", "where the Store build's WebView2 folder goes"],
+  ["LeanSlides's own code makes no network requests", "docs/HOST.md#network and tests/hosts/Observe-Network.ps1"],
+  ["Macros, OLE objects, and ActiveX controls never run", "SECURITY.md"],
+  // installer/install.ps1 -Quiet and the QuietUninstallString it writes.
+  ["installer\\install.ps1 -Quiet", "the silent per-user install"],
+  ["%LOCALAPPDATA%\\Programs\\LeanSlides\\uninstall.ps1\" -Quiet", "the silent uninstall"],
+]) {
+  if (!forIt.includes(fact)) fail(`for-it/index.html must state ${source}: ${fact}`);
+}
+
 for (const entry of await readdir(siteRoot, { withFileTypes: true })) {
   if (!entry.isDirectory() || entry.name === "assets") continue;
   const hasPage = await stat(resolve(siteRoot, entry.name, "index.html")).then(() => true, () => false);
@@ -360,7 +396,8 @@ function readerText(page) {
 const allowedNumbers = new Set([
   // Windows 10 and 11.
   "10", "11",
-  // ZIP size, about 0.9 MB (907,437 bytes measured with the static runtimes).
+  // ZIP size, 0.9 MB: LeanSlides-v0.2.0-windows-x64.zip is 919,981 bytes
+  // (gh release view v0.2.0 --json assets).
   "0.9",
   // Fidelity, 2026-12-01, against PowerPoint 16.0: 550 slides from 145 decks;
   // 2,992 of 3,130 text lines (95.6%); median SSIM 0.93 against 0.74; median
@@ -377,12 +414,13 @@ const allowedNumbers = new Set([
   "01", "02", "03",
 ]);
 // The version is checked against package.json above.
-const nameTokens = /\bv\d+\.\d+\.\d+\b|\bx64\b|\bWebView2\b|\bF5\b|\bi7-13620H\b|\b(?:SHA|sha)256\b|\b3D\b|\.ps1\b/g;
+const nameTokens = /\b9N38K66CBJZ3\b|\bCN=[0-9A-F-]+|\bLeanAppsStudio\.LeanSlides_[a-z0-9]+\b|\bv\d+\.\d+\.\d+\b|\bx64\b|\bWebView2\b|\bF5\b|\bi7-13620H\b|\b(?:SHA|sha)256\b|\b3D\b|\.ps1\b/g;
 const numberPattern = /(?<![0-9.,])[0-9]+(?:[.,][0-9]+)*/g;
 const properNouns = new Set([
   "LeanSlides", "LeanMark", "LeanDoc", "LeanRows", "PowerPoint", "Microsoft", "Office", "Windows", "Edge",
   "WebView2", "Runtime", "SmartArt", "ActiveX", "OLE", "GitHub", "Mac", "Linux", "MIT", "SSIM", "I",
   "English", "Chinese", "Japanese", "Simplified", "Ctrl", "Esc", "F5", "FAQ", "ZIP",
+  "IT", "Store", "AppLocker",
 ]);
 for (const [name, page] of pages) {
   const text = readerText(page).replace(nameTokens, " ");
