@@ -54,6 +54,89 @@ file from the same release, and check where it was built:
 gh attestation verify LeanSlides-v0.2.0-windows-x64.zip --repo abooodbah/leanslides
 ```
 
+## macOS (preview)
+
+The macOS build is a preview: one universal app for Apple silicon and Intel
+Macs, for macOS 12 Monterey or later. It shows the same reader as the Windows
+build in the system's WKWebView, and bundles no browser.
+
+No release includes the preview yet; v0.2.0 has the Windows ZIP only. Until
+one does, build it from source (see [Source builds](#source-builds)). A
+release that includes it will carry
+`LeanSlides-v<version>-macos-universal-preview.zip` with its `.sha256` and
+`.metadata.json` files.
+
+Unzip it and move `LeanSlides.app` to `/Applications`. Finder then offers
+LeanSlides in Open With for the six extensions; it never makes itself the
+default app.
+
+### First launch
+
+The preview is ad-hoc signed and not notarized by Apple, so Gatekeeper blocks
+the first launch and says it cannot verify the app. To allow this one app:
+
+1. Open LeanSlides once and close the message (Done or Cancel).
+2. Open System Settings > Privacy & Security. Under Security, find the
+   message about LeanSlides and click Open Anyway.
+3. Confirm with your password. Later launches open normally.
+
+On macOS 12, the same button is in System Preferences > Security & Privacy >
+General. Do not turn off Gatekeeper for the whole system. Environments that
+only allow notarized apps cannot run the preview. The `.metadata.json` file
+records the signing and notarization status. A released ZIP will have a
+build provenance attestation like the Windows ZIP:
+
+```sh
+gh attestation verify LeanSlides-v<version>-macos-universal-preview.zip --repo abooodbah/leanslides
+```
+
+### What works on macOS
+
+- Opening from Finder, Open With, the Dock, and File > Open, for `.pptx`,
+  `.ppsx`, `.potx`, and the macro-enabled `.pptm`, `.ppsm`, and `.potm`
+  without running their macros.
+- Thumbnails, next and previous, fit and zoom, speaker notes, find in slides
+  and notes, copying the slide's text, the five themes and System, the
+  settings page, and English, Simplified Chinese, and Japanese, all with
+  Command where Windows uses Ctrl.
+- Presenting full screen with Command+Return or F5; Esc ends the show.
+- Several presentations as macOS window tabs (Control+Tab, Cmd+W).
+- Open in the editor hands the file to PowerPoint, or to Keynote when
+  PowerPoint is not installed. With neither, the button says so.
+- No network: the reader comes from the app itself through a custom URL
+  scheme, WebKit may load only that scheme, and nothing a deck points to is
+  fetched. There is no telemetry, update check, or account.
+
+### What does not work yet
+
+- It is not notarized, so Gatekeeper asks once, as above.
+- Open in the editor knows PowerPoint and Keynote only; it does not offer
+  LibreOffice Impress, another default app, or PowerPoint for the web.
+- Full-screen presenting uses a macOS full-screen Space, with the system's
+  animation; there is no presenter view.
+- Trackpad gestures, VoiceOver, and the editor hand-off with PowerPoint or
+  Keynote installed have not been tried on a Mac yet; CI has neither app.
+- Each tab keeps its own deck in memory, where the Windows build keeps only
+  the active tab's.
+
+### Start-up and memory on macOS
+
+These are CI numbers, not numbers from a Mac in use: the GitHub
+`macos-15-intel` runner (Intel Core i7-8700B, macOS 15.7.9), medians of 5
+launches, in
+[run 47151120986](https://github.com/abooodbah/leanslides/actions/runs/47151120986).
+Memory is the physical footprint of LeanSlides and its three WebKit
+processes 5 seconds after the first slide is drawn.
+
+| Deck | Window visible | First slide drawn | Memory |
+| --- | --- | --- | --- |
+| No deck (start page ready) | 327 ms | 623 ms | 48.6 MB |
+| `smoke.pptx` | 311 ms | 783 ms | 54.6 MB |
+| `community-garden-plan.pptx` | 280 ms | 697 ms | 58 MB |
+| `large.pptx`, 240 slides | 373 ms | 835 ms | 141.6 MB |
+
+`tests/perf/measure-macos.py` takes these on every CI run.
+
 ## What it does
 
 - Slide thumbnails beside the slide, drawn only as they scroll into view.
@@ -131,9 +214,14 @@ both.
   one, so line breaks can differ.
 - Animations and transitions are not played; the slide show shows each slide
   in its final state.
-- Windows only, x64 only. The ZIP is not code-signed.
+- Windows x64, and a macOS preview that is not notarized (see
+  [macOS (preview)](#macos-preview)). The Windows ZIP is not code-signed.
 
 ## Keyboard
+
+On macOS, use Command where the table says Ctrl. Command+Return also starts
+the slide show, and the macOS window tabs use Control+Tab, Control+Shift+Tab,
+and Cmd+W.
 
 | Action | Keys |
 | --- | --- |
@@ -174,6 +262,9 @@ update check, and no account. Outside the presentations you open, it writes
 only its settings (theme, language, and up to 10 recent files) in
 `HKCU\Software\LeanSlides`, and a WebView2 profile folder in
 `%LOCALAPPDATA%\LeanSlides\WebView2`.
+On macOS the same settings are in the app's preferences
+(`io.github.abooodbah.LeanSlides`), and WebKit is given a data store that is
+never written to disk.
 
 This was measured on 2026-11-25 on one Windows 11 PC with
 `tests/hosts/Observe-Network.ps1`; CI runs it on every push without the
@@ -206,6 +297,19 @@ The core in `src/core` is portable C++17 and also builds on Linux:
 cmake -S . -B build/linux -G Ninja -DBUILD_TESTING=ON
 cmake --build build/linux && ctest --test-dir build/linux
 ```
+
+On macOS 12 or later, with Xcode or its command-line tools, the core, the app,
+and the preview package build as one universal Release build:
+
+```sh
+cmake -S . -B build/macos -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DBUILD_TESTING=ON
+cmake --build build/macos --config Release
+ctest --test-dir build/macos -C Release --output-on-failure
+cmake --build build/macos --config Release --target package_macos
+```
+
+Developer ID signing and notarization need credentials and a protected
+release process; CI does neither.
 
 `tools/inspect` builds `leanslides-inspect`, which prints what LeanSlides
 reads from a presentation as JSON. [docs/MODEL.md](docs/MODEL.md) describes

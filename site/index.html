@@ -363,7 +363,7 @@
       <div class="container">
         <div class="section-copy section-intro">
           <p class="eyebrow">Download</p>
-          <h2 id="download-heading">One package for Windows.</h2>
+          <h2 id="download-heading">A package for Windows, and a macOS preview.</h2>
           <p class="section-lead">
             The ZIP is attached to the
             <a href="https://github.com/abooodbah/leanslides/releases/tag/v0.2.0">v0.2.0 release</a>
@@ -390,6 +390,13 @@
                 </td>
                 <td>Uses the Microsoft Edge WebView2 Runtime that Windows already has; it bundles no browser. Not code-signed.</td>
               </tr>
+              <tr>
+                <th scope="row">macOS 12 or later, Apple silicon and Intel (preview)</th>
+                <td>
+                  No release includes it yet. Build it from source for now; a release that includes it will carry <code>LeanSlides-v&lt;version&gt;-macos-universal-preview.zip</code> with its <code>.sha256</code> and <code>.metadata.json</code> files.
+                </td>
+                <td>Uses the system WKWebView; it bundles no browser. Ad-hoc signed and not notarized by Apple, so macOS asks once before the first launch.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -401,6 +408,14 @@
             <code>.sha256</code> file. The checksum proves the bytes match the
             release asset; it does not prove who published them. The build
             provenance check below ties the ZIP to this repository.
+          </div>
+          <div class="inline-alert" role="note">
+            <strong>First launch on a Mac.</strong>
+            Open LeanSlides once and close the message that macOS cannot
+            verify it. Then open System Settings &gt; Privacy &amp; Security,
+            find the message about LeanSlides under Security, click Open
+            Anyway, and confirm with your password. Later launches open
+            normally. Do not turn off Gatekeeper for the whole system.
           </div>
           <div class="installer-note">
             <p class="winget-label">Install or run portable</p>
@@ -461,7 +476,7 @@
           </div>
           <div class="faq-item">
             <h3>Does it work on Mac or Linux?</h3>
-            <p>No. LeanSlides v0.2.0 is for Windows 10 and 11 on x64 only.</p>
+            <p>A macOS preview runs on macOS 12 or later, on Apple silicon and Intel Macs, with the same reader and the same keyboard shortcuts with Command in place of Ctrl. It is not notarized, so macOS asks once before the first launch. No release includes it yet, so for now it is built from source. There is no Linux build.</p>
           </div>
           <div class="faq-item">
             <h3>Which languages does the interface use?</h3>
