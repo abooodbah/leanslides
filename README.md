@@ -58,14 +58,13 @@ gh attestation verify LeanSlides-v0.2.0-windows-x64.zip --repo abooodbah/leansli
 
 The macOS build is a preview: one universal app for Apple silicon and Intel
 Macs, for macOS 12 Monterey or later. It shows the same reader as the Windows
-build in the system's WKWebView, and bundles no browser. Download
-`LeanSlides-v<version>-macos-universal-preview.zip` from a release that
-includes it, with its `.sha256` and `.metadata.json` files, or install it
-with Homebrew:
+build in the system's WKWebView, and bundles no browser.
 
-```sh
-brew install --cask abooodbah/tap/leanslides
-```
+No release includes the preview yet; v0.2.0 has the Windows ZIP only. Until
+one does, build it from source (see [Source builds](#source-builds)). A
+release that includes it will carry
+`LeanSlides-v<version>-macos-universal-preview.zip` with its `.sha256` and
+`.metadata.json` files.
 
 Unzip it and move `LeanSlides.app` to `/Applications`. Finder then offers
 LeanSlides in Open With for the six extensions; it never makes itself the
@@ -84,8 +83,8 @@ the first launch and says it cannot verify the app. To allow this one app:
 On macOS 12, the same button is in System Preferences > Security & Privacy >
 General. Do not turn off Gatekeeper for the whole system. Environments that
 only allow notarized apps cannot run the preview. The `.metadata.json` file
-records the signing and notarization status, and the ZIP has a build
-provenance attestation like the Windows ZIP:
+records the signing and notarization status. A released ZIP will have a
+build provenance attestation like the Windows ZIP:
 
 ```sh
 gh attestation verify LeanSlides-v<version>-macos-universal-preview.zip --repo abooodbah/leanslides
