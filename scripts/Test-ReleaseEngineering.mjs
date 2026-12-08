@@ -40,6 +40,25 @@ if (read(notesPath)) {
   check(notes.includes(`${zip}.sha256`) || notes.includes(".sha256"), `${notesPath} does not mention the .sha256 file`);
 }
 
+// The README opens as the other Lean apps' READMEs do: a Microsoft Store link
+// in the link row, a row of badges, and a screenshot of the app, all before
+// the first section. There is no winget badge: LeanSlides is not in winget yet.
+const readmeTop = read("README.md").split(/^## /m)[0];
+check(readmeTop.includes("[Microsoft Store](https://apps.microsoft.com/detail/9N38K66CBJZ3)"),
+  "the README link row does not link the Microsoft Store listing 9N38K66CBJZ3");
+for (const [badge, pattern] of [
+  ["release", /\(https:\/\/img\.shields\.io\/github\/v\/release\/abooodbah\/leanslides\)/],
+  ["downloads", /\(https:\/\/img\.shields\.io\/github\/downloads\/abooodbah\/leanslides\/total\)/],
+  ["license", /\(https:\/\/img\.shields\.io\/github\/license\/abooodbah\/leanslides\)/],
+  ["CI", /\(https:\/\/github\.com\/abooodbah\/leanslides\/actions\/workflows\/build\.yml\/badge\.svg\?branch=main\)/],
+  ["Microsoft Store", /\(https:\/\/img\.shields\.io\/badge\/Microsoft%20Store-9N38K66CBJZ3-0078d4\)\]\(https:\/\/apps\.microsoft\.com\/detail\/9N38K66CBJZ3\)/],
+]) {
+  check(pattern.test(readmeTop), `the README has no ${badge} badge before its first section`);
+}
+const screenshot = readmeTop.match(/!\[([^\]]{40,})\]\(([^)\s]+\.png)\)/);
+check(screenshot && existsSync(join(root, screenshot[2])),
+  "the README shows no screenshot of the app (with alt text of 40 or more characters) before its first section");
+
 // The three lists of extensions must agree: what install.ps1 registers, what
 // uninstall.ps1 removes, and what the lifecycle test checks.
 const extensionList = (text, name) => {
