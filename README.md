@@ -16,6 +16,10 @@ about 0.9 MB.
 *LeanSlides 0.2.0 on Windows with a sample deck. The deck and the capture
 script are in [docs/images/screenshot-source/](docs/images/screenshot-source/).*
 
+<a href="https://www.youtube.com/watch?v=zs4d9JtEo6A"><img src="site/assets/leanslides-video.jpg" width="480" alt="Watch the one-minute video: open a PowerPoint file without PowerPoint"></a>
+
+[Watch the one-minute video: open a PowerPoint file without PowerPoint](https://www.youtube.com/watch?v=zs4d9JtEo6A)
+
 LeanSlides opens `.pptx`, `.ppsx`, and `.potx` files, and the macro-enabled
 `.pptm`, `.ppsm`, and `.potm` without running their macros. It is the fourth
 of the Lean apps, small read-only viewers with the same look:
