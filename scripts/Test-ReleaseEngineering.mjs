@@ -36,6 +36,9 @@ const zip = `LeanSlides-v${version}-windows-x64.zip`;
 const notesPath = `docs/releases/v${version}.md`;
 if (read(notesPath)) {
   const notes = read(notesPath);
+  const releaseTitle = notes.split(/\r?\n/, 1)[0];
+  check(releaseTitle.startsWith(`# LeanSlides ${version}: `) && releaseTitle.length > `# LeanSlides ${version}: `.length,
+    `${notesPath} must start with "# LeanSlides ${version}: <what changed>", which becomes the release title`);
   check(notes.includes(zip), `${notesPath} does not name ${zip}`);
   check(notes.includes(`${zip}.sha256`) || notes.includes(".sha256"), `${notesPath} does not mention the .sha256 file`);
 }
@@ -82,6 +85,7 @@ check(build.includes("\n  release:"), "build.yml has no release job");
 const release = build.includes("\n  release:") ? build.slice(build.indexOf("\n  release:")) : "";
 check(release.includes("sha256sum -c"), "the release job does not verify the checksums");
 check(release.includes("--notes-file"), "the release job does not publish the release notes");
+check(release.includes('--title "$title"'), "the release job does not take the release title from the release notes");
 check(release.includes("--verify-tag"), "the release job does not use --verify-tag");
 const attest = release.indexOf("actions/attest-build-provenance@");
 const create = release.indexOf("gh release create");
