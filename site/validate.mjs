@@ -296,7 +296,7 @@ if (!html.includes(`<link rel="alternate" type="application/atom+xml" title="Lea
 // from index.html, and is listed in the sitemap. It loads no script at all.
 // Add the folder name here when one is written.
 
-const taskPages = ["for-it"];
+const taskPages = ["for-it", "open-pptx-without-powerpoint"];
 const pages = [["index.html", html]];
 for (const slug of taskPages) {
   const name = `${slug}/index.html`;
@@ -411,6 +411,9 @@ const allowedNumbers = new Set([
   "193.8", "201.9", "213.0", "12", "01",
   // The tab shortcuts Ctrl+1 to Ctrl+9.
   "1", "9",
+  // PowerPoint Viewer was retired on April 30, 2018: support.microsoft.com,
+  // "View a presentation without PowerPoint".
+  "30", "2018",
   // The audience list markers.
   "01", "02", "03",
 ]);
