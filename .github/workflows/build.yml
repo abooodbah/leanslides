@@ -337,9 +337,17 @@ jobs:
         run: |
           notes="docs/releases/${LEANSLIDES_TAG}.md"
           test -f "$notes"
+          # The first line of the notes is the release title, for example
+          # "# LeanSlides 1.2.0: opens files from the terminal".
+          title=$(head -n 1 "$notes" | tr -d '\r')
+          title="${title#\# }"
+          if [[ "$title" != "LeanSlides ${LEANSLIDES_TAG#v}: "?* ]]; then
+            echo "The notes must start with '# LeanSlides ${LEANSLIDES_TAG#v}: <what changed>'." >&2
+            exit 1
+          fi
           gh release create "$LEANSLIDES_TAG" \
             release-assets/* \
             --verify-tag \
             --latest \
-            --title "LeanSlides $LEANSLIDES_TAG" \
+            --title "$title" \
             --notes-file "$notes"
