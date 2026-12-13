@@ -2,10 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://abooodbah.github.io/leanslides/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://abooodbah.github.io/leanslides/for-it/</loc>
     <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://abooodbah.github.io/leanslides/open-pptx-without-powerpoint/</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
 </urlset>
