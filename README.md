@@ -101,7 +101,7 @@ gh attestation verify LeanSlides-v<version>-macos-universal-preview.zip --repo a
   without running their macros.
 - Thumbnails, next and previous, fit and zoom, speaker notes, find in slides
   and notes, copying the slide's text, the five themes and System, the
-  settings page, and English, Simplified Chinese, and Japanese, all with
+  settings page, and English, Simplified Chinese, Japanese, and Russian, all with
   Command where Windows uses Ctrl.
 - Presenting full screen with Command+Return or F5; Esc ends the show.
 - Several presentations as macOS window tabs (Control+Tab, Cmd+W).
@@ -154,8 +154,8 @@ processes 5 seconds after the first slide is drawn.
   next and previous match.
 - Copy the slide's text (Ctrl+Shift+C), or select text and copy it.
 - Several presentations in tabs, five themes, and a settings page with every
-  keyboard shortcut. The interface is in English, Simplified Chinese, and
-  Japanese.
+  keyboard shortcut. The interface is in English, Simplified Chinese,
+  Japanese, and Russian.
 - Open in the editor (Ctrl+Shift+E) hands the file to PowerPoint,
   LibreOffice Impress, or the default app for `.pptx`.
 

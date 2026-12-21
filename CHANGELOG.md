@@ -6,6 +6,16 @@ All notable changes to LeanSlides are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A Russian interface. Choose Русский under Language in the settings, or
+  leave Language on Same as Windows (or Same as macOS) and a Russian system
+  language picks it. Ukrainian, Belarusian, and other Cyrillic languages stay
+  English. The macOS menus are in Russian too. The Russian slide count takes
+  the three number forms (1 слайд, 2 слайда, 5 слайдов). The Windows file
+  dialog title and the start-up error messages stay English in every
+  language.
+
 ## [0.2.0] - 2026-12-01
 
 ### Changed

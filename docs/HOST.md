@@ -137,7 +137,7 @@ refused, and the data store is non-persistent.
 Windows. WebKit leaves custom-scheme loads out of the page's resource timing,
 so the macOS probe asks the host which addresses it answered.
 `tests/hosts/Test-MacHost.sh` runs the smoke test on `smoke.pptx` and
-`fallback.odp`, in Japanese and Simplified Chinese, with real key events
+`fallback.odp`, in Japanese, Simplified Chinese, and Russian, with real key events
 (Command+Return, Esc, Command+Shift+C), and with a second deck as a tab.
 
 `tests/hosts/observe-network-macos.py` is the macOS network check: the same
