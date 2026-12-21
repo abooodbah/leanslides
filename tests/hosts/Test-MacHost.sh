@@ -9,7 +9,7 @@
 #                  origin, and the Content Security Policy reported nothing.
 #   fallback.odp   --smoke-test must fail: a file the reader does not show
 #                  is never reported as drawn.
-#   ja, zh-CN      smoke.pptx with LEANSLIDES_SMOKE_LANGUAGE: the page is in
+#   ja, zh-CN, ru  smoke.pptx with LEANSLIDES_SMOKE_LANGUAGE: the page is in
 #                  that language and the Open button is translated.
 #   walk           smoke.pptx with LEANSLIDES_SMOKE_WALK=1: the host sends
 #                  real key events (NSEvent) to the window. Command+Return
@@ -75,6 +75,7 @@ check smoke "$fixtures/smoke.pptx" pass
 check fallback "$fixtures/fallback.odp" fail
 check japanese "$fixtures/smoke.pptx" pass '"lang":"ja"' LEANSLIDES_SMOKE_LANGUAGE=ja
 check chinese "$fixtures/smoke.pptx" pass '"lang":"zh-CN"' LEANSLIDES_SMOKE_LANGUAGE=zh-CN
+check russian "$fixtures/smoke.pptx" pass '"lang":"ru"' LEANSLIDES_SMOKE_LANGUAGE=ru
 check walk "$fixtures/smoke.pptx" pass 'walk=fullscreen,windowed,copied' LEANSLIDES_SMOKE_WALK=1
 check tabs "$fixtures/smoke.pptx" pass 'tabs=2' \
   "LEANSLIDES_SMOKE_SECOND=$(cd "$fixtures/../../.." && pwd)/docs/images/screenshot-source/community-garden-plan.pptx"
