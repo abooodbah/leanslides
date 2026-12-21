@@ -292,3 +292,19 @@ test("Russian letters are drawn by a system font, since IBM Plex is staged for L
   }
   await finish(reader);
 });
+
+test("the Russian toolbar fits a 1024 px window without a horizontal scroll", async () => {
+  for (const language of ["en", "ru"]) {
+    const reader = await openReader(browser);
+    const { page } = reader;
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await deliver(page, { ...HOST, language });
+    await showDeck(reader, smoke);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 0, `${language}: the page is ${overflow} px wider than the window`);
+    const gap = await page.evaluate(() =>
+      document.querySelector(".search-field").getBoundingClientRect().left - document.querySelector(".wordmark").getBoundingClientRect().right);
+    assert.ok(gap >= 0, `${language}: the search box covers the logo by ${-gap} px`);
+    await finish(reader);
+  }
+});
