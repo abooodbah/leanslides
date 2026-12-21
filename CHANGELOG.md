@@ -6,6 +6,8 @@ All notable changes to LeanSlides are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
 ### Added
 
 - A Russian interface. Choose Русский under Language in the settings, or
@@ -15,6 +17,17 @@ All notable changes to LeanSlides are listed here. The format follows
   the three number forms (1 слайд, 2 слайда, 5 слайдов). The Windows file
   dialog title and the start-up error messages stay English in every
   language.
+- A macOS preview: `LeanSlides.app`, one universal app for Apple silicon
+  and Intel Macs on macOS 12 or later, showing the same reader in the
+  system's WKWebView. It is built, tested and packaged by CI as
+  `LeanSlides-vX.Y.Z-macos-universal-preview.zip` with a `.sha256` and a
+  `.metadata.json` file, and this is the first release to attach it. It is
+  ad-hoc signed and not notarized, so macOS asks once before the first
+  launch.
+
+### Changed
+
+- The Windows and macOS hosts share one copy of the deck-link parsing.
 
 ## [0.2.0] - 2026-12-01
 

@@ -6,7 +6,7 @@ Paste each field into Partner Center > your app > Submission > Store listings, o
 
 - Product name (reserve this exact name): LeanSlides. The MSIX manifest DisplayName is set to it, and the executable and window title use the same name. It is the same in every language.
 - Publisher display name: Lean Apps Studio
-- Version in this pack: 0.2.0 (package version 0.2.0.0)
+- Version in this pack: 0.3.0 (package version 0.3.0.0)
 - File types it opens: presentations (.pptx, .ppsx, .potx) and macro-enabled presentations (.pptm, .ppsm, .potm), whose macros never run
 - The name, short title and search terms must not contain another vendor's product name. None of the values below do.
 
@@ -59,7 +59,7 @@ Slide thumbnails sit beside the current slide. Move between slides with the keyb
 
 Charts, SmartArt, video, and similar objects show the picture the file stores for them, or a labelled box where there is none.
 
-Five themes. The interface is in English, Simplified Chinese, and Japanese. No account, no ads, and no telemetry.
+Five themes. The interface is in English, Simplified Chinese, Japanese, and Russian. No account, no ads, and no telemetry.
 
 LeanSlides draws slides with the Microsoft Edge WebView2 Runtime that Windows provides. It is free and open source under the MIT License.
 
@@ -78,7 +78,7 @@ LeanSlides draws slides with the Microsoft Edge WebView2 Runtime that Windows pr
 - Several files open as tabs in one window
 - Charts, SmartArt, and video show the stored picture or a labelled box
 - Five themes
-- Interface in English, Simplified Chinese, and Japanese
+- Interface in English, Simplified Chinese, Japanese, and Russian
 - No account, no ads, no telemetry
 - Free and open source (MIT License)
 
@@ -94,7 +94,7 @@ LeanSlides draws slides with the Microsoft Edge WebView2 Runtime that Windows pr
 
 ### What's new in this version
 
-Text with space before its first paragraph is no longer drawn too low. Vertical text in table cells runs down the cell without making the row taller, and table header text takes the colour its table style gives it.
+The interface is now available in Russian. Choose Русский in the settings, or leave the language on Same as Windows and a Russian system language picks it.
 
 ### Copyright and trademark info
 
@@ -120,7 +120,7 @@ LeanSlides は、プレゼンテーション ファイルを読み、発表す�
 
 グラフ、SmartArt、動画などのオブジェクトは、ファイルに保存されている画像で表示されます。画像がない場合は、ラベル付きの枠で表示されます。
 
-テーマは 5 種類です。表示言語は英語、簡体字中国語、日本語です。アカウント、広告、テレメトリはありません。
+テーマは 5 種類です。表示言語は英語、簡体字中国語、日本語、ロシア語です。アカウント、広告、テレメトリはありません。
 
 LeanSlides は、Windows に含まれる Microsoft Edge WebView2 ランタイムでスライドを描画します。MIT ライセンスの無料のオープンソース ソフトウェアです。
 
@@ -155,7 +155,7 @@ LeanSlides は、Windows に含まれる Microsoft Edge WebView2 ランタイム
 
 ### What's new in this version
 
-最初の段落の前に間隔があるテキストが、低い位置に描かれる問題を修正しました。表のセル内の縦書きテキストが、行の高さを変えずにセル内に縦に表示されるようになりました。表の見出しの文字は、表のスタイルどおりの色で表示されます。
+表示言語にロシア語を追加しました。設定で Русский を選ぶか、言語を「Windows と同じ」のままにすると、Windows の言語がロシア語の場合に自動で選ばれます。
 
 ### Copyright and trademark info
 
@@ -181,7 +181,7 @@ LeanSlides 用于阅读和放映演示文稿文件。它是只读查看器：你
 
 图表、SmartArt、视频等对象显示文件中保存的图片。如果没有图片，则显示一个带标签的方框。
 
-提供五种主题。界面语言为英语、简体中文和日语。无需帐户，没有广告，没有遥测。
+提供五种主题。界面语言为英语、简体中文、日语和俄语。无需帐户，没有广告，没有遥测。
 
 LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 运行时绘制幻灯片。它是免费的开源软件，采用 MIT 许可证。
 
@@ -200,7 +200,7 @@ LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 运行时绘制幻�
 - 在一个窗口中以标签页打开多个文件
 - 图表、SmartArt 和视频显示保存的图片或带标签的方框
 - 五种主题
-- 界面语言为英语、简体中文和日语
+- 界面语言为英语、简体中文、日语和俄语
 - 无需帐户，没有广告，没有遥测
 - 免费开源 (MIT 许可证)
 
@@ -216,7 +216,7 @@ LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 运行时绘制幻�
 
 ### What's new in this version
 
-修正了首段前有段前间距的文字位置偏低的问题。表格单元格中的竖排文字现在沿单元格纵向显示，不会撑高行；表格标题行文字使用表格样式指定的颜色。
+界面新增俄语。在设置中选择 Русский，或让语言保持“与 Windows 相同”，系统语言为俄语时会自动选用。
 
 ### Copyright and trademark info
 
@@ -242,7 +242,7 @@ LeanSlides 用於閱讀和播放簡報檔案。它是唯讀檢視器：你可以
 
 圖表、SmartArt、影片等物件會顯示檔案中儲存的圖片。如果沒有圖片，則顯示一個有標籤的方框。
 
-提供五種佈景主題。介面語言為英文、簡體中文和日文。不需要帳戶，沒有廣告，沒有遙測。
+提供五種佈景主題。介面語言為英文、簡體中文、日文和俄文。不需要帳戶，沒有廣告，沒有遙測。
 
 LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 執行階段繪製投影片。它是免費的開放原始碼軟體，採用 MIT 授權。
 
@@ -261,7 +261,7 @@ LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 執行階段繪製�
 - 在一個視窗中以索引標籤開啟多個檔案
 - 圖表、SmartArt 和影片顯示儲存的圖片或有標籤的方框
 - 五種佈景主題
-- 介面語言為英文、簡體中文和日文
+- 介面語言為英文、簡體中文、日文和俄文
 - 不需要帳戶，沒有廣告，沒有遙測
 - 免費的開放原始碼軟體 (MIT 授權)
 
@@ -277,7 +277,7 @@ LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 執行階段繪製�
 
 ### What's new in this version
 
-修正了首段前有段前間距的文字位置偏低的問題。表格儲存格中的直書文字現在沿儲存格縱向顯示，不會撐高列；表格標題列文字使用表格樣式指定的色彩。
+介面新增俄文。在設定中選擇 Русский，或讓語言維持「與 Windows 相同」，系統語言為俄文時會自動選用。
 
 ### Copyright and trademark info
 

@@ -2,7 +2,7 @@
 
 Open a .pptx without an office suite. LeanSlides shows the slides, presents
 them full screen, never runs macros, and never fetches anything the file
-points to. MIT licensed, no telemetry. The 0.2.0 Windows download is a ZIP of
+points to. MIT licensed, no telemetry. The 0.3.0 Windows download is a ZIP of
 about 0.9 MB.
 
 [Website](https://abooodbah.github.io/leanslides/) · [Microsoft Store](https://apps.microsoft.com/detail/9N38K66CBJZ3) · [For IT](https://abooodbah.github.io/leanslides/for-it/) · [Releases](https://github.com/abooodbah/leanslides/releases) · [Releases feed (Atom)](https://github.com/abooodbah/leanslides/releases.atom) · [All Lean apps](https://abooodbah.github.io/)
@@ -32,7 +32,7 @@ of the Lean apps, small read-only viewers with the same look:
 Get LeanSlides from the
 [Microsoft Store](https://apps.microsoft.com/detail/9N38K66CBJZ3), where
 Microsoft signs the package, or download
-`LeanSlides-v0.2.0-windows-x64.zip` from the
+`LeanSlides-v0.3.0-windows-x64.zip` from the
 [latest release](https://github.com/abooodbah/leanslides/releases/latest).
 It runs on Windows 10 and 11, x64. LeanSlides uses the Microsoft Edge WebView2
 Runtime that Windows already has; it does not bundle a browser.
@@ -55,7 +55,7 @@ unknown-publisher or SmartScreen warning. Compare the ZIP with the `.sha256`
 file from the same release, and check where it was built:
 
 ```powershell
-gh attestation verify LeanSlides-v0.2.0-windows-x64.zip --repo abooodbah/leanslides
+gh attestation verify LeanSlides-v0.3.0-windows-x64.zip --repo abooodbah/leanslides
 ```
 
 ## macOS (preview)
@@ -64,11 +64,10 @@ The macOS build is a preview: one universal app for Apple silicon and Intel
 Macs, for macOS 12 Monterey or later. It shows the same reader as the Windows
 build in the system's WKWebView, and bundles no browser.
 
-No release includes the preview yet; v0.2.0 has the Windows ZIP only. Until
-one does, build it from source (see [Source builds](#source-builds)). A
-release that includes it will carry
-`LeanSlides-v<version>-macos-universal-preview.zip` with its `.sha256` and
-`.metadata.json` files.
+The preview ZIP is attached to the v0.3.0 release, the first to include it:
+`LeanSlides-v0.3.0-macos-universal-preview.zip` with its `.sha256` and
+`.metadata.json` files. You can also build it from source (see
+[Source builds](#source-builds)).
 
 Unzip it and move `LeanSlides.app` to `/Applications`. Finder then offers
 LeanSlides in Open With for the six extensions; it never makes itself the
@@ -87,11 +86,11 @@ the first launch and says it cannot verify the app. To allow this one app:
 On macOS 12, the same button is in System Preferences > Security & Privacy >
 General. Do not turn off Gatekeeper for the whole system. Environments that
 only allow notarized apps cannot run the preview. The `.metadata.json` file
-records the signing and notarization status. A released ZIP will have a
+records the signing and notarization status. The released ZIP has a
 build provenance attestation like the Windows ZIP:
 
 ```sh
-gh attestation verify LeanSlides-v<version>-macos-universal-preview.zip --repo abooodbah/leanslides
+gh attestation verify LeanSlides-v0.3.0-macos-universal-preview.zip --repo abooodbah/leanslides
 ```
 
 ### What works on macOS
@@ -292,7 +291,7 @@ ctest --test-dir build\Release --output-on-failure
 ```
 
 `scripts\build.ps1` builds, runs the tests, and stages the release payload in
-`dist\`; `scripts\package-release.ps1 -Version 0.2.0` makes the ZIP and its
+`dist\`; `scripts\package-release.ps1 -Version 0.3.0` makes the ZIP and its
 `.sha256` file from it.
 
 The core in `src/core` is portable C++17 and also builds on Linux:

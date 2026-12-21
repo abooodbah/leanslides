@@ -5,7 +5,7 @@
 # the .metadata.json, then runs --smoke-test from the unzipped app (the
 # runner's own architecture slice).
 #
-# Usage: tests/hosts/Test-MacPackage.sh release/LeanSlides-v0.2.0-macos-universal-preview.zip VERSION
+# Usage: tests/hosts/Test-MacPackage.sh release/LeanSlides-v0.3.0-macos-universal-preview.zip VERSION
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
