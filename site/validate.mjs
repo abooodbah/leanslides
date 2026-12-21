@@ -402,9 +402,10 @@ function readerText(page) {
 const allowedNumbers = new Set([
   // Windows 10 and 11.
   "10", "11",
-  // ZIP size, 0.9 MB: LeanSlides-v0.2.0-windows-x64.zip is 919,981 bytes
-  // (gh release view v0.2.0 --json assets).
-  "0.9",
+  // ZIP sizes, 0.9 MB and 0.8 MB: LeanSlides-v0.3.0-windows-x64.zip is 926,239
+  // bytes and LeanSlides-v0.3.0-macos-universal-preview.zip is 786,503 bytes
+  // (gh release view v0.3.0 --json assets).
+  "0.9", "0.8",
   // Fidelity, 2026-12-01, against PowerPoint 16.0: 550 slides from 145 decks;
   // 2,992 of 3,130 text lines (95.6%); median SSIM 0.93 against 0.74; median
   // gain 0.61; 25 of 531 slides below their empty slide.

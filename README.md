@@ -66,8 +66,14 @@ build in the system's WKWebView, and bundles no browser.
 
 The preview ZIP is attached to the v0.3.0 release, the first to include it:
 `LeanSlides-v0.3.0-macos-universal-preview.zip` with its `.sha256` and
-`.metadata.json` files. You can also build it from source (see
-[Source builds](#source-builds)).
+`.metadata.json` files; the ZIP is about 0.8 MB. You can also build it from
+source (see [Source builds](#source-builds)).
+
+With Homebrew:
+
+```sh
+brew install --cask abooodbah/tap/leanslides
+```
 
 Unzip it and move `LeanSlides.app` to `/Applications`. Finder then offers
 LeanSlides in Open With for the six extensions; it never makes itself the
