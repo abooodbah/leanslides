@@ -43,7 +43,7 @@ NSString *CurrentTheme(void) {
     return ThemeString(ThemeFromString([NSUserDefaults.standardUserDefaults stringForKey:LSThemeKey]));
 }
 
-// auto, en, zh-CN, or ja; anything else saved reads as auto.
+// auto, en, zh-CN, ja, or ru; anything else saved reads as auto.
 NSString *CurrentLanguage(void) {
     return @(leanslides::settings::LanguageName(LSLanguageSetting()));
 }

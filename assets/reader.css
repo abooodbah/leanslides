@@ -1477,6 +1477,11 @@ body {
   box-shadow: none;
 }
 
+/* Russian needs no rule of its own: the staged IBM Plex Sans files hold Latin
+   letters only, so Cyrillic is drawn by the next font in --font-sans (Segoe
+   UI on Windows, the system font on macOS, the fontconfig default on Linux),
+   and all three have Cyrillic. */
+
 /* Chinese and Japanese text in the interface uses the Windows UI font for
    that script; IBM Plex has Latin only. */
 :root:lang(zh-CN) {
