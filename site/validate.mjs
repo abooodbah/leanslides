@@ -145,17 +145,22 @@ if (!html.includes(`${tag} ·`)) fail(`the release line must name ${tag}`);
 if (!html.includes(`href="${repoUrl}/releases/tag/${tag}"`)) fail(`the page must link the ${tag} release page`);
 
 // --- Release asset names ---------------------------------------------------------
-// The release publishes one Windows ZIP and its checksum file.
+// The release publishes a Windows ZIP and the macOS preview ZIP, each with a
+// checksum file (the macOS ZIP also has a .metadata.json file); see the release
+// job in .github/workflows/build.yml. The page must link both ZIPs and the
+// Windows checksum.
 
 const zipName = `LeanSlides-${tag}-windows-x64.zip`;
-const releaseAssets = [zipName, `${zipName}.sha256`];
+const macZipName = `LeanSlides-${tag}-macos-universal-preview.zip`;
+const releaseAssets = [zipName, `${zipName}.sha256`, macZipName, `${macZipName}.sha256`, `${macZipName}.metadata.json`];
+const linkedAssets = [zipName, `${zipName}.sha256`, macZipName];
 const mentioned = [...html.matchAll(/LeanSlides-v[0-9A-Za-z.]+-[A-Za-z]+[0-9A-Za-z._-]*/g)]
   .map((m) => m[0].replace(/[.]+$/, ""));
 for (const name of mentioned) {
   if (!releaseAssets.includes(name)) fail(`the page names ${name}, which the ${tag} release does not publish`);
 }
 const downloadBase = `${repoUrl}/releases/download/${tag}/`;
-for (const asset of releaseAssets) {
+for (const asset of linkedAssets) {
   if (!html.includes(`href="${downloadBase}${asset}"`)) fail(`the page must link the release asset ${downloadBase}${asset}`);
 }
 for (const match of html.matchAll(/href="(https:\/\/github\.com\/abooodbah\/leanslides\/releases\/download\/[^"]+)"/g)) {
