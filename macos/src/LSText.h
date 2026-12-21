@@ -24,8 +24,9 @@ static inline leanslides::settings::Language LSLanguageSetting(void) {
     return leanslides::settings::ParseLanguage(saved.UTF8String != nullptr ? saved.UTF8String : "");
 }
 
-// "en", "zh-CN", or "ja". Chinese in Traditional script stays English, as
-// in the reader: only Simplified Chinese is translated.
+// "en", "zh-CN", "ja", or "ru". Chinese in Traditional script stays English,
+// as in the reader: only Simplified Chinese is translated. Ukrainian and
+// Belarusian stay English: only Russian is translated.
 static inline NSString *LSInterfaceLanguage(void) {
     const leanslides::settings::Language setting = LSLanguageSetting();
     if (setting != leanslides::settings::Language::Auto) {
@@ -37,6 +38,9 @@ static inline NSString *LSInterfaceLanguage(void) {
     }
     if ([first isEqualToString:@"ja"] || [first hasPrefix:@"ja-"]) {
         return @"ja";
+    }
+    if ([first isEqualToString:@"ru"] || [first hasPrefix:@"ru-"]) {
+        return @"ru";
     }
     if ([first isEqualToString:@"zh"] || [first hasPrefix:@"zh-"]) {
         for (NSString *traditional in @[ @"zh-hant", @"zh-tw", @"zh-hk", @"zh-mo" ]) {
@@ -117,6 +121,27 @@ static inline NSString *LSText(NSString *key) {
               @"openTitle" : @"プレゼンテーションを開く",
               @"unsupported" : @"LeanSlides で開けるのは PowerPoint のプレゼンテーションだけです。",
               @"readOnly" : @"LeanSlides はビューアーなので、プレゼンテーションを保存しません。",
+          },
+          @"ru" : @{
+              @"about" : @"О программе LeanSlides",
+              @"services" : @"Службы",
+              @"hide" : @"Скрыть LeanSlides",
+              @"hideOthers" : @"Скрыть остальные",
+              @"showAll" : @"Показать все",
+              @"quit" : @"Завершить LeanSlides",
+              @"file" : @"Файл",
+              @"open" : @"Открыть…",
+              @"close" : @"Закрыть",
+              @"edit" : @"Правка",
+              @"copy" : @"Скопировать",
+              @"selectAll" : @"Выбрать все",
+              @"window" : @"Окно",
+              @"minimize" : @"Свернуть",
+              @"zoom" : @"Масштаб",
+              @"bringAllToFront" : @"Все окна на передний план",
+              @"openTitle" : @"Открыть презентацию",
+              @"unsupported" : @"LeanSlides открывает только презентации PowerPoint.",
+              @"readOnly" : @"LeanSlides предназначен для просмотра и не сохраняет презентации.",
           },
       };
     });

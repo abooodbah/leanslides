@@ -369,17 +369,21 @@ void TestLanguages() {
     Check(std::string(rs::LanguageName(Language::Auto)) == "auto" &&
               std::string(rs::LanguageName(Language::English)) == "en" &&
               std::string(rs::LanguageName(Language::ChineseSimplified)) == "zh-CN" &&
-              std::string(rs::LanguageName(Language::Japanese)) == "ja",
-          "languages save as auto, en, zh-CN and ja");
+              std::string(rs::LanguageName(Language::Japanese)) == "ja" &&
+              std::string(rs::LanguageName(Language::Russian)) == "ru",
+          "languages save as auto, en, zh-CN, ja and ru");
+    Check(rs::ParseLanguage("ru") == Language::Russian && rs::ParseLanguage("RU") == Language::Russian &&
+              rs::ParseLanguage("uk") == Language::Auto && rs::ParseLanguage("ru-RU") == Language::Auto,
+          "ru reads back, ignoring ASCII case; uk and ru-RU are not saved names");
     Check(rs::ParseLanguage("ja") == Language::Japanese &&
               rs::ParseLanguage("zh-cn") == Language::ChineseSimplified &&
               rs::ParseLanguage("EN") == Language::English,
           "saved languages read back, ignoring ASCII case");
     Check(rs::ParseLanguage("fr") == Language::Auto && rs::ParseLanguage("") == Language::Auto,
           "an unknown or missing language reads as auto");
-    Check(rs::IsLanguageName("auto") && rs::IsLanguageName("zh-CN") && !rs::IsLanguageName("zh-TW") &&
-              !rs::IsLanguageName(""),
-          "only the four names are languages");
+    Check(rs::IsLanguageName("auto") && rs::IsLanguageName("zh-CN") && rs::IsLanguageName("ru") &&
+              !rs::IsLanguageName("zh-TW") && !rs::IsLanguageName("uk") && !rs::IsLanguageName(""),
+          "only the five names are languages");
 }
 
 // The rule the host applies before Windows sees a link from a slide.

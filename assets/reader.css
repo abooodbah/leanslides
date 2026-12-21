@@ -1068,6 +1068,28 @@ body {
   }
 }
 
+/* Russian labels are longer ("Открыть в PowerPoint", "Системная"), so the
+   toolbar gives back some of the search box, the gaps and the button
+   padding, so the logo keeps its width and nothing runs past the window. */
+@media (max-width: 1080px) {
+  :root:lang(ru) .search-field {
+    min-width: 96px;
+  }
+
+  :root:lang(ru) .toolbar .button {
+    padding: 0 10px;
+  }
+
+  :root:lang(ru) .topbar {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  :root:lang(ru) .toolbar {
+    gap: var(--space-1);
+  }
+}
+
 @media (max-width: 900px) {
 
   .file-copy span {
@@ -1476,6 +1498,11 @@ body {
 :root[data-presenting] .slide-frame {
   box-shadow: none;
 }
+
+/* Russian needs no rule of its own: the staged IBM Plex Sans files hold Latin
+   letters only, so Cyrillic is drawn by the next font in --font-sans (Segoe
+   UI on Windows, the system font on macOS, the fontconfig default on Linux),
+   and all three have Cyrillic. */
 
 /* Chinese and Japanese text in the interface uses the Windows UI font for
    that script; IBM Plex has Latin only. */

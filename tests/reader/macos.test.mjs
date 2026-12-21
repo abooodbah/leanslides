@@ -92,7 +92,7 @@ test("the macOS shortcut list shows Command, Command+Return and the system tab k
 });
 
 test("the macOS editor button says so when neither PowerPoint nor Keynote is installed", async () => {
-  for (const language of ["en", "zh-CN", "ja"]) {
+  for (const language of ["en", "zh-CN", "ja", "ru"]) {
     const reader = await openReader(browser);
     const { page } = reader;
     await deliver(page, { ...MAC, language, editor: { kind: "none", label: "" } });
@@ -127,7 +127,7 @@ test("Command+Shift+C copies the slide's text on macOS", async () => {
 });
 
 test("the macOS language setting follows macOS, in every language", async () => {
-  for (const language of ["en", "zh-CN", "ja"]) {
+  for (const language of ["en", "zh-CN", "ja", "ru"]) {
     const reader = await openReader(browser);
     const { page } = reader;
     await deliver(page, { ...MAC, language, editor: { kind: "keynote", label: "Open in Keynote" } });

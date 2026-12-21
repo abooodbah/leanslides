@@ -120,8 +120,8 @@ inline Rgb ThemeCanvas(Theme theme, bool systemDark) {
 }
 
 // The interface language: "auto" follows Windows, otherwise English,
-// Simplified Chinese or Japanese. Saved as Language.
-enum class Language { Auto, English, ChineseSimplified, Japanese };
+// Simplified Chinese, Japanese or Russian. Saved as Language.
+enum class Language { Auto, English, ChineseSimplified, Japanese, Russian };
 
 inline const char* LanguageName(Language language) {
     switch (language) {
@@ -131,6 +131,8 @@ inline const char* LanguageName(Language language) {
             return "zh-CN";
         case Language::Japanese:
             return "ja";
+        case Language::Russian:
+            return "ru";
         default:
             return "auto";
     }
@@ -140,7 +142,7 @@ inline const char* LanguageName(Language language) {
 // including a name from a later version, gives Auto.
 inline Language ParseLanguage(std::string_view name) {
     for (const Language language :
-         {Language::English, Language::ChineseSimplified, Language::Japanese}) {
+         {Language::English, Language::ChineseSimplified, Language::Japanese, Language::Russian}) {
         if (EqualsIgnoringAsciiCase(name, LanguageName(language))) {
             return language;
         }

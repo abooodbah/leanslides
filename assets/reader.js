@@ -75,7 +75,7 @@
   var SEARCH_PAUSE_MS = 120;
   var THEMES = ["system", "light", "dark", "dim", "dusk"];
 
-  var LANGUAGES = ["auto", "en", "zh-CN", "ja"];
+  var LANGUAGES = ["auto", "en", "zh-CN", "ja", "ru"];
   var language = resolveLanguage("auto");
   var host = { platform: "", version: "", editorKind: "", editorLabel: "", tabs: false };
   var isMac = /Mac/.test(navigator.platform || "");
@@ -267,11 +267,13 @@
 
   // "auto" follows the browser's first language, which WebView2 takes from
   // Windows. Chinese in Traditional script stays English: only Simplified
-  // Chinese is translated.
+  // Chinese is translated. Ukrainian, Belarusian and the other languages
+  // written in Cyrillic stay English: only Russian is translated.
   function resolveLanguage(setting) {
     if (setting !== "auto" && LANGUAGES.indexOf(setting) > 0) return setting;
     var wanted = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase();
     if (/^ja\b/.test(wanted)) return "ja";
+    if (/^ru\b/.test(wanted)) return "ru";
     if (/^zh\b/.test(wanted) && !/^zh-(tw|hk|mo|hant)\b/.test(wanted)) return "zh-CN";
     return "en";
   }
