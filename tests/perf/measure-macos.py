@@ -66,6 +66,32 @@ def footprint_mb(pid):
     return float(match.group(1)) * UNITS[match.group(2)]
 
 
+def has_exited(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    except PermissionError:
+        return False
+    return False
+
+
+def unread_names(names, readings, exited):
+    """The processes whose missing reading makes a launch incomplete.
+
+    Other programs on the runner start and stop WebKit processes too. One that
+    exited before vmmap reached it is left out, as long as LeanSlides and each
+    kind of WebKit process it uses were read. A process that is still running
+    and cannot be read always counts.
+    """
+    unread = [names[pid] for pid, value in readings.items()
+              if value is None and pid not in exited]
+    read = {names[pid] for pid, value in readings.items() if value is not None}
+    needed = ("LeanSlides", "com.apple.WebKit.GPU", "com.apple.WebKit.WebContent",
+              "com.apple.WebKit.Networking")
+    return unread + [name for name in needed if name not in read and name not in unread]
+
+
 def launch(binary, deck, after):
     # With no deck there is no slide; the start page is ready at webview-ready.
     drawn = "rendered" if deck is not None else "webview-ready"
@@ -104,8 +130,9 @@ def launch(binary, deck, after):
             values = [value for value in readings.values() if value is not None]
             memory = round(sum(values), 1) if values else None
             processes = len(values)
-            unread = [names[pid] for pid, value in readings.items() if value is None]
-            detail = ", ".join(f"{names[pid]} {'unread' if value is None else f'{value:.1f} MB'}"
+            exited = {pid for pid, value in readings.items() if value is None and has_exited(pid)}
+            unread = unread_names(names, readings, exited)
+            detail = ", ".join(f"{names[pid]} {'exited' if pid in exited else 'unread' if value is None else f'{value:.1f} MB'}"
                                for pid, value in readings.items())
             print(f"  {deck.name if deck is not None else 'no deck'}: {detail}", flush=True)
             process.terminate()
