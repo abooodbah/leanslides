@@ -1,13 +1,13 @@
-# LeanSlides: a free, read-only PowerPoint (.pptx) viewer for Windows
+# LeanSlides: a free, read-only PowerPoint (.pptx) viewer for Windows, with a macOS preview
 
 Open a .pptx without an office suite. LeanSlides shows the slides, presents
 them full screen, never runs macros, and never fetches anything the file
-points to. MIT licensed, no telemetry. The 0.3.0 Windows download is a ZIP of
-about 0.9 MB.
+points to. It is for Windows 10 and 11, with a macOS preview. MIT licensed, no
+telemetry. The 0.3.0 Windows download is a ZIP of about 0.9 MB.
 
 [Website](https://abooodbah.github.io/leanslides/) · [Microsoft Store](https://apps.microsoft.com/detail/9N38K66CBJZ3) · [For IT](https://abooodbah.github.io/leanslides/for-it/) · [Releases](https://github.com/abooodbah/leanslides/releases) · [Releases feed (Atom)](https://github.com/abooodbah/leanslides/releases.atom) · [All Lean apps](https://abooodbah.github.io/)
 
-[![Latest release](https://img.shields.io/github/v/release/abooodbah/leanslides)](https://github.com/abooodbah/leanslides/releases/latest) [![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9N38K66CBJZ3-0078d4)](https://apps.microsoft.com/detail/9N38K66CBJZ3) [![MIT license](https://img.shields.io/github/license/abooodbah/leanslides)](LICENSE) [![GitHub downloads](https://img.shields.io/github/downloads/abooodbah/leanslides/total)](https://github.com/abooodbah/leanslides/releases) [![Build and test](https://github.com/abooodbah/leanslides/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/abooodbah/leanslides/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/abooodbah/leanslides)](https://github.com/abooodbah/leanslides/releases/latest) [![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9N38K66CBJZ3-0078d4)](https://apps.microsoft.com/detail/9N38K66CBJZ3) [![Chocolatey version](https://img.shields.io/chocolatey/v/leanslides)](https://community.chocolatey.org/packages/leanslides) [![MIT license](https://img.shields.io/github/license/abooodbah/leanslides)](LICENSE) [![GitHub downloads](https://img.shields.io/github/downloads/abooodbah/leanslides/total)](https://github.com/abooodbah/leanslides/releases) [![Build and test](https://github.com/abooodbah/leanslides/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/abooodbah/leanslides/actions/workflows/build.yml)
 
 <a href="https://apps.microsoft.com/detail/9N38K66CBJZ3"><img src="site/assets/microsoft-store-badge.svg" width="201" height="55" alt="Download LeanSlides from the Microsoft Store"></a> <a href="https://alternativeto.net/software/leanslides/about/?utm_source=badge&utm_medium=referral"><img src="site/assets/alternativeto-badge.svg" width="171" height="55" alt="LeanSlides is listed on AlternativeTo, the app directory"></a>
 
