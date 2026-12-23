@@ -127,8 +127,8 @@ if (!structured) {
     if (data.screenshot !== `${siteUrl}assets/leanslides-window.png`) {
       fail("JSON-LD screenshot must be the published window capture");
     }
-    if (!/^Windows 10, Windows 11$/.test(data.operatingSystem ?? "")) {
-      fail("JSON-LD operatingSystem must be Windows 10 and Windows 11 only");
+    if (data.operatingSystem !== "Windows 10, Windows 11, macOS 12 or later (preview)") {
+      fail("JSON-LD operatingSystem must be Windows 10, Windows 11 and the macOS preview");
     }
     // LeanSlides has no ratings or reviews to show; structured data must not invent them.
     for (const key of ["aggregateRating", "review"]) {
@@ -301,7 +301,29 @@ if (!html.includes(`<link rel="alternate" type="application/atom+xml" title="Lea
 // from index.html, and is listed in the sitemap. It loads no script at all.
 // Add the folder name here when one is written.
 
-const taskPages = ["for-it", "open-pptx-without-powerpoint"];
+const taskPages = ["for-it", "open-pptx-without-powerpoint", "open-pptx-on-mac", "open-pptm-without-running-macros"];
+
+// What the home page tells a search result or a shared link: Windows, with a
+// preview for macOS.
+for (const [label, pattern] of [
+  ["title", /<title>([^<]*)<\/title>/],
+  ["description", /<meta name="description" content="([^"]*)"/],
+  ["og:title", /<meta property="og:title" content="([^"]*)"/],
+  ["og:description", /<meta property="og:description" content="([^"]*)"/],
+  ["og:image:alt", /<meta property="og:image:alt" content="([^"]*)"/],
+  ["JSON-LD description", /"description": "([^"]*)"/],
+]) {
+  const value = pattern.exec(html)?.[1] ?? "";
+  if (!/Windows/.test(value) || !/macOS preview/.test(value)) fail(`${label} must name Windows and the macOS preview`);
+}
+const manifestDescription = JSON.parse(await readFile(resolve(siteRoot, "site.webmanifest"), "utf8")).description;
+if (!/macOS preview/.test(manifestDescription)) fail("site.webmanifest must name the macOS preview");
+for (const name of ["index.html", ...taskPages.map((slug) => `${slug}/index.html`)]) {
+  const page = await readFile(resolve(siteRoot, name), "utf8").catch(() => "");
+  if (!page.includes("MIT-licensed open source software for Windows, with a macOS preview.")) {
+    fail(`${name} footer must name the macOS preview`);
+  }
+}
 const pages = [["index.html", html]];
 for (const slug of taskPages) {
   const name = `${slug}/index.html`;
