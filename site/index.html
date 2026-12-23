@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -6,8 +6,8 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e0d0b" media="(prefers-color-scheme: dark)">
-  <title>LeanSlides: free PowerPoint (.pptx) viewer for Windows</title>
-  <meta name="description" content="Open and present PowerPoint files without Office. LeanSlides is a free, MIT-licensed, read-only .pptx viewer for Windows 10 and 11. Macros never run; nothing linked is fetched.">
+  <title>LeanSlides: free PowerPoint viewer for Windows, with a macOS preview</title>
+  <meta name="description" content="Open and present PowerPoint files without Office. Free, read-only .pptx viewer for Windows 10 and 11, with a macOS preview. Macros never run.">
   <link rel="canonical" href="https://abooodbah.github.io/leanslides/">
   <link rel="icon" href="assets/leanslides-icon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/leanslides-icon.png" sizes="256x256" type="image/png">
@@ -18,14 +18,14 @@
   <link rel="preload" href="assets/fonts/ibm-plex-serif-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="LeanSlides: free PowerPoint (.pptx) viewer for Windows">
-  <meta property="og:description" content="Open and present PowerPoint files without Office. LeanSlides is a free, MIT-licensed, read-only .pptx viewer for Windows 10 and 11. Macros never run; nothing linked is fetched.">
+  <meta property="og:title" content="LeanSlides: free PowerPoint viewer for Windows, with a macOS preview">
+  <meta property="og:description" content="Open and present PowerPoint files without Office. Free, read-only .pptx viewer for Windows 10 and 11, with a macOS preview. Macros never run.">
   <meta property="og:url" content="https://abooodbah.github.io/leanslides/">
   <meta property="og:image" content="https://abooodbah.github.io/leanslides/assets/social-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="LeanSlides, a PowerPoint presentation viewer for Windows, showing a presentation. Show the slides, not the office suite.">
+  <meta property="og:image:alt" content="LeanSlides, a PowerPoint presentation viewer for Windows with a macOS preview, showing a presentation.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
   {
@@ -33,11 +33,11 @@
     "@type": "SoftwareApplication",
     "name": "LeanSlides",
     "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Windows 10, Windows 11",
+    "operatingSystem": "Windows 10, Windows 11, macOS 12 or later (preview)",
     "softwareVersion": "0.3.0",
     "license": "https://opensource.org/license/mit",
     "downloadUrl": "https://github.com/abooodbah/leanslides/releases/tag/v0.3.0",
-    "description": "A free, read-only PowerPoint (.pptx) viewer for Windows. It never runs macros, OLE objects or ActiveX controls, and never fetches what a presentation links from outside the file.",
+    "description": "A free, read-only PowerPoint (.pptx) viewer for Windows, with a macOS preview. It never runs macros, OLE objects or ActiveX controls, and never fetches what a presentation links from outside the file.",
     "url": "https://abooodbah.github.io/leanslides/",
     "image": "https://abooodbah.github.io/leanslides/assets/social-preview.png",
     "screenshot": "https://abooodbah.github.io/leanslides/assets/leanslides-window.png",
@@ -230,7 +230,7 @@
             <li>The interface in English, Simplified Chinese, Japanese, and Russian</li>
           </ul>
         </div>
-        <div class="editor-order shortcut-card" aria-labelledby="shortcuts-heading">
+        <div class="editor-order shortcut-card" role="group" aria-labelledby="shortcuts-heading">
           <h3 id="shortcuts-heading">Keyboard</h3>
           <p>The settings page lists every shortcut. The main ones:</p>
           <dl class="shortcut-list">
@@ -280,7 +280,7 @@
             <li>Fonts that are not installed are replaced with others</li>
           </ul>
         </div>
-        <div class="editor-order measure-card" aria-labelledby="measure-heading">
+        <div class="editor-order measure-card" role="group" aria-labelledby="measure-heading">
           <h3 id="measure-heading">The numbers</h3>
           <dl class="measure-list">
             <div>
@@ -609,11 +609,13 @@
         <img src="assets/leanslides-icon.svg" width="32" height="32" alt="">
         <span>LeanSlides</span>
       </a>
-      <p>MIT-licensed open source software for Windows.</p>
+      <p>MIT-licensed open source software for Windows, with a macOS preview.</p>
       <nav aria-label="Footer navigation">
         <a href="https://github.com/abooodbah/leanslides">GitHub</a>
         <a href="https://github.com/abooodbah/leanslides/releases">Releases</a>
         <a href="open-pptx-without-powerpoint/">Open a .pptx without PowerPoint</a>
+        <a href="open-pptx-on-mac/">Open a .pptx on a Mac</a>
+        <a href="open-pptm-without-running-macros/">Open a .pptm safely</a>
         <a href="for-it/">For IT</a>
         <a href="https://github.com/abooodbah/leanslides/blob/main/THIRD_PARTY_NOTICES.md">Notices</a>
         <a href="https://github.com/abooodbah/leanslides/blob/main/LICENSE">License</a>

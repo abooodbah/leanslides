@@ -1,7 +1,7 @@
 {
   "name": "LeanSlides",
   "short_name": "LeanSlides",
-  "description": "A read-only viewer for PowerPoint presentations on Windows.",
+  "description": "A read-only viewer for PowerPoint presentations on Windows, with a macOS preview.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#faf9f7",
