@@ -210,7 +210,9 @@ if (manifest.name !== "LeanSlides") fail("site.webmanifest must name LeanSlides"
 
 const allowedHosts = new Set(["https://github.com", "https://abooodbah.github.io", "https://opensource.org", "https://schema.org",
   // Plain links from the footer badges to the Store and AlternativeTo listings; both images are served from this site.
-  "https://apps.microsoft.com", "https://www.youtube.com", "https://alternativeto.net"]);
+  "https://apps.microsoft.com", "https://www.youtube.com", "https://alternativeto.net",
+  // Sources the guides link.
+  "https://support.apple.com", "https://www.libreoffice.org", "https://support.google.com", "https://learn.microsoft.com"]);
 for (const match of html.matchAll(/(?:href|src|content)="(https?:\/\/[^"/]+)/g)) {
   if (!allowedHosts.has(match[1])) fail(`unexpected external host: ${match[1]}`);
 }
