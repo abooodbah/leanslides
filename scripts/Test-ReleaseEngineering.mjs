@@ -58,6 +58,12 @@ for (const [badge, pattern] of [
 ]) {
   check(pattern.test(readmeTop), `the README has no ${badge} badge before its first section`);
 }
+check(/\[!\[[^\]]+\]\(https:\/\/img\.shields\.io\/chocolatey\/v\/leanslides\)\]\(https:\/\/community\.chocolatey\.org\/packages\/leanslides\)/.test(readmeTop),
+  "the README has no Chocolatey badge before its first section");
+// The title and the opening name both systems: the macOS build is a preview.
+check(/^# [^\n]*Windows[^\n]*macOS preview/.test(readmeTop), "the README title does not name the macOS preview");
+check(/macOS preview/.test(readmeTop.split("[Website]")[0].split("\n").slice(1).join(" ")),
+  "the README opening does not name the macOS preview");
 const screenshot = readmeTop.match(/!\[([^\]]{40,})\]\(([^)\s]+\.png)\)/);
 check(screenshot && existsSync(join(root, screenshot[2])),
   "the README shows no screenshot of the app (with alt text of 40 or more characters) before its first section");
