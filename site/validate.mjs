@@ -318,6 +318,11 @@ for (const [label, pattern] of [
   const value = pattern.exec(html)?.[1] ?? "";
   if (!/Windows/.test(value) || !/macOS preview/.test(value)) fail(`${label} must name Windows and the macOS preview`);
 }
+if (!/PowerPoint/.test(/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "")) fail("title must say PowerPoint");
+const footerLinks = /<nav aria-label="Footer navigation">[\s\S]*?<\/nav>/.exec(html)?.[0] ?? "";
+for (const slug of taskPages) {
+  if (!footerLinks.includes(`href="${slug}/"`)) fail(`index.html footer must link ${slug}/`);
+}
 const manifestDescription = JSON.parse(await readFile(resolve(siteRoot, "site.webmanifest"), "utf8")).description;
 if (!/macOS preview/.test(manifestDescription)) fail("site.webmanifest must name the macOS preview");
 for (const name of ["index.html", ...taskPages.map((slug) => `${slug}/index.html`)]) {
