@@ -223,6 +223,9 @@ jobs:
       - name: Capture the sample deck
         run: bash tests/visual/capture-macos.sh "${{ steps.app.outputs.path }}" artifacts/visual-macos
 
+      - name: Test which readings make a measurement incomplete
+        run: python3 tests/perf/test_measure_macos.py
+
       - name: Measure window time and memory on the sample decks
         run: python3 -I tests/perf/measure-macos.py "${{ steps.app.outputs.path }}" 5 5
 
