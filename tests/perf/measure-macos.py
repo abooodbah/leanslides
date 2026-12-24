@@ -40,6 +40,8 @@ OUT = ROOT / "artifacts" / "perf-macos"
 TIMING = re.compile(r"^LEANSLIDES_TIMING (\S+) (\d+)")
 FOOTPRINT = re.compile(r"Physical footprint:\s+([\d.]+)([KMG])")
 UNITS = {"K": 1 / 1024, "M": 1.0, "G": 1024.0}
+EXIT_CHECKS = 11
+EXIT_CHECK_SECONDS = 0.2
 
 
 def webkit_processes():
@@ -67,12 +69,20 @@ def footprint_mb(pid):
 
 
 def has_exited(pid):
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return True
-    except PermissionError:
-        return False
+    """Whether PID is gone, or goes within about two seconds.
+
+    vmmap cannot read a process that is on its way out, and such a process
+    can still be listed for a moment after that.
+    """
+    for check in range(EXIT_CHECKS):
+        if check:
+            time.sleep(EXIT_CHECK_SECONDS)
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        except PermissionError:
+            pass
     return False
 
 
