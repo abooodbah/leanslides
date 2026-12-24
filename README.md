@@ -221,8 +221,8 @@ both.
 - Double and triple (compound) lines are drawn as one line.
 - A font the deck asks for that is not installed is replaced by a similar
   one, so line breaks can differ.
-- Animations and transitions are not played; the slide show shows each slide
-  in its final state.
+- Animations and transitions are not played; everything on a slide shows at
+  once, including items an animation would remove.
 - Windows x64, and a macOS preview that is not notarized (see
   [macOS (preview)](#macos-preview)). The Windows ZIP is not code-signed.
 
