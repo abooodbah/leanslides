@@ -89,6 +89,9 @@
     .then(function (value) { presets = value; }, function () { presets = null; });
 
   var current = null;
+  // Where each tab was, by tab id: the host has one reader for all its tabs
+  // and sends a tab's whole document again each time it is selected.
+  var views = new Map();
   var queue = [];
   var active = 0;
   var shapeFailures = 0;
@@ -470,6 +473,11 @@
         var slide = Render.drawSlide(model, drawContext(deck));
         slide.setAttribute("data-rendered-slide", String(number));
         placeOnStage(slide, slideSize(deck, model));
+        if (deck.scroll) {
+          elements.stage.scrollLeft = deck.scroll.left;
+          elements.stage.scrollTop = deck.scroll.top;
+          deck.scroll = null;
+        }
         post({ type: "rendered", tab: deck.tab, generation: deck.generation, slide: number,
                ms: Math.round(now() - started) });
       }
@@ -1039,7 +1047,17 @@
     return [t("state.notPresentationTitle"), t("state.notPresentationMessage")];
   }
 
+  // Called before the deck on screen is replaced or taken away.
+  function rememberView() {
+    if (!current || current.slide < 0) return;
+    // Until the deck's first slide is drawn, the stage's scroll is not its own.
+    var scroll = current.scroll || { left: elements.stage.scrollLeft, top: elements.stage.scrollTop };
+    views.set(idKey(current.tab), { slide: current.slide, zoomMode: zoomMode, zoomFactor: zoomFactor,
+      scroll: { left: scroll.left, top: scroll.top } });
+  }
+
   function leaveDeck() {
+    rememberView();
     stopPresenting();
     current = null;
     queue.forEach(function (job) { job.reject(stale()); });
@@ -1071,7 +1089,13 @@
 
   function receiveDocument(message) {
     var index = message.index && typeof message.index === "object" ? message.index : {};
-    var previous = current;
+    rememberView();
+    // The tab's own place, also when its file is read again; a new tab starts
+    // on the first slide, fitted.
+    var view = views.get(idKey(message.tab)) ||
+      { slide: 0, zoomMode: "fit", zoomFactor: 1, scroll: { left: 0, top: 0 } };
+    zoomMode = view.zoomMode;
+    zoomFactor = view.zoomFactor;
     current = {
       tab: message.tab,
       generation: message.generation,
@@ -1081,6 +1105,7 @@
       index: index,
       count: Number(index.slideCount) || 0,
       slide: -1,
+      scroll: view.scroll,
       models: new Map(),
       details: null,
       detailText: null,
@@ -1116,9 +1141,7 @@
       return;
     }
     buildThumbs(current);
-    // The same tab read again (the file changed on disk) keeps its place.
-    var keep = previous && sameId(previous.tab, current.tab) && previous.slide >= 0 ? previous.slide : 0;
-    showSlide(Math.min(keep, current.count - 1));
+    showSlide(Math.min(view.slide, current.count - 1));
   }
 
   // ---------------------------------------------------------------- tabs

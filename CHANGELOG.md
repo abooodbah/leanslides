@@ -6,6 +6,12 @@ All notable changes to LeanSlides are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Switching between tabs no longer goes back to the first slide. Each tab
+  keeps its own slide, zoom and scroll position; a newly opened one starts on
+  the first slide, fitted to the window.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

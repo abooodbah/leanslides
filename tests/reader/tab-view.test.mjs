@@ -125,6 +125,16 @@ test("each tab keeps its own zoom and scroll position", async () => {
   assert.deepEqual(await view(page), first);
   await reader.show(2);
   assert.deepEqual(await view(page), second);
+
+  // Passing through a tab before it has drawn anything does not lose its
+  // scroll position (Ctrl+Tab held down does this).
+  const message = (tab) => ({ type: "document", tab, generation: 50, fileName: `deck${tab}.pptx`,
+    displayPath: `C:\\decks\\deck${tab}.pptx`, deckUrl: `https://app.leanslides.invalid/deck/${tab}/50/`,
+    coreMs: 0, index: smoke.index });
+  await page.evaluate((messages) => messages.forEach((value) => window.__deliver(value)),
+    [message(1), message(2)]);
+  await reader.show(1);
+  assert.deepEqual(await view(page), first);
   await reader.context.close();
 });
 
