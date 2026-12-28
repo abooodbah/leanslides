@@ -6,6 +6,8 @@ All notable changes to LeanSlides are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-28
+
 ### Fixed
 
 - Switching between tabs no longer goes back to the first slide. Each tab
