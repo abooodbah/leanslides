@@ -6,7 +6,7 @@ Paste each field into Partner Center > your app > Submission > Store listings, o
 
 - Product name (reserve this exact name): LeanSlides. The MSIX manifest DisplayName is set to it, and the executable and window title use the same name. It is the same in every language.
 - Publisher display name: Lean Apps Studio
-- Version in this pack: 0.3.0 (package version 0.3.0.0)
+- Version in this pack: 0.3.1 (package version 0.3.1.0)
 - File types it opens: presentations (.pptx, .ppsx, .potx) and macro-enabled presentations (.pptm, .ppsm, .potm), whose macros never run
 - The name, short title and search terms must not contain another vendor's product name. None of the values below do.
 
@@ -94,7 +94,7 @@ LeanSlides draws slides with the Microsoft Edge WebView2 Runtime that Windows pr
 
 ### What's new in this version
 
-The interface is now available in Russian. Choose Русский in the settings, or leave the language on Same as Windows and a Russian system language picks it.
+Switching between tabs no longer goes back to the first slide. Each open presentation keeps its own slide, zoom and scroll position.
 
 ### Copyright and trademark info
 
@@ -155,7 +155,7 @@ LeanSlides は、Windows に含まれる Microsoft Edge WebView2 ランタイム
 
 ### What's new in this version
 
-表示言語にロシア語を追加しました。設定で Русский を選ぶか、言語を「Windows と同じ」のままにすると、Windows の言語がロシア語の場合に自動で選ばれます。
+タブを切り替えると最初のスライドに戻る問題を修正しました。開いているプレゼンテーションごとに、表示中のスライド、拡大率、スクロール位置が保たれます。
 
 ### Copyright and trademark info
 
@@ -216,7 +216,7 @@ LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 运行时绘制幻�
 
 ### What's new in this version
 
-界面新增俄语。在设置中选择 Русский，或让语言保持“与 Windows 相同”，系统语言为俄语时会自动选用。
+修正了切换标签页后回到第一张幻灯片的问题。每个打开的演示文稿现在保留各自的当前幻灯片、缩放比例和滚动位置。
 
 ### Copyright and trademark info
 
@@ -277,7 +277,7 @@ LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 執行階段繪製�
 
 ### What's new in this version
 
-介面新增俄文。在設定中選擇 Русский，或讓語言維持「與 Windows 相同」，系統語言為俄文時會自動選用。
+修正了切換索引標籤後回到第一張投影片的問題。每個開啟的簡報現在會保留各自目前的投影片、縮放比例和捲動位置。
 
 ### Copyright and trademark info
 
