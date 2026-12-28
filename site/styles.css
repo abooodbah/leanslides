@@ -1393,3 +1393,13 @@ kbd {
     padding: 6px 11px;
   }
 }
+
+/* Star link under the download buttons */
+.star-line {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.star-line a {
+  color: var(--link);
+}
