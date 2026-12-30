@@ -104,14 +104,26 @@ that do not follow the format are dropped.
 preference on macOS. The slide a deck is on at that moment is not recorded
 again until another slide is shown.
 
-## Start-up on Windows
+## Start-up
 
-Most of a launch is WebView2 starting, which needs LeanSlides's window. So
-what does not need the window is done beside it, on threads of its own: the
-search for an installed editor starts before the window is made, and the deck
-given on the command line is read while WebView2 starts. The reader gets both
-once its page is ready. If the file changed after it was read, or could not be
-read, it is read again.
+Most of a launch is the browser starting, in processes of its own, so both
+hosts ask for it as early as they can and do the rest beside it.
+
+On Windows WebView2 needs LeanSlides's window, but not on screen. The window
+is made, the browser is launched, and then the window is shown
+(`WaitForBrowserLaunch`: at most 100 ms later). The search for an installed
+editor and the reading of the deck given on the command line run on threads
+of their own meanwhile. If the file changed after it was read, or could not
+be read, it is read again.
+
+On macOS the reader page is made and loaded at launch, before AppKit has
+started, and the first window takes it (`+[LSDocumentWindowController
+prepareReader]`). Until then it has no document, and every deck address is
+a 404. Later windows make their own page. The smoke test does not prepare
+one.
+
+The page asks for the preset shapes with its scripts, since the first slide
+waits for them, and is first drawn when its scripts have run.
 
 ## Smoke test contract
 
@@ -180,11 +192,8 @@ runtime made none. Other PCs have not been measured.
 `--disable-background-networking --disable-component-update --disable-sync
 --no-first-run --disk-cache-size=1048576 --media-cache-size=1048576
 --disable-gpu --disable-software-rasterizer
---enable-features=NetworkServiceInProcess2
---disable-features=StorageServiceOutOfProcess`. The last one runs the storage
-service inside the browser process, as the one before does for the network
-service: the reader stores nothing in the browser. The others are LeanDoc's,
-measured there on Word documents. LeanSlides has not measured them on slides yet;
+--enable-features=NetworkServiceInProcess2`. These are LeanDoc's, measured
+there on Word documents. LeanSlides has not measured them on slides yet;
 `LEANSLIDES_BROWSER_PROFILE=gpu` or `plain` runs without them for that
 comparison.
 

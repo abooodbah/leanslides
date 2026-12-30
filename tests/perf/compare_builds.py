@@ -95,7 +95,7 @@ def full_store():
     return "".join(f"{number:016x}\t{number + 5000:016x}\t7\t1700000000\n" for number in range(1000))
 
 
-def launch_windows(binary, deck, memory):
+def launch_windows(binary, deck, memory, show=False):
     wait_for_profile()
     stay = int(AFTER * 1000) + 6000 if memory else 700
     # A build that remembers places reads and searches a full store, and does
@@ -112,7 +112,10 @@ def launch_windows(binary, deck, memory):
     rendered_at, used, processes = None, None, 0
     while time.monotonic() < deadline and process.poll() is None:
         try:
-            match = TIMING.match(lines.get(timeout=0.05))
+            line = lines.get(timeout=0.05)
+            match = TIMING.match(line)
+            if show and match and "rendered" not in events:
+                print("  " + line.strip(), flush=True)
         except queue.Empty:
             match = None
         if match and match.group(1) not in events:
@@ -129,7 +132,7 @@ def launch_windows(binary, deck, memory):
             "renderedMs": events.get("rendered"), "memoryMb": used, "processes": processes or None}
 
 
-def launch_macos(binary, deck, memory):
+def launch_macos(binary, deck, memory, show=False):
     subprocess.run(["defaults", "write", "io.github.abooodbah.LeanSlides", "LeanSlidesPlaces", "-string",
                     full_store()], check=True)
     spec = importlib.util.spec_from_file_location("measure_macos", ROOT / "tests" / "perf" / "measure-macos.py")
@@ -170,7 +173,7 @@ def main():
         for number in range(1, rounds + 1):
             for position, label in enumerate(order(labels, number), 1):
                 memory = deck == "240 slides" and number % 3 == 1
-                found = launch(builds[label], path, memory)
+                found = launch(builds[label], path, memory, show=number <= 2)
                 launches.append(dict(found, deck=deck, round=number, position=position, build=label))
                 print(f"{deck} round {number} {label} (timed {position} of {len(labels)}): window "
                       f"{found['windowVisibleMs']} ms, first slide {found['renderedMs']} ms, memory {found['memoryMb']} MB", flush=True)

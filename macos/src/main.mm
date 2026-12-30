@@ -1,5 +1,6 @@
 #import "LSAppDelegate.h"
 #import "LSDocumentController.h"
+#import "LSDocumentWindowController.h"
 #import "LSTiming.h"
 
 #import <AppKit/AppKit.h>
@@ -22,6 +23,9 @@ int main(int argc, const char *argv[]) {
         application.delegate = delegate;
         [delegate installMainMenu];
         [application setActivationPolicy:NSApplicationActivationPolicyRegular];
+        if (!delegate.smokeTesting) {
+            [LSDocumentWindowController prepareReader];
+        }
         [application run];
     }
     return 0;

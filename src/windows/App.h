@@ -91,7 +91,9 @@ private:
         HWND window, UINT message, WPARAM wParam, LPARAM lParam);
     LRESULT HandleWindowMessage(UINT message, WPARAM wParam, LPARAM lParam);
 
-    bool CreateMainWindow(int showCommand);
+    bool CreateMainWindow();
+    void ShowMainWindow(int showCommand);
+    void WaitForBrowserLaunch();
     void InitializeWebView();
     void ConfigureWebView();
     void ResizeWebView();
@@ -203,6 +205,7 @@ private:
     // Each WebView2 start has a number; a callback from an earlier start
     // that arrives after a retry is dropped (WebViewStart.h).
     unsigned webViewStart_ = 0;
+    bool browserLaunched_ = false;
     bool onRecoveryFolder_ = false;
     // The deck this launch was given, read while the browser starts.
     std::future<PreparedDeck> prepared_;

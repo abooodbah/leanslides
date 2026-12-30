@@ -1692,5 +1692,5 @@
   applyStrings();
   setControlsEnabled(false);
   root.dataset.renderState = "empty";
-  post({ type: "ready" });
+  post({ type: "ready", ms: Math.round(now()) });
 })();

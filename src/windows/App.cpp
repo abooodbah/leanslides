@@ -55,8 +55,7 @@ constexpr wchar_t kSettingsKey[] = L"Software\\LeanSlides";
 // documents; LeanSlides has not re-measured them yet. A static slide needs
 // no GPU rasterization, and the network service can run in
 // the browser process because the reader's CSP leaves it only LeanSlides's own
-// origin, which the host answers itself. The storage service can too: the
-// reader stores nothing in the browser. LEANSLIDES_BROWSER_PROFILE selects a
+// origin, which the host answers itself. LEANSLIDES_BROWSER_PROFILE selects a
 // profile for measurement only: "gpu" keeps the GPU, "plain" passes no
 // arguments. Every LeanSlides process on one profile folder must use the same
 // arguments, so a measurement waits for the previous run to exit.
@@ -64,8 +63,7 @@ constexpr wchar_t kBrowserArguments[] =
     L"--disable-background-networking --disable-component-update "
     L"--disable-sync --no-first-run --disk-cache-size=1048576 "
     L"--media-cache-size=1048576 --disable-gpu --disable-software-rasterizer "
-    L"--enable-features=NetworkServiceInProcess2 "
-    L"--disable-features=StorageServiceOutOfProcess";
+    L"--enable-features=NetworkServiceInProcess2";
 constexpr wchar_t kBrowserArgumentsWithGpu[] =
     L"--disable-background-networking --disable-component-update "
     L"--disable-sync --no-first-run --disk-cache-size=1048576 "
@@ -225,16 +223,21 @@ int LeanSlidesApp::Run(HINSTANCE instance, int showCommand) {
         return editor;
     });
 
-    if (!CreateMainWindow(showCommand)) {
+    if (!CreateMainWindow()) {
         if (shouldUninitialize) {
             CoUninitialize();
         }
         return 1;
     }
 
-    OpenDocuments(std::exchange(pendingPaths_, {}));
     PrepareDeck();
+    OpenDocuments(std::exchange(pendingPaths_, {}));
+    // The browser starts in processes of its own and needs the window, but
+    // not to be on screen. It takes most of a launch, so it is asked for
+    // before the window is shown.
     InitializeWebView();
+    WaitForBrowserLaunch();
+    ShowMainWindow(showCommand);
     LoadPlaces();
     if (!minimized_ && !smokeTest_) {
         SetTimer(window_, kFilePollTimer, kFilePollIntervalMs, nullptr);
@@ -274,7 +277,7 @@ bool LeanSlidesApp::SameStamp(const FileStamp& left, const FileStamp& right) {
            left.writeTime.dwHighDateTime == right.writeTime.dwHighDateTime;
 }
 
-bool LeanSlidesApp::CreateMainWindow(int showCommand) {
+bool LeanSlidesApp::CreateMainWindow() {
     const settings::Rgb canvas = WindowCanvas();
     WNDCLASSEXW windowClass = {};
     windowClass.cbSize = sizeof(windowClass);
@@ -303,10 +306,36 @@ bool LeanSlidesApp::CreateMainWindow(int showCommand) {
         return false;
     }
     ApplyWindowTheme();
+    return true;
+}
+
+void LeanSlidesApp::ShowMainWindow(int showCommand) {
     ShowWindow(window_, smokeTest_ ? SW_SHOWNOACTIVATE : showCommand);
     UpdateWindow(window_);
     TraceTiming("window-visible");
-    return true;
+}
+
+// WebView2 answers through the message loop before it launches the browser.
+// Its messages are run here until it has, or until kBrowserLaunchWaitMs have
+// passed; a slower answer is taken by the main loop, after the window.
+void LeanSlidesApp::WaitForBrowserLaunch() {
+    const ULONGLONG end = GetTickCount64() + kBrowserLaunchWaitMs;
+    while (!browserLaunched_) {
+        const ULONGLONG now = GetTickCount64();
+        if (now >= end || MsgWaitForMultipleObjectsEx(0, nullptr, static_cast<DWORD>(end - now), QS_ALLINPUT,
+                                                      MWMO_INPUTAVAILABLE) == WAIT_TIMEOUT) {
+            return;
+        }
+        MSG message = {};
+        while (!browserLaunched_ && PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {
+            if (message.message == WM_QUIT) {
+                PostQuitMessage(static_cast<int>(message.wParam));
+                return;
+            }
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
+    }
 }
 
 LRESULT CALLBACK LeanSlidesApp::WindowProcedure(
@@ -464,7 +493,8 @@ void LeanSlidesApp::InitializeWebView() {
                     return S_OK;
                 }
                 environment_ = environment;
-                return environment_->CreateCoreWebView2Controller(
+                TraceTiming("environment-ready");
+                const HRESULT launched = environment_->CreateCoreWebView2Controller(
                     window_,
                     Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
                         [this, start](HRESULT controllerResult,
@@ -498,6 +528,8 @@ void LeanSlidesApp::InitializeWebView() {
                             return S_OK;
                         })
                         .Get());
+                browserLaunched_ = true;
+                return launched;
             })
             .Get());
     if (FAILED(startResult)) {
@@ -1222,6 +1254,9 @@ void LeanSlidesApp::ServeAsset(
         respond(nullptr, 404, L"Not Found", commonHeaders);
         return;
     }
+    if (TimingEnabled()) {
+        TraceTiming("asset-served", "path=" + relative);
+    }
     respond(stream.Get(), 200, L"OK",
             std::wstring(L"Content-Type: ") + contentType + L"\r\n" + commonHeaders);
 }
@@ -1400,7 +1435,8 @@ void LeanSlidesApp::HandleWebMessage(ICoreWebView2WebMessageReceivedEventArgs* a
 
     if (*type == "ready") {
         KillTimer(window_, kWebViewStartTimer);
-        TraceTiming("webview-ready");
+        TraceTiming("webview-ready",
+                    "pageMs=" + std::to_string(host_json::GetUnsigned(*message, "ms").value_or(0)));
         readerReady_ = true;
         SendHost();
         SendTheme();

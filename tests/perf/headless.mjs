@@ -19,7 +19,7 @@ export const repository = path.resolve(path.dirname(fileURLToPath(import.meta.ur
 export const HOST_BROWSER_ARGUMENTS = [
   "--disable-background-networking", "--disable-component-update", "--disable-sync", "--no-first-run",
   "--disk-cache-size=1048576", "--media-cache-size=1048576", "--disable-gpu", "--disable-software-rasterizer",
-  "--enable-features=NetworkServiceInProcess2", "--disable-features=StorageServiceOutOfProcess",
+  "--enable-features=NetworkServiceInProcess2",
 ];
 
 const CONTENT_TYPES = {
