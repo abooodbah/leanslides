@@ -48,6 +48,11 @@ jobs:
         shell: pwsh
         run: ctest --test-dir build/Release --output-on-failure
 
+      - name: Reopen decks where they were left
+        if: success() || failure()
+        shell: pwsh
+        run: ./tests/hosts/Test-Places.ps1 -ExePath build/Release/LeanSlides.exe -InspectPath build/Release/tools/inspect/leanslides-inspect.exe
+
       - name: Start beside a frozen or mismatched WebView2 browser
         shell: pwsh
         run: ./tests/hosts/Test-StartRecovery.ps1 -ExePath build/Release/LeanSlides.exe
@@ -61,6 +66,7 @@ jobs:
         run: node tests/hosts/check-imports.mjs build/Release/LeanSlides.exe build/Release/tools/inspect/leanslides-inspect.exe
 
       - name: Draw every corpus slide in Edge and compare it with its model
+        if: success() || failure()
         shell: pwsh
         env:
           LEANSLIDES_INSPECT: build/Release/tools/inspect/leanslides-inspect.exe
@@ -231,6 +237,11 @@ jobs:
 
       - name: Smoke-test the macOS host
         run: bash tests/hosts/Test-MacHost.sh "${{ steps.app.outputs.path }}"
+
+      - name: Reopen decks where they were left
+        run: |
+          bash tests/hosts/Test-MacPlaces.sh "${{ steps.app.outputs.path }}" \
+            build/macos/tools/inspect/Release/leanslides-inspect
 
       - name: Watch the network while decks are open
         run: python3 -I tests/hosts/observe-network-macos.py "${{ steps.app.outputs.path }}"

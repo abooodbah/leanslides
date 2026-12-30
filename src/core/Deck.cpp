@@ -209,6 +209,8 @@ public:
         return true;
     }
 
+    PlaceKeys PlaceKeysFor(std::string_view) const override { return {}; }
+
 private:
     bool LoadPart(const std::string& name, LoadedPart& part, bool withRelationships, Failure& failure) {
         const ZipEntry* entry = zip_.Find(name);

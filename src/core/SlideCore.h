@@ -18,6 +18,8 @@
 #include <string_view>
 #include <vector>
 
+#include "core/Places.h"
+
 namespace leanslides::core {
 
 // Every bound is checked before memory is committed. A presentation that
@@ -165,6 +167,10 @@ public:
     // "media" id. Only pictures that a built slide model references, and
     // whose bytes sniff as PNG, JPEG, GIF, or BMP, are served.
     virtual bool Media(std::string_view id, std::string& bytes, std::string& contentType) = 0;
+
+    // What the deck's remembered place is kept under (Places.h), for a file
+    // with this name (no folder).
+    virtual PlaceKeys PlaceKeysFor(std::string_view fileName) const = 0;
 };
 
 // The report for a file that is not shown (or failed), as JSON with the same

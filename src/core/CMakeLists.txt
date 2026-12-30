@@ -25,6 +25,7 @@ set(LEANSLIDES_CORE_SOURCES
   Deck.cpp
   Links.cpp
   Opc.cpp
+  Places.cpp
   SlideBuilder.cpp
   SlideCore.cpp
   Xml.cpp
