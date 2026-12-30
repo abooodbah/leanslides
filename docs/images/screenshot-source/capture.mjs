@@ -6,6 +6,8 @@
 //
 //   node docs/images/screenshot-source/capture.mjs path\to\LeanSlides.exe
 import { spawn } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
@@ -17,7 +19,8 @@ const deck = join(here, "community-garden-plan.pptx");
 const port = 9361;
 
 const app = spawn(exe, ["--", deck], {
-  env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
+  // A data folder of its own, so the deck opens on slide 1 whatever was read before.
+  env: { ...process.env, LEANSLIDES_TEST_DATA_DIR: mkdtempSync(join(tmpdir(), "leanslides-")), WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
   stdio: "ignore",
 });
 try {
