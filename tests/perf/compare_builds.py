@@ -50,6 +50,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "artifacts" / "perf-compare"
 TIMING = re.compile(r"^LEANSLIDES_TIMING (\S+) (\d+)")
 AFTER = 5.0
+STILL = 2000
 WINDOWS = os.name == "nt"
 
 
@@ -139,11 +140,18 @@ def seen_windows(binary, deck):
     (data / "places.txt").write_text(full_store(), newline="\n")
     captures = []
     begun = time.perf_counter()
-    process = subprocess.Popen([str(binary), "--exit-after-render=2500", "--", str(deck)], stdout=subprocess.DEVNULL,
+    process = subprocess.Popen([str(binary), "--trace-timing", f"--exit-after-render={STILL + 1000}", "--", str(deck)], stdout=subprocess.PIPE, text=True,
                                stderr=subprocess.DEVNULL, env=dict(os.environ, LEANSLIDES_TEST_DATA_DIR=str(data)))
-    while time.perf_counter() - begun < 2.3 and process.poll() is None:
+    rendered = threading.Event()
+    threading.Thread(target=lambda: [rendered.set() for line in process.stdout if " rendered " in line], daemon=True).start()
+    # Watch until STILL ms after the app says the slide is there, so that the
+    # last capture is the slide however slow the machine is.
+    until = None
+    while (until is None or time.perf_counter() < until) and time.perf_counter() - begun < 60 and process.poll() is None:
         at = round((time.perf_counter() - begun) * 1000)
         captures.append((at, band.checksum()))
+        if until is None and rendered.is_set():
+            until = time.perf_counter() + STILL / 1000
         time.sleep(0.002)
     try:
         process.wait(30)
