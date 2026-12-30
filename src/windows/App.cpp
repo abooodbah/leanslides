@@ -48,6 +48,10 @@ constexpr wchar_t kReaderUrl[] = L"https://app.leanslides.invalid/reader.html";
 // file (such as /deck/...) fails before WebResourceRequested is consulted.
 constexpr wchar_t kAppFilter[] = L"https://app.leanslides.invalid/*";
 constexpr char kAppOriginUtf8[] = "https://app.leanslides.invalid/";
+// The first slide waits for the preset shapes, which reader.js asks for. This
+// has them asked for with the scripts. It is a header and not a line of
+// reader.html because WebKit does not use such a preload and asks twice.
+constexpr wchar_t kReaderPreload[] = L"\r\nLink: </presets.json>; rel=preload; as=fetch; crossorigin=anonymous";
 constexpr ULONGLONG kMaximumAssetBytes = 64ull * 1024ull * 1024ull;
 constexpr wchar_t kSettingsKey[] = L"Software\\LeanSlides";
 
@@ -1257,8 +1261,11 @@ void LeanSlidesApp::ServeAsset(
     if (TimingEnabled()) {
         TraceTiming("asset-served", "path=" + relative);
     }
-    respond(stream.Get(), 200, L"OK",
-            std::wstring(L"Content-Type: ") + contentType + L"\r\n" + commonHeaders);
+    std::wstring headers = std::wstring(L"Content-Type: ") + contentType + L"\r\n" + commonHeaders;
+    if (relative == "reader.html") {
+        headers += kReaderPreload;
+    }
+    respond(stream.Get(), 200, L"OK", headers);
 }
 
 void LeanSlidesApp::OpenDocumentDialog() {

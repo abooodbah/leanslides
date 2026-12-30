@@ -1253,10 +1253,11 @@
 
   // ------------------------------------------------------- host messages
 
-  // The host answers "ready" at once with what to show. The page is not laid
-  // out or drawn before that (data-starting in reader.html): drawing it empty
-  // first made the slide wait. A host still reading a file after STARTING_MS
-  // gets the empty page meanwhile.
+  // The WebView2 host answers "ready" at once with what to show. The page is
+  // not laid out or drawn before that (data-starting in reader.html): drawing
+  // it empty first made the slide wait. A host still reading a file after
+  // STARTING_MS gets the empty page meanwhile. The macOS host answers later,
+  // and WebKit lays the page out while it waits.
   var STARTING_MS = 400;
 
   function endStarting() {
@@ -1703,6 +1704,7 @@
   applyStrings();
   setControlsEnabled(false);
   root.dataset.renderState = "empty";
-  window.setTimeout(endStarting, STARTING_MS);
+  if (bridge) window.setTimeout(endStarting, STARTING_MS);
+  else endStarting();
   post({ type: "ready", ms: Math.round(now()) });
 })();

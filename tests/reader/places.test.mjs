@@ -159,8 +159,8 @@ test("the settings say what is kept and forget every place", async () => {
   }
 });
 
-// The first slide waits for the preset shapes, so the page asks for them with
-// its scripts, not only once they run, and only once.
+// The first slide waits for the preset shapes, so on Windows they are asked for
+// with the page's scripts, not only once these run, and only once.
 test("the preset shapes are asked for once, with the page's scripts", async () => {
   const reader = await openHost();
   const loads = await reader.page.evaluate(() => performance.getEntriesByType("resource")

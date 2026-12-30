@@ -1,6 +1,7 @@
 #import "LSAppDelegate.h"
 #import "LSDocumentController.h"
 #import "LSDocumentWindowController.h"
+#import "LSEditor.h"
 #import "LSTiming.h"
 
 #import <AppKit/AppKit.h>
@@ -23,6 +24,11 @@ int main(int argc, const char *argv[]) {
         application.delegate = delegate;
         [delegate installMainMenu];
         [application setActivationPolicy:NSApplicationActivationPolicyRegular];
+        // Asking macOS for the installed editors takes a while, and the
+        // reader wants the answer with its first message.
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+          (void)LSEditor.shared;
+        });
         if (!delegate.smokeTesting) {
             [LSDocumentWindowController prepareReader];
         }

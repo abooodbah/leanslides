@@ -122,10 +122,13 @@ prepareReader]`). Until then it has no document, and every deck address is
 a 404. Later windows make their own page. The smoke test does not prepare
 one.
 
-The page asks for the preset shapes with its scripts, since the first slide
-waits for them. It is not laid out or drawn (`data-starting`) until the host's
-first `document`, `fallback` or `empty`, or until 400 ms after `ready` when the
-host is still reading.
+The installed editor is looked for beside this too.
+
+The first slide waits for the preset shapes. The Windows host has them asked
+for with the scripts, by a `Link` header on `reader.html`; WebKit does not use
+such a preload. In WebView2 the page is not laid out or drawn
+(`data-starting`) until the host's first `document`, `fallback` or `empty`,
+or until 400 ms after `ready` when the host is still reading.
 
 ## Smoke test contract
 
