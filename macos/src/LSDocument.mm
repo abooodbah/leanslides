@@ -304,6 +304,12 @@ BOOL placesChanged = NO;
             json += ",\"place\":";
             json += std::to_string(*place);
         }
+        // The smoke test checks that the page can fetch its first slide.
+        const std::string first = SmokeTesting() ? std::string() : _deck->FirstSlideJson(place.value_or(0));
+        if (!first.empty()) {
+            json += ",\"first\":";
+            json += first;
+        }
         json += ",\"index\":";
         json += _deck->IndexJson();
     } else {

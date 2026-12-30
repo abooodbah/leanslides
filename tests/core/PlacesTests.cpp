@@ -188,6 +188,17 @@ void TestKeys() {
     Expect(IsKey(undated.content) && undated.name.empty(), "a deck that does not say when it was created has no name key");
 }
 
+void TestFirstSlideJson() {
+    const auto deck = core::OpenPresentationBytes(Deck("one", "", "", 3)).presentation;
+    std::string model, code;
+    Expect(deck && deck->SlideJson(1, model, code), "the test deck has a second slide");
+    if (!deck) return;
+    Expect(deck->FirstSlideJson(1) == "{\"slide\":1,\"model\":" + model + "}", "the slide comes with its number");
+    Expect(deck->FirstSlideJson(9).rfind("{\"slide\":2,", 0) == 0, "a place past the end is the last slide");
+    const auto empty = core::OpenPresentationBytes(Deck("one", "", "", 0)).presentation;
+    Expect(empty && empty->FirstSlideJson(0).empty(), "a deck without slides sends none");
+}
+
 }  // namespace
 
 int main() {
@@ -197,6 +208,7 @@ int main() {
     TestDamagedText();
     TestBounded();
     TestKeys();
+    TestFirstSlideJson();
     std::cout << checks << " checks, " << failures << " failed\n";
     return failures == 0 ? 0 : 1;
 }

@@ -41,13 +41,13 @@ async function openHost(options) {
     if (match) reader.requests.push(match[1]);
   });
   // The document message as the hosts send it, with the remembered slide.
-  reader.show = async (deck, { tab = 1, generation = 1, place } = {}) => {
+  reader.show = async (deck, { tab = 1, generation = 1, place, first } = {}) => {
     Object.assign(state, { deck, tab, generation });
     reader.requests.length = 0;
     await page.evaluate(() => { window.__hostPosts.length = 0; });
     await deliver(page, { type: "document", tab, generation, fileName: "deck.pptx", displayPath: "C:\\deck.pptx",
       deckUrl: `${ORIGIN}/deck/${tab}/${generation}/`, coreMs: 0, index: deck.index,
-      ...(place === undefined ? {} : { place }) });
+      ...(place === undefined ? {} : { place }), ...(first === undefined ? {} : { first }) });
     return waitForRendered(page);
   };
   return reader;
@@ -74,6 +74,23 @@ test("a deck opens on its remembered slide and draws no other slide first", asyn
     return item.top >= strip.top && item.bottom <= strip.bottom;
   });
   assert.ok(seen, "the strip shows the current slide's thumbnail");
+  await finish(reader);
+});
+
+test("a slide sent with the deck is drawn without asking for it", async () => {
+  const reader = await openHost();
+  const model = (n) => ({ slide: n, model: smoke.slides[n].model });
+  assert.equal((await reader.show(smoke, { tab: 1, place: 1, first: model(1) })).slide, 1);
+  await reader.page.waitForFunction(() => document.querySelectorAll('.thumb[data-drawn="yes"]').length === 3);
+  assert.deepEqual(reader.requests.filter((name) => name.startsWith("slide/")).sort(), ["slide/0.json", "slide/2.json"]);
+  // Not the slide this tab is on: it is asked for as before.
+  await reader.show(smoke, { tab: 1, generation: 2, place: 1, first: model(0) });
+  assert.equal(await reader.page.evaluate(() => window.__hostPosts.find((post) => post.type === "rendered").slide), 1);
+  let tab = 2;
+  for (const first of [null, 3, {}, { slide: "0", model: {} }, { slide: 0 }]) {
+    assert.equal((await reader.show(smoke, { tab, first })).slide, 0, JSON.stringify(first));
+    tab += 1;
+  }
   await finish(reader);
 });
 

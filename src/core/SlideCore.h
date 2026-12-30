@@ -163,6 +163,13 @@ public:
     // cannot be read; the reader then shows that slide as failed.
     virtual bool SlideJson(std::size_t index, std::string& json, std::string& errorCode) = 0;
 
+    // The slide a deck opens on, for the host's "document" message:
+    // {"slide":num,"model":{...}}, where "slide" is `place` or the last slide
+    // when the deck has fewer. The page then need not ask for it. Empty when
+    // that slide cannot be read or its model is over 2 MiB; the page asks for
+    // it as for any other.
+    std::string FirstSlideJson(std::size_t place);
+
     // The bytes and content type of a picture a slide model names by its
     // "media" id. Only pictures that a built slide model references, and
     // whose bytes sniff as PNG, JPEG, GIF, or BMP, are served.

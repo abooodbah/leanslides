@@ -211,6 +211,11 @@ int LeanSlidesApp::Run(HINSTANCE instance, int showCommand) {
         CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     const bool shouldUninitialize = SUCCEEDED(comResult);
     SetCurrentProcessExplicitAppUserModelID(L"LeanSlides.Reader");
+    // Starting the browser takes most of a launch and happens in its own
+    // process, and reading a deck needs no window. Both begin before the
+    // window is made and are picked up once it is there.
+    BeginEnvironment();
+    PrepareDeck();
     editor_ = ResolveEditor();
 
     if (!CreateMainWindow(showCommand)) {
@@ -221,7 +226,7 @@ int LeanSlidesApp::Run(HINSTANCE instance, int showCommand) {
     }
 
     OpenDocuments(std::exchange(pendingPaths_, {}));
-    InitializeWebView();
+    ContinueWebViewStart();
     LoadPlaces();
     if (!minimized_ && !smokeTest_) {
         SetTimer(window_, kFilePollTimer, kFilePollIntervalMs, nullptr);
@@ -413,6 +418,11 @@ void LeanSlidesApp::Fail(const wchar_t* message) {
 }
 
 void LeanSlidesApp::InitializeWebView() {
+    BeginEnvironment();
+    ContinueWebViewStart();
+}
+
+void LeanSlidesApp::BeginEnvironment() {
     // One user-data folder per install. Every LeanSlides process on it starts
     // with identical options, which WebView2 requires for a shared folder. A
     // start that fails or stalls is retried once on a second folder
@@ -437,56 +447,27 @@ void LeanSlidesApp::InitializeWebView() {
         options5->put_EnableTrackingPrevention(FALSE);
     }
 
-    const HRESULT startResult = CreateCoreWebView2EnvironmentWithOptions(
+    environmentResult_.reset();
+    startResult_ = CreateCoreWebView2EnvironmentWithOptions(
         nullptr, userData.c_str(), options.Get(),
         Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
             [this, start](HRESULT result, ICoreWebView2Environment* environment) -> HRESULT {
                 if (start != webViewStart_) {
                     return S_OK;
                 }
-                if (FAILED(result) || environment == nullptr) {
-                    RetryWebViewOrFail(L"LeanSlides needs the Microsoft Edge WebView2 Runtime. "
-                                       L"Install or repair WebView2, then try again.",
-                                       "failed stage=environment");
-                    return S_OK;
-                }
+                environmentResult_ = environment == nullptr ? E_FAIL : result;
                 environment_ = environment;
-                return environment_->CreateCoreWebView2Controller(
-                    window_,
-                    Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
-                        [this, start](HRESULT controllerResult,
-                                      ICoreWebView2Controller* controller) -> HRESULT {
-                            if (start != webViewStart_) {
-                                // A start given up on: its surface must not
-                                // sit over the one that replaced it.
-                                if (controller != nullptr) {
-                                    controller->Close();
-                                }
-                                return S_OK;
-                            }
-                            if (FAILED(controllerResult) || controller == nullptr) {
-                                RetryWebViewOrFail(
-                                    L"Windows could not create LeanSlides's reader surface.",
-                                    "failed stage=controller");
-                                return S_OK;
-                            }
-                            controller_ = controller;
-                            controller_->get_CoreWebView2(&webView_);
-                            ConfigureWebView();
-                            ResizeWebView();
-                            // Keys go to the page from the start, not only
-                            // after the first click in it.
-                            controller_->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
-                            if (minimized_) {
-                                controller_->put_IsVisible(FALSE);
-                            }
-                            NavigateToReader();
-                            return S_OK;
-                        })
-                        .Get());
+                CreateController();
+                return S_OK;
             })
             .Get());
-    if (FAILED(startResult)) {
+}
+
+// The first start begins before the window exists. From here on it can fail
+// or stall like any other.
+void LeanSlidesApp::ContinueWebViewStart() {
+    webViewStartHasWindow_ = true;
+    if (FAILED(startResult_)) {
         RetryWebViewOrFail(L"LeanSlides could not initialize the WebView2 Runtime.",
                            "failed stage=start");
         return;
@@ -494,6 +475,57 @@ void LeanSlidesApp::InitializeWebView() {
     if (!onRecoveryFolder_) {
         SetTimer(window_, kWebViewStartTimer, kWebViewStartTimeoutMs, nullptr);
     }
+    CreateController();
+}
+
+// Runs when both the environment and the window are there, whichever came last.
+void LeanSlidesApp::CreateController() {
+    if (!environmentResult_ || !webViewStartHasWindow_) {
+        return;
+    }
+    const unsigned start = webViewStart_;
+    const HRESULT environmentResult = *std::exchange(environmentResult_, std::nullopt);
+    if (FAILED(environmentResult)) {
+        environment_ = nullptr;
+        RetryWebViewOrFail(L"LeanSlides needs the Microsoft Edge WebView2 Runtime. "
+                           L"Install or repair WebView2, then try again.",
+                           "failed stage=environment");
+        return;
+    }
+    TraceTiming("environment-ready");
+    environment_->CreateCoreWebView2Controller(
+        window_,
+        Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
+            [this, start](HRESULT controllerResult,
+                          ICoreWebView2Controller* controller) -> HRESULT {
+                if (start != webViewStart_) {
+                    // A start given up on: its surface must not sit over the
+                    // one that replaced it.
+                    if (controller != nullptr) {
+                        controller->Close();
+                    }
+                    return S_OK;
+                }
+                if (FAILED(controllerResult) || controller == nullptr) {
+                    RetryWebViewOrFail(L"Windows could not create LeanSlides's reader surface.",
+                                       "failed stage=controller");
+                    return S_OK;
+                }
+                TraceTiming("controller-ready");
+                controller_ = controller;
+                controller_->get_CoreWebView2(&webView_);
+                ConfigureWebView();
+                ResizeWebView();
+                // Keys go to the page from the start, not only after the
+                // first click in it.
+                controller_->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+                if (minimized_) {
+                    controller_->put_IsVisible(FALSE);
+                }
+                NavigateToReader();
+                return S_OK;
+            })
+            .Get());
 }
 
 void LeanSlidesApp::RetryWebViewOrFail(const wchar_t* message, const char* reason) {
@@ -952,6 +984,32 @@ void LeanSlidesApp::ClearDeck() {
     deckPlaceKeys_ = {};
 }
 
+// The deck of a launch is read on its own thread while the browser starts.
+// Only the last file given is shown first, so only that one is read.
+void LeanSlidesApp::PrepareDeck() {
+    if (pendingPaths_.empty() || pendingPaths_.back().empty()) {
+        return;
+    }
+    prepared_ = std::async(std::launch::async, [requested = pendingPaths_.back()] {
+        PreparedDeck prepared;
+        prepared.path = CanonicalPath(requested);
+        prepared.stamp = ReadStamp(prepared.path);
+        prepared.result = OpenPresentationWithSharing(prepared.path);
+        return prepared;
+    });
+}
+
+core::OpenResult LeanSlidesApp::TakePreparedDeck(const std::wstring& path, const FileStamp& stamp) {
+    if (prepared_.valid()) {
+        PreparedDeck prepared = prepared_.get();
+        // A file that changed since, or could not be read, is read again.
+        if (prepared.path == path && prepared.result.ok && SameStamp(prepared.stamp, stamp)) {
+            return std::move(prepared.result);
+        }
+    }
+    return OpenPresentationWithSharing(path);
+}
+
 void LeanSlidesApp::ShowActiveTab(bool automaticReload) {
     Tab* tab = ActiveTab();
     if (tab == nullptr) {
@@ -970,7 +1028,7 @@ void LeanSlidesApp::ShowActiveTab(bool automaticReload) {
                                               std::to_string(tab->generation + 1));
     }
     const ULONGLONG coreStart = GetTickCount64();
-    core::OpenResult result = OpenPresentationWithSharing(tab->path);
+    core::OpenResult result = TakePreparedDeck(tab->path, stamp);
     lastCoreMs_ = GetTickCount64() - coreStart;
     if (automaticReload && !result.ok && result.errorCode == "read-failed") {
         SendStatus(
@@ -1017,9 +1075,16 @@ void LeanSlidesApp::ShowActiveTab(bool automaticReload) {
         json += std::to_string(tab->id) + "/" + std::to_string(tab->generation) + "/";
         json += "\",\"coreMs\":";
         json += std::to_string(lastCoreMs_);
-        if (const auto place = places_.Get(deckPlaceKeys_)) {
+        const auto place = places_.Get(deckPlaceKeys_);
+        if (place) {
             json += ",\"place\":";
             json += std::to_string(*place);
+        }
+        // The smoke test checks that the page can fetch its first slide.
+        const std::string first = smokeTest_ ? std::string() : deck_->FirstSlideJson(place.value_or(0));
+        if (!first.empty()) {
+            json += ",\"first\":";
+            json += first;
         }
         json += ",\"index\":";
         json += deck_->IndexJson();

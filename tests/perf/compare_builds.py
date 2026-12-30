@@ -90,11 +90,22 @@ def windows_memory(root):
     return round(sum(item["PrivatePageCount"] for item in found) / 1048576, 1), len(found)
 
 
+def full_store():
+    """places.txt with as many decks as it holds, none of them measured."""
+    return "".join(f"{number:016x}\t{number + 5000:016x}\t7\t1700000000\n" for number in range(1000))
+
+
 def launch_windows(binary, deck, memory):
     wait_for_profile()
     stay = int(AFTER * 1000) + 6000 if memory else 700
+    # A build that remembers places reads and searches a full store, and does
+    # not touch that of the person running this.
+    data = OUT / "data"
+    data.mkdir(exist_ok=True)
+    (data / "places.txt").write_text(full_store(), newline="\n")
     process = subprocess.Popen([str(binary), "--trace-timing", f"--exit-after-render={stay}", "--", str(deck)],
-                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+                               env=dict(os.environ, LEANSLIDES_TEST_DATA_DIR=str(data)))
     events, lines = {}, queue.Queue()
     threading.Thread(target=lambda: [lines.put(line) for line in process.stdout], daemon=True).start()
     deadline = time.monotonic() + 60
@@ -118,6 +129,8 @@ def launch_windows(binary, deck, memory):
 
 
 def launch_macos(binary, deck, memory):
+    subprocess.run(["defaults", "write", "io.github.abooodbah.LeanSlides", "LeanSlidesPlaces", "-string",
+                    full_store()], check=True)
     spec = importlib.util.spec_from_file_location("measure_macos", ROOT / "tests" / "perf" / "measure-macos.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

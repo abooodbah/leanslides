@@ -111,6 +111,7 @@
   var collapsedNotices = new Set();
   var thumbObserver = null;
   var thumbReleaser = null;
+  var stripAtTop = false;
 
   // ------------------------------------------------------------- helpers
 
@@ -573,6 +574,7 @@
   // visible part of the strip and dropped when it is far away again, so a
   // long deck keeps only a few drawn thumbnails.
   function buildThumbs(deck) {
+    stripAtTop = !elements.thumbList.childElementCount;
     if (thumbObserver) thumbObserver.disconnect();
     if (thumbReleaser) thumbReleaser.disconnect();
     var size = slideSize(deck, null);
@@ -661,7 +663,11 @@
     if (item) {
       item.setAttribute("aria-current", "true");
       item.firstElementChild.tabIndex = 0;
-      item.scrollIntoView({ block: "nearest" });
+      // A strip that has just been filled for the first time is at its top.
+      // Scrolling to slide 1 would only make the browser lay out the page
+      // once more before the slide is drawn.
+      if (!stripAtTop || current.slide > 0) item.scrollIntoView({ block: "nearest" });
+      stripAtTop = false;
     }
   }
 
@@ -1113,6 +1119,11 @@
       detailText: null,
       unknownPresets: {}
     };
+    // The host sends the slide a deck opens on with the deck itself.
+    var first = message.first;
+    if (first && typeof first === "object" && Number.isInteger(first.slide) && first.model) {
+      current.models.set(first.slide, Promise.resolve(first.model));
+    }
     queue = queue.filter(function (job) {
       if (job.deck === current) return true;
       job.reject(stale());

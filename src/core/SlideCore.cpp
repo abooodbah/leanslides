@@ -253,6 +253,21 @@ OpenResult OpenPresentationFile(const std::filesystem::path& path, const Limits&
     return OpenPresentationBytes(std::move(bytes), limits);
 }
 
+std::string Presentation::FirstSlideJson(std::size_t place) {
+    constexpr std::size_t kMaximumModelBytes = 2 * 1024 * 1024;
+    const std::size_t count = SlideCount();
+    if (count == 0) {
+        return {};
+    }
+    const std::size_t slide = place < count ? place : count - 1;
+    std::string model;
+    std::string errorCode;
+    if (!SlideJson(slide, model, errorCode) || model.size() > kMaximumModelBytes) {
+        return {};
+    }
+    return "{\"slide\":" + std::to_string(slide) + ",\"model\":" + model + "}";
+}
+
 bool IsSupportedPresentationPath(const std::filesystem::path& path) {
     const std::string extension = detail::LowercaseAscii(path.extension().string());
     return extension == ".pptx" || extension == ".ppsx" || extension == ".potx" ||

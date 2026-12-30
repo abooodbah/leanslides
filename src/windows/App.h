@@ -6,6 +6,7 @@
 #include <wrl.h>
 
 #include <cstdint>
+#include <future>
 #include <memory>
 #include <optional>
 #include <string>
@@ -62,6 +63,12 @@ private:
         bool missingReported = false;
     };
 
+    struct PreparedDeck {
+        std::wstring path;
+        FileStamp stamp;
+        core::OpenResult result;
+    };
+
     static constexpr UINT_PTR kFilePollTimer = 1;
     static constexpr UINT_PTR kSmokeTimer = 2;
     static constexpr UINT_PTR kExitAfterRenderTimer = 3;
@@ -86,6 +93,9 @@ private:
 
     bool CreateMainWindow(int showCommand);
     void InitializeWebView();
+    void BeginEnvironment();
+    void ContinueWebViewStart();
+    void CreateController();
     void ConfigureWebView();
     void ResizeWebView();
     void NavigateToReader();
@@ -101,6 +111,8 @@ private:
     void ActivateTab(unsigned id);
     void CloseTab(unsigned id);
     void ShowActiveTab(bool automaticReload);
+    void PrepareDeck();
+    core::OpenResult TakePreparedDeck(const std::wstring& path, const FileStamp& stamp);
     void ClearDeck();
     Tab* FindTab(unsigned id);
     Tab* ActiveTab();
@@ -194,6 +206,11 @@ private:
     // that arrives after a retry is dropped (WebViewStart.h).
     unsigned webViewStart_ = 0;
     bool onRecoveryFolder_ = false;
+    HRESULT startResult_ = S_OK;
+    std::optional<HRESULT> environmentResult_;
+    bool webViewStartHasWindow_ = false;
+    // The deck this launch was given, read while the browser starts.
+    std::future<PreparedDeck> prepared_;
 
     ThemeMode theme_ = ThemeMode::System;
 
