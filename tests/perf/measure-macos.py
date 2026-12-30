@@ -102,7 +102,7 @@ def unread_names(names, readings, exited):
     return unread + [name for name in needed if name not in read and name not in unread]
 
 
-def launch(binary, deck, after):
+def launch(binary, deck, after, show=False):
     # With no deck there is no slide; the start page is ready at webview-ready.
     drawn = "rendered" if deck is not None else "webview-ready"
     before = webkit_pids()
@@ -128,7 +128,10 @@ def launch(binary, deck, after):
     rendered_at = None
     while time.monotonic() < deadline and process.poll() is None:
         while not lines.empty():
-            match = TIMING.match(lines.get())
+            line = lines.get()
+            match = TIMING.match(line)
+            if show and match and rendered_at is None:
+                print("  " + line.strip(), flush=True)
             if match and match.group(1) not in events:
                 events[match.group(1)] = int(match.group(2))
                 if match.group(1) == drawn:

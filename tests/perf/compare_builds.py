@@ -138,7 +138,7 @@ def launch_macos(binary, deck, memory, show=False):
     spec = importlib.util.spec_from_file_location("measure_macos", ROOT / "tests" / "perf" / "measure-macos.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    found = module.launch(binary / "Contents" / "MacOS" / "LeanSlides", deck, AFTER if memory else 0.3)
+    found = module.launch(binary / "Contents" / "MacOS" / "LeanSlides", deck, AFTER if memory else 0.3, show)
     if not memory or found["unread"]:
         found["memoryMb"] = None
     return found

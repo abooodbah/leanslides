@@ -1,6 +1,7 @@
 #import "LSSchemeHandler.h"
 
 #import "LSDocument.h"
+#import "LSTiming.h"
 
 #include "core/DeckUrl.h"
 #include "core/SlideCore.h"
@@ -161,6 +162,9 @@ NSHTTPURLResponse *Response(NSURL *URL, NSInteger status, NSString *type, NSUInt
             body = [self deckForURL:URL type:&type];
         } else {
             body = [self assetForURL:URL type:&type];
+            if (LSTimingEnabled()) {
+                LSTraceTiming(@"asset-served", [NSString stringWithFormat:@"path=%@", URL.path]);
+            }
         }
     }
     if (body == nil) {
