@@ -67,8 +67,11 @@ private:
     static constexpr UINT_PTR kExitAfterRenderTimer = 3;
     static constexpr UINT_PTR kSmokeProbeTimer = 4;
     static constexpr UINT_PTR kWebViewStartTimer = 5;
+    static constexpr UINT_PTR kSavePlacesTimer = 6;
     static constexpr UINT kFilePollIntervalMs = 500;
     static constexpr UINT kSmokeTimeoutMs = 18000;
+    // How long a slide stays on screen before its place is written.
+    static constexpr UINT kSavePlacesDelayMs = 400;
     static constexpr UINT kOpenPendingMessage = WM_APP + 1;
     static constexpr UINT kRecreateWebViewMessage = WM_APP + 2;
     static constexpr std::size_t kMaximumTabs = 64;
@@ -131,6 +134,10 @@ private:
 
     void LoadSettings();
     void SaveSettings() const;
+    void LoadPlaces();
+    void SavePlaces();
+    void RememberPlace(std::uint32_t slide);
+    void ClearPlaces();
     void AddRecent(const std::wstring& path);
     void ApplyWindowTheme();
     bool EffectiveDarkTheme() const;
@@ -170,6 +177,13 @@ private:
     std::shared_ptr<core::Presentation> deck_;
     unsigned deckTab_ = 0;
     unsigned deckGeneration_ = 0;
+
+    // The slide each deck was left on (docs/HOST.md, "Reading positions").
+    // The path is empty in a smoke test, which remembers nothing.
+    core::PlaceStore places_;
+    core::PlaceKeys deckPlaceKeys_;
+    std::wstring placesPath_;
+    bool placesChanged_ = false;
 
     bool readerReady_ = false;
     bool minimized_ = false;

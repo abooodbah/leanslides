@@ -471,6 +471,9 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
         if (path != nil && [[LSDocument recentPaths] containsObject:path]) {
             [Delegate() openURL:[NSURL fileURLWithPath:path]];
         }
+    } else if ([type isEqualToString:@"clearPlaces"]) {
+        [LSDocument clearPlaces];
+        [self deliver:@{@"type" : @"placesCleared"}];
     } else if ([type isEqualToString:@"clearRecent"]) {
         [LSDocument clearRecent];
         if (!self.deckDocument.hasSourceFile) {
@@ -534,6 +537,10 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
                       [NSString stringWithFormat:@"tab=%@ generation=%@ slide=%@ readerMs=%@", tab,
                                                  generation, OrZero(UnsignedValue(body, @"slide")),
                                                  OrZero(milliseconds)]);
+    }
+    NSNumber *slide = UnsignedValue(body, @"slide");
+    if (slide != nil) {
+        [self.deckDocument rememberSlide:slide.unsignedIntValue];
     }
     [Delegate() documentDidRender];
     if (_smokeCompletion != nil && !_smokeProbeStarted) {

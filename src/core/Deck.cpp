@@ -64,6 +64,28 @@ bool IsMediaSignature(std::string_view bytes, std::string& contentType) {
     return true;
 }
 
+// FNV-1a, 64 bits, over texts that are each closed with a zero byte. It tells
+// decks apart; it is not meant to stand up to someone who builds a match.
+class Fnv1a {
+public:
+    void Add(std::string_view text) {
+        for (const char character : text) Byte(static_cast<unsigned char>(character));
+        Byte(0);
+    }
+    std::string Hex() const {
+        static constexpr char kDigits[] = "0123456789abcdef";
+        std::string text(16, '0');
+        for (std::size_t index = 0; index < 16; ++index) {
+            text[index] = kDigits[(hash_ >> (60 - 4 * index)) & 0xF];
+        }
+        return text;
+    }
+
+private:
+    void Byte(unsigned char value) { hash_ = (hash_ ^ value) * 0x100000001b3ull; }
+    std::uint64_t hash_ = 0xcbf29ce484222325ull;
+};
+
 class Deck final : public Presentation {
 public:
     Deck(std::shared_ptr<const std::string> bytes, ContentTypes types, const Limits& limits,
@@ -209,7 +231,25 @@ public:
         return true;
     }
 
-    PlaceKeys PlaceKeysFor(std::string_view) const override { return {}; }
+    PlaceKeys PlaceKeysFor(std::string_view fileName) const override {
+        // The list of parts is already in memory, and each part's checksum
+        // stands for its bytes, so the file is not read again.
+        Fnv1a content;
+        for (const ZipEntry& entry : zip_.Entries()) {
+            content.Add(entry.name);
+            content.Add(std::to_string(entry.uncompressedSize));
+            content.Add(std::to_string(entry.crc32));
+        }
+        PlaceKeys keys{content.Hex(), {}};
+        if (!created_.empty()) {
+            Fnv1a name;
+            name.Add(fileName);
+            name.Add(created_);
+            name.Add(creator_);
+            keys.name = name.Hex();
+        }
+        return keys;
+    }
 
 private:
     bool LoadPart(const std::string& name, LoadedPart& part, bool withRelationships, Failure& failure) {
@@ -389,12 +429,13 @@ private:
     }
 
     void BuildIndex(const OpenResult& result) {
-        std::string title, creator;
+        std::string title;
         LoadedPart core;
         Failure failure;
         if (LoadPart("docProps/core.xml", core, false, failure)) {
             title = Child(core.root, "title").child_value();
-            creator = Child(core.root, "creator").child_value();
+            creator_ = Child(core.root, "creator").child_value();
+            created_ = Child(core.root, "created").child_value();
         }
         index_ = "{\"ok\":true,\"kind\":\"";
         index_ += FileKindName(kind_);
@@ -411,7 +452,7 @@ private:
         index_ += ",\"properties\":{\"title\":";
         AppendQuoted(index_, title);
         index_ += ",\"creator\":";
-        AppendQuoted(index_, creator);
+        AppendQuoted(index_, creator_);
         index_ += "}}";
     }
 
@@ -420,6 +461,8 @@ private:
     Limits limits_;
     ZipReader zip_;
     FileKind kind_;
+    std::string creator_;
+    std::string created_;
     std::mutex mutex_;
 
     LoadedPart presentation_;

@@ -19,7 +19,7 @@ $data = Join-Path $work 'data'
 $places = Join-Path $data 'places.txt'
 $deck = Join-Path $work 'talk.pptx'
 New-Item -ItemType Directory -Path $data -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'fixtures\smoke.pptx') -Destination $deck
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\..\docs\images\screenshot-source\community-garden-plan.pptx') -Destination $deck
 $before = (Get-FileHash -LiteralPath $deck).Hash
 $keys = (& $InspectPath --place-keys $deck) -split "`t"
 $other = "1111111111111111`t-`t1`t1900000000"
@@ -71,31 +71,31 @@ try {
     Check 'a deck not seen before opens on its first slide' (Open-Deck $deck) '0'
     Check 'and leaves nothing behind until another slide is shown' (Test-Path -LiteralPath $places) 'False'
 
-    $mine = "{0}`t{1}`t2`t1800000000" -f $keys[0], $keys[1]
+    $mine = "{0}`t{1}`t3`t1800000000" -f $keys[0], $keys[1]
     Set-Places $mine, $other
-    Check 'a deck reopens on the slide it was left on, and draws no other first' (Open-Deck $deck) '2'
-    Check 'its place is then the newest one' (Get-LastPlace) ('{0} {1} 2' -f $keys[0], $keys[1])
+    Check 'a deck reopens on the slide it was left on, and draws no other first' (Open-Deck $deck) '3'
+    Check 'its place is then the newest one' (Get-LastPlace) ('{0} {1} 3' -f $keys[0], $keys[1])
     Check 'no half-written file stays behind' (Test-Path -LiteralPath "$places.new") 'False'
 
     Set-Places $mine, $other
-    Check 'a deck closed at once' (Open-Deck $deck -StayMs 0) '2'
-    Check 'still has its place saved' (Get-LastPlace) ('{0} {1} 2' -f $keys[0], $keys[1])
+    Check 'a deck closed at once' (Open-Deck $deck -StayMs 0) '3'
+    Check 'still has its place saved' (Get-LastPlace) ('{0} {1} 3' -f $keys[0], $keys[1])
 
     Set-Places $mine, $other
-    Check 'a deck in an app that is ended by force' (Open-Deck $deck -StayMs 1500 -Kill) '2'
-    Check 'has its place saved by then' (Get-LastPlace) ('{0} {1} 2' -f $keys[0], $keys[1])
+    Check 'a deck in an app that is ended by force' (Open-Deck $deck -StayMs 1500 -Kill) '3'
+    Check 'has its place saved by then' (Get-LastPlace) ('{0} {1} 3' -f $keys[0], $keys[1])
 
     $copy = Join-Path $work 'other folder\renamed.pptx'
     New-Item -ItemType Directory -Path (Split-Path -Parent $copy) | Out-Null
     Copy-Item -LiteralPath $deck -Destination $copy
     Set-Places $mine
-    Check 'a moved and renamed deck keeps its place' (Open-Deck $copy) '2'
+    Check 'a moved and renamed deck keeps its place' (Open-Deck $copy) '3'
 
     Set-Places ("2222222222222222`t{0}`t1`t1800000000" -f $keys[1])
     Check 'an edited deck opens near where it was left' (Open-Deck $deck) '1'
 
     Set-Places ("{0}`t{1}`t40`t1800000000" -f $keys[0], $keys[1])
-    Check 'a place past the end opens the last slide' (Open-Deck $deck) '2'
+    Check 'a place past the end opens the last slide' (Open-Deck $deck) '4'
 
     [System.IO.File]::WriteAllBytes($places, [byte[]](0..255))
     Check 'a damaged file does not stop a deck from opening' (Open-Deck $deck) '0'

@@ -20,7 +20,9 @@
 #include <algorithm>
 #include <climits>
 #include <cwctype>
+#include <ctime>
 #include <filesystem>
+#include <fstream>
 #include <iterator>
 #include <utility>
 
@@ -220,6 +222,7 @@ int LeanSlidesApp::Run(HINSTANCE instance, int showCommand) {
 
     OpenDocuments(std::exchange(pendingPaths_, {}));
     InitializeWebView();
+    LoadPlaces();
     if (!minimized_ && !smokeTest_) {
         SetTimer(window_, kFilePollTimer, kFilePollIntervalMs, nullptr);
     }
@@ -345,6 +348,8 @@ LRESULT LeanSlidesApp::HandleWindowMessage(UINT message, WPARAM wParam, LPARAM l
                 CompleteSmoke(false, "timed out before the reader reported a rendered document");
             } else if (wParam == kSmokeProbeTimer) {
                 CollectSmokeProbe();
+            } else if (wParam == kSavePlacesTimer) {
+                SavePlaces();
             } else if (wParam == kWebViewStartTimer) {
                 KillTimer(window_, kWebViewStartTimer);
                 RetryWebViewOrFail(L"LeanSlides's reader did not start. Close LeanSlides and "
@@ -376,7 +381,14 @@ LRESULT LeanSlidesApp::HandleWindowMessage(UINT message, WPARAM wParam, LPARAM l
             return 0;
         case WM_ERASEBKGND:
             return 1;
+        case WM_ENDSESSION:
+            // Windows is signing out and may end the process after this.
+            if (wParam != FALSE) {
+                SavePlaces();
+            }
+            return 0;
         case WM_DESTROY:
+            SavePlaces();
             KillTimer(window_, kFilePollTimer);
             KillTimer(window_, kSmokeTimer);
             KillTimer(window_, kExitAfterRenderTimer);
@@ -937,6 +949,7 @@ void LeanSlidesApp::ClearDeck() {
     deck_.reset();
     deckTab_ = 0;
     deckGeneration_ = 0;
+    deckPlaceKeys_ = {};
 }
 
 void LeanSlidesApp::ShowActiveTab(bool automaticReload) {
@@ -984,6 +997,7 @@ void LeanSlidesApp::ShowActiveTab(bool automaticReload) {
         deck_ = std::move(result.presentation);
         deckTab_ = tab->id;
         deckGeneration_ = tab->generation;
+        deckPlaceKeys_ = deck_->PlaceKeysFor(WideToUtf8(tab->fileName));
         json.reserve(deck_->IndexJson().size() + 1024);
         json += "{\"type\":\"document\",\"tab\":";
     } else {
@@ -1003,6 +1017,10 @@ void LeanSlidesApp::ShowActiveTab(bool automaticReload) {
         json += std::to_string(tab->id) + "/" + std::to_string(tab->generation) + "/";
         json += "\",\"coreMs\":";
         json += std::to_string(lastCoreMs_);
+        if (const auto place = places_.Get(deckPlaceKeys_)) {
+            json += ",\"place\":";
+            json += std::to_string(*place);
+        }
         json += ",\"index\":";
         json += deck_->IndexJson();
     } else {
@@ -1361,6 +1379,8 @@ void LeanSlidesApp::HandleWebMessage(ICoreWebView2WebMessageReceivedEventArgs* a
         if (ActiveTab() == nullptr) {
             SendEmpty();
         }
+    } else if (*type == "clearPlaces") {
+        ClearPlaces();
     } else if (*type == "openInEditor") {
         OpenInEditor(host_json::GetUnsigned(*message, "tab").value_or(activeTab_));
     } else if (*type == "link") {
@@ -1417,6 +1437,9 @@ void LeanSlidesApp::HandleRendered(const host_json::Object& message, bool failed
                     std::to_string(host_json::GetUnsigned(message, "slide").value_or(0)) +
                     " readerMs=" +
                     std::to_string(host_json::GetUnsigned(message, "ms").value_or(0)));
+        }
+        if (const auto slide = host_json::GetUnsigned(message, "slide")) {
+            RememberPlace(*slide);
         }
         if (exitAfterRenderMs_ && !firstRenderSeen_) {
             SetTimer(window_, kExitAfterRenderTimer, *exitAfterRenderMs_, nullptr);
@@ -1683,6 +1706,76 @@ void LeanSlidesApp::LoadSettings() {
             }
         }
     }
+}
+
+// %LOCALAPPDATA%\LeanSlides\places.txt, or places.txt in the folder that
+// LEANSLIDES_TEST_DATA_DIR names, for tests and measurements.
+void LeanSlidesApp::LoadPlaces() {
+    if (smokeTest_) {
+        return;
+    }
+    const std::wstring testFolder = EnvironmentValue(L"LEANSLIDES_TEST_DATA_DIR");
+    const std::filesystem::path folder =
+        testFolder.empty() ? std::filesystem::path(LocalAppDataDirectory()) / L"LeanSlides"
+                           : std::filesystem::path(testFolder);
+    placesPath_ = (folder / L"places.txt").wstring();
+    std::ifstream file(std::filesystem::path(placesPath_), std::ios::binary);
+    if (!file) {
+        return;
+    }
+    std::string text(core::kMaximumPlacesTextBytes, '\0');
+    file.read(text.data(), static_cast<std::streamsize>(text.size()));
+    text.resize(static_cast<std::size_t>(file.gcount()));
+    places_.Load(text);
+}
+
+// Written whole to a new file, which then takes the old one's place. A file
+// that cannot be written costs the places, never the deck on screen.
+void LeanSlidesApp::SavePlaces() {
+    KillTimer(window_, kSavePlacesTimer);
+    if (!placesChanged_ || placesPath_.empty()) {
+        return;
+    }
+    placesChanged_ = false;
+    const std::filesystem::path path(placesPath_);
+    const std::filesystem::path temporary(placesPath_ + L".new");
+    std::error_code ignored;
+    std::filesystem::create_directories(path.parent_path(), ignored);
+    bool written = false;
+    {
+        std::ofstream file(temporary, std::ios::binary | std::ios::trunc);
+        const std::string text = places_.Serialize();
+        file.write(text.data(), static_cast<std::streamsize>(text.size()));
+        file.close();
+        written = !file.fail();
+    }
+    if (!written ||
+        !MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+        DeleteFileW(temporary.c_str());
+    }
+}
+
+void LeanSlidesApp::RememberPlace(std::uint32_t slide) {
+    if (placesPath_.empty() ||
+        !places_.Set(deckPlaceKeys_, slide, static_cast<std::uint64_t>(std::time(nullptr)))) {
+        return;
+    }
+    placesChanged_ = true;
+    SetTimer(window_, kSavePlacesTimer, kSavePlacesDelayMs, nullptr);
+}
+
+void LeanSlidesApp::ClearPlaces() {
+    KillTimer(window_, kSavePlacesTimer);
+    placesChanged_ = false;
+    places_.Clear();
+    if (!placesPath_.empty() && !DeleteFileW(placesPath_.c_str())) {
+        const DWORD error = GetLastError();
+        if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND) {
+            SendStatus("LeanSlides could not delete its reading positions file.", "error");
+            return;
+        }
+    }
+    PostJson("{\"type\":\"placesCleared\"}");
 }
 
 void LeanSlidesApp::SaveSettings() const {

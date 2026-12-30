@@ -19,6 +19,7 @@
   function byId(id) { return document.getElementById(id); }
   var elements = {
     chrome: byId("chrome"),
+    clearPlaces: byId("clearPlaces"),
     clearRecent: byId("clearRecent"),
     editorButton: byId("editorButton"),
     fileMeta: byId("fileMeta"),
@@ -1091,9 +1092,10 @@
     var index = message.index && typeof message.index === "object" ? message.index : {};
     rememberView();
     // The tab's own place, also when its file is read again; a new tab starts
-    // on the first slide, fitted.
+    // on the slide the host remembers for the deck or on the first, fitted.
+    var place = Number.isInteger(message.place) && message.place > 0 ? message.place : 0;
     var view = views.get(idKey(message.tab)) ||
-      { slide: 0, zoomMode: "fit", zoomFactor: 1, scroll: { left: 0, top: 0 } };
+      { slide: place, zoomMode: "fit", zoomFactor: 1, scroll: { left: 0, top: 0 } };
     zoomMode = view.zoomMode;
     zoomFactor = view.zoomFactor;
     current = {
@@ -1257,6 +1259,7 @@
       case "document": receiveDocument(data); break;
       case "fallback": receiveFallback(data); break;
       case "empty": receiveEmpty(data); break;
+      case "placesCleared": showStatus(t("places.cleared"), "info"); break;
       case "status": showStatus(String(data.message || ""), data.tone); break;
       case "presenting":
         // The host ended the show (or could not start it).
@@ -1633,6 +1636,8 @@
     else closeSettings(true);
   });
   elements.settingsClose.addEventListener("click", function () { closeSettings(true); });
+  // The host answers with "placesCleared" once they are gone.
+  elements.clearPlaces.addEventListener("click", function () { post({ type: "clearPlaces" }); });
   elements.settingsPanel.addEventListener("change", function (event) {
     if (event.target.name === "settings-theme") {
       applyTheme(event.target.value);

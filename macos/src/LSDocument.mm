@@ -8,6 +8,7 @@
 #include "core/SlideCore.h"
 
 #include <chrono>
+#include <ctime>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -26,7 +27,10 @@ NSString *OrBlank(NSString *value) {
 
 NSString *const LSDocumentErrorDomain = @"io.github.abooodbah.LeanSlides.document";
 NSString *const LSRecentKey = @"LeanSlidesRecent";
+NSString *const LSPlacesKey = @"LeanSlidesPlaces";
 constexpr NSUInteger kMaximumRecent = 10;
+// How long a slide stays on screen before its place is written.
+constexpr double kSavePlacesDelay = 0.4;
 
 NSError *DocumentError(NSInteger code, NSString *description) {
     return [NSError errorWithDomain:LSDocumentErrorDomain
@@ -64,11 +68,29 @@ BOOL SmokeTesting(void) {
     return [delegate isKindOfClass:LSAppDelegate.class] && [delegate smokeTesting];
 }
 
+// Every window's places, read from the settings the first time one is needed.
+leanslides::core::PlaceStore &Places(void) {
+    static leanslides::core::PlaceStore store;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+      // stringForKey: turns a number into text; anything else that is not
+      // text gives nil.
+      const char *text = [NSUserDefaults.standardUserDefaults stringForKey:LSPlacesKey].UTF8String;
+      if (text != nullptr) {
+          store.Load(text);
+      }
+    });
+    return store;
+}
+
+BOOL placesChanged = NO;
+
 }  // namespace
 
 @interface LSDocument () {
     NSURL *_sourceURL;
     std::shared_ptr<leanslides::core::Presentation> _deck;
+    leanslides::core::PlaceKeys _placeKeys;
     std::string _failureJson;
     unsigned _tabId;
     unsigned _generation;
@@ -122,6 +144,36 @@ BOOL SmokeTesting(void) {
 
 + (void)clearRecent {
     [NSUserDefaults.standardUserDefaults removeObjectForKey:LSRecentKey];
+}
+
+- (void)rememberSlide:(unsigned)slide {
+    if (_deck == nullptr || SmokeTesting() ||
+        !Places().Set(_placeKeys, slide, static_cast<std::uint64_t>(std::time(nullptr)))) {
+        return;
+    }
+    placesChanged = YES;
+    [NSObject cancelPreviousPerformRequestsWithTarget:LSDocument.class
+                                             selector:@selector(savePlaces)
+                                               object:nil];
+    [LSDocument.class performSelector:@selector(savePlaces)
+                           withObject:nil
+                           afterDelay:kSavePlacesDelay
+                              inModes:@[ NSRunLoopCommonModes ]];
+}
+
++ (void)savePlaces {
+    if (!placesChanged) {
+        return;
+    }
+    placesChanged = NO;
+    [NSUserDefaults.standardUserDefaults setObject:@(Places().Serialize().c_str())
+                                            forKey:LSPlacesKey];
+}
+
++ (void)clearPlaces {
+    placesChanged = NO;
+    Places().Clear();
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:LSPlacesKey];
 }
 
 - (BOOL)hasSourceFile {
@@ -194,6 +246,8 @@ BOOL SmokeTesting(void) {
     const bool renderable = result.ok && leanslides::core::IsRenderableKind(result.kind) &&
                             result.presentation != nullptr;
     _deck = renderable ? result.presentation : nullptr;
+    _placeKeys = renderable ? _deck->PlaceKeysFor(OrBlank(_sourceURL.lastPathComponent).UTF8String)
+                            : leanslides::core::PlaceKeys{};
     _failureJson = renderable ? std::string() : leanslides::core::FailureJson(result);
     ++_generation;
     _pendingDate = nil;
@@ -245,6 +299,11 @@ BOOL SmokeTesting(void) {
         json += std::to_string(_tabId) + "/" + std::to_string(_generation) + "/";
         json += "\",\"coreMs\":";
         json += std::to_string(_lastCoreMilliseconds);
+        const auto place = SmokeTesting() ? std::nullopt : Places().Get(_placeKeys);
+        if (place) {
+            json += ",\"place\":";
+            json += std::to_string(*place);
+        }
         json += ",\"index\":";
         json += _deck->IndexJson();
     } else {

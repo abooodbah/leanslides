@@ -10,7 +10,7 @@ set -uo pipefail
 app=${1:?usage: $0 LeanSlides.app leanslides-inspect}
 inspect=${2:?usage: $0 LeanSlides.app leanslides-inspect}
 binary="$app/Contents/MacOS/LeanSlides"
-fixtures="$(cd "$(dirname "$0")" && pwd)/fixtures"
+sample="$(cd "$(dirname "$0")/../.." && pwd)/docs/images/screenshot-source/community-garden-plan.pptx"
 domain=io.github.abooodbah.LeanSlides
 setting=LeanSlidesPlaces
 work=$(mktemp -d)
@@ -24,7 +24,7 @@ restore() {
 trap restore EXIT
 
 deck="$work/talk.pptx"
-cp "$fixtures/smoke.pptx" "$deck"
+cp "$sample" "$deck"
 before=$(shasum "$deck")
 IFS=$'\t' read -r content name <<< "$("$inspect" --place-keys "$deck")"
 other=$'1111111111111111\t-\t1\t1900000000'
@@ -60,29 +60,29 @@ defaults delete "$domain" "$setting" 2>/dev/null
 check "a deck not seen before opens on its first slide" "$(open_deck "$deck")" 0
 check "and leaves nothing behind until another slide is shown" "$(last_place)" ""
 
-mine="$content"$'\t'"$name"$'\t2\t1800000000'
+mine="$content"$'\t'"$name"$'\t3\t1800000000'
 set_places "$mine"$'\n'"$other"$'\n'
-check "a deck reopens on the slide it was left on, and draws no other first" "$(open_deck "$deck")" 2
-check "its place is then the newest one" "$(last_place)" "$content $name 2"
+check "a deck reopens on the slide it was left on, and draws no other first" "$(open_deck "$deck")" 3
+check "its place is then the newest one" "$(last_place)" "$content $name 3"
 
 set_places "$mine"$'\n'"$other"$'\n'
-check "a deck closed at once" "$(open_deck "$deck" 0)" 2
-check "still has its place saved" "$(last_place)" "$content $name 2"
+check "a deck closed at once" "$(open_deck "$deck" 0)" 3
+check "still has its place saved" "$(last_place)" "$content $name 3"
 
 set_places "$mine"$'\n'"$other"$'\n'
-check "a deck in an app that is ended by force" "$(open_deck "$deck" 1500 kill)" 2
-check "has its place saved by then" "$(last_place)" "$content $name 2"
+check "a deck in an app that is ended by force" "$(open_deck "$deck" 1500 kill)" 3
+check "has its place saved by then" "$(last_place)" "$content $name 3"
 
 mkdir "$work/other folder"
 cp "$deck" "$work/other folder/renamed.pptx"
 set_places "$mine"$'\n'
-check "a moved and renamed deck keeps its place" "$(open_deck "$work/other folder/renamed.pptx")" 2
+check "a moved and renamed deck keeps its place" "$(open_deck "$work/other folder/renamed.pptx")" 3
 
 set_places $'2222222222222222\t'"$name"$'\t1\t1800000000\n'
 check "an edited deck opens near where it was left" "$(open_deck "$deck")" 1
 
 set_places "$content"$'\t'"$name"$'\t40\t1800000000\n'
-check "a place past the end opens the last slide" "$(open_deck "$deck")" 2
+check "a place past the end opens the last slide" "$(open_deck "$deck")" 4
 
 set_places $'junk\t\t\nmore junk'
 check "a damaged setting does not stop a deck from opening" "$(open_deck "$deck")" 0
