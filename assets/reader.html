@@ -10,10 +10,11 @@
     />
     <title>LeanSlides</title>
     <link rel="stylesheet" href="/reader.css" />
+    <link rel="preload" href="/presets.json" as="fetch" crossorigin="anonymous" />
     <script src="/i18n.js" defer></script>
     <script src="/geometry.js" defer></script>
     <script src="/render.js" defer></script>
-    <script src="/reader.js" defer></script>
+    <script src="/reader.js" defer blocking="render"></script>
   </head>
   <body>
     <header class="chrome" id="chrome">

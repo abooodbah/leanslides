@@ -158,3 +158,13 @@ test("the settings say what is kept and forget every place", async () => {
     await finish(reader);
   }
 });
+
+// The first slide waits for the preset shapes, so the page asks for them with
+// its scripts, not only once they run, and only once.
+test("the preset shapes are asked for once, with the page's scripts", async () => {
+  const reader = await openHost();
+  const loads = await reader.page.evaluate(() => performance.getEntriesByType("resource")
+    .map((entry) => ({ name: new URL(entry.name).pathname, by: entry.initiatorType })));
+  assert.deepEqual(loads.filter((entry) => entry.name === "/presets.json"), [{ name: "/presets.json", by: "link" }]);
+  await finish(reader);
+});

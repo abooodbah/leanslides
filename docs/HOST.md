@@ -180,8 +180,11 @@ runtime made none. Other PCs have not been measured.
 `--disable-background-networking --disable-component-update --disable-sync
 --no-first-run --disk-cache-size=1048576 --media-cache-size=1048576
 --disable-gpu --disable-software-rasterizer
---enable-features=NetworkServiceInProcess2`. These are LeanDoc's, measured
-there on Word documents. LeanSlides has not measured them on slides yet;
+--enable-features=NetworkServiceInProcess2
+--disable-features=StorageServiceOutOfProcess`. The last one runs the storage
+service inside the browser process, as the one before does for the network
+service: the reader stores nothing in the browser. The others are LeanDoc's,
+measured there on Word documents. LeanSlides has not measured them on slides yet;
 `LEANSLIDES_BROWSER_PROFILE=gpu` or `plain` runs without them for that
 comparison.
 

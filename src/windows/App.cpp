@@ -55,7 +55,8 @@ constexpr wchar_t kSettingsKey[] = L"Software\\LeanSlides";
 // documents; LeanSlides has not re-measured them yet. A static slide needs
 // no GPU rasterization, and the network service can run in
 // the browser process because the reader's CSP leaves it only LeanSlides's own
-// origin, which the host answers itself. LEANSLIDES_BROWSER_PROFILE selects a
+// origin, which the host answers itself. The storage service can too: the
+// reader stores nothing in the browser. LEANSLIDES_BROWSER_PROFILE selects a
 // profile for measurement only: "gpu" keeps the GPU, "plain" passes no
 // arguments. Every LeanSlides process on one profile folder must use the same
 // arguments, so a measurement waits for the previous run to exit.
@@ -63,7 +64,8 @@ constexpr wchar_t kBrowserArguments[] =
     L"--disable-background-networking --disable-component-update "
     L"--disable-sync --no-first-run --disk-cache-size=1048576 "
     L"--media-cache-size=1048576 --disable-gpu --disable-software-rasterizer "
-    L"--enable-features=NetworkServiceInProcess2";
+    L"--enable-features=NetworkServiceInProcess2 "
+    L"--disable-features=StorageServiceOutOfProcess";
 constexpr wchar_t kBrowserArgumentsWithGpu[] =
     L"--disable-background-networking --disable-component-update "
     L"--disable-sync --no-first-run --disk-cache-size=1048576 "
@@ -483,6 +485,7 @@ void LeanSlidesApp::InitializeWebView() {
                             }
                             controller_ = controller;
                             controller_->get_CoreWebView2(&webView_);
+                            TraceTiming("controller-ready");
                             ConfigureWebView();
                             ResizeWebView();
                             // Keys go to the page from the start, not only
