@@ -3,7 +3,7 @@
 Open a .pptx without an office suite. LeanSlides shows the slides, presents
 them full screen, never runs macros, and never fetches anything the file
 points to. It is for Windows 10 and 11, with a macOS preview. MIT licensed, no
-telemetry. The 0.4.0 Windows download is a ZIP of about 0.9 MB.
+telemetry. The 0.4.0 Windows download is a ZIP of about 1.0 MB.
 
 [Website](https://abooodbah.github.io/leanslides/) · [Microsoft Store](https://apps.microsoft.com/detail/9N38K66CBJZ3) · [For IT](https://abooodbah.github.io/leanslides/for-it/) · [Releases](https://github.com/abooodbah/leanslides/releases) · [Releases feed (Atom)](https://github.com/abooodbah/leanslides/releases.atom) · [All Lean apps](https://abooodbah.github.io/)
 
