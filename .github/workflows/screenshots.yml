@@ -13,6 +13,10 @@ on:
         description: "Branch, tag or commit to build and capture."
         required: false
         default: "main"
+      review:
+        description: "Capture the settings and a reopened deck in light and dark instead."
+        type: boolean
+        default: false
   pull_request:
     paths:
       - "docs/images/screenshot-source/**"
@@ -83,6 +87,7 @@ jobs:
           Start-Sleep -Seconds 5
 
       - name: Capture the website screenshots
+        if: ${{ !inputs.review }}
         run: node docs/images/screenshot-source/capture.mjs build/Release/LeanSlides.exe
 
       - name: Point the policy key at the Store capture port
@@ -93,9 +98,11 @@ jobs:
           }
 
       - name: Capture the Microsoft Store screenshots
+        if: ${{ !inputs.review }}
         run: node store/screenshots/capture-store.mjs build/Release/LeanSlides.exe
 
       - name: List the captures
+        if: ${{ !inputs.review }}
         shell: pwsh
         run: |
           Get-FileHash site/assets/leanslides-window.png, site/assets/social-preview.png, store/screenshots/0*.png -Algorithm SHA256 |
@@ -104,6 +111,7 @@ jobs:
       # For a reviewer who cannot download artifacts: each PNG as base64 in
       # the job log, between BEGIN and END lines. The hashes above check it.
       - name: Print the captures as base64
+        if: ${{ !inputs.review }}
         shell: pwsh
         run: |
           foreach ($file in @('site/assets/leanslides-window.png', 'site/assets/social-preview.png', 'store/screenshots/01-slides.png', 'store/screenshots/02-table.png', 'store/screenshots/03-present.png')) {
@@ -114,6 +122,7 @@ jobs:
           }
 
       - name: Upload the screenshots
+        if: ${{ !inputs.review }}
         uses: actions/upload-artifact@v7
         with:
           name: leanslides-screenshots
@@ -125,3 +134,20 @@ jobs:
             store/screenshots/03-present.png
           if-no-files-found: error
           retention-days: 30
+
+      # The script comes from the branch this run was started on, so that a
+      # version from before it can be captured too.
+      - name: Capture and print the review screenshots
+        if: ${{ inputs.review }}
+        shell: pwsh
+        run: |
+          git fetch --depth 1 origin $env:GITHUB_SHA
+          git show "${env:GITHUB_SHA}:store/screenshots/capture-review.mjs" | Set-Content -Encoding utf8 store/screenshots/capture-review.mjs
+          node store/screenshots/capture-review.mjs build/Release/LeanSlides.exe review
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in Get-ChildItem review/*.png) {
+            $text = [Convert]::ToBase64String([IO.File]::ReadAllBytes($file.FullName))
+            "BEGIN $($file.Name)"
+            for ($i = 0; $i -lt $text.Length; $i += 1000) { 'B64 ' + $text.Substring($i, [Math]::Min(1000, $text.Length - $i)) }
+            "END $($file.Name)"
+          }

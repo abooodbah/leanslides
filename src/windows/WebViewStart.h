@@ -22,6 +22,9 @@
 namespace leanslides::windows_host {
 
 constexpr unsigned kWebViewStartTimeoutMs = 20000;
+// How long the window waits to be shown for the browser of a launch to be
+// started (App.cpp, WaitForBrowserLaunch).
+constexpr unsigned kBrowserLaunchWaitMs = 100;
 constexpr std::wstring_view kWebViewFolderName = L"WebView2";
 constexpr std::wstring_view kWebViewRecoveryFolderName = L"Recovery";
 

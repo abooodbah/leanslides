@@ -6,6 +6,7 @@
 #include <wrl.h>
 
 #include <cstdint>
+#include <future>
 #include <memory>
 #include <optional>
 #include <string>
@@ -62,13 +63,22 @@ private:
         bool missingReported = false;
     };
 
+    struct PreparedDeck {
+        std::wstring path;
+        FileStamp stamp;
+        core::OpenResult result;
+    };
+
     static constexpr UINT_PTR kFilePollTimer = 1;
     static constexpr UINT_PTR kSmokeTimer = 2;
     static constexpr UINT_PTR kExitAfterRenderTimer = 3;
     static constexpr UINT_PTR kSmokeProbeTimer = 4;
     static constexpr UINT_PTR kWebViewStartTimer = 5;
+    static constexpr UINT_PTR kSavePlacesTimer = 6;
     static constexpr UINT kFilePollIntervalMs = 500;
     static constexpr UINT kSmokeTimeoutMs = 18000;
+    // How long a slide stays on screen before its place is written.
+    static constexpr UINT kSavePlacesDelayMs = 400;
     static constexpr UINT kOpenPendingMessage = WM_APP + 1;
     static constexpr UINT kRecreateWebViewMessage = WM_APP + 2;
     static constexpr std::size_t kMaximumTabs = 64;
@@ -81,7 +91,9 @@ private:
         HWND window, UINT message, WPARAM wParam, LPARAM lParam);
     LRESULT HandleWindowMessage(UINT message, WPARAM wParam, LPARAM lParam);
 
-    bool CreateMainWindow(int showCommand);
+    bool CreateMainWindow();
+    void ShowMainWindow(int showCommand);
+    void WaitForBrowserLaunch();
     void InitializeWebView();
     void ConfigureWebView();
     void ResizeWebView();
@@ -98,6 +110,9 @@ private:
     void ActivateTab(unsigned id);
     void CloseTab(unsigned id);
     void ShowActiveTab(bool automaticReload);
+    const EditorChoice& Editor();
+    void PrepareDeck();
+    core::OpenResult TakePreparedDeck(const std::wstring& path, const FileStamp& stamp);
     void ClearDeck();
     Tab* FindTab(unsigned id);
     Tab* ActiveTab();
@@ -131,6 +146,10 @@ private:
 
     void LoadSettings();
     void SaveSettings() const;
+    void LoadPlaces();
+    void SavePlaces();
+    void RememberPlace(std::uint32_t slide);
+    void ClearPlaces();
     void AddRecent(const std::wstring& path);
     void ApplyWindowTheme();
     bool EffectiveDarkTheme() const;
@@ -171,6 +190,13 @@ private:
     unsigned deckTab_ = 0;
     unsigned deckGeneration_ = 0;
 
+    // The slide each deck was left on (docs/HOST.md, "Reading positions").
+    // The path is empty in a smoke test, which remembers nothing.
+    core::PlaceStore places_;
+    core::PlaceKeys deckPlaceKeys_;
+    std::wstring placesPath_;
+    bool placesChanged_ = false;
+
     bool readerReady_ = false;
     bool minimized_ = false;
     bool themeChangedWhileMinimized_ = false;
@@ -179,13 +205,18 @@ private:
     // Each WebView2 start has a number; a callback from an earlier start
     // that arrives after a retry is dropped (WebViewStart.h).
     unsigned webViewStart_ = 0;
+    bool browserLaunched_ = false;
     bool onRecoveryFolder_ = false;
+    // The deck this launch was given, read while the browser starts.
+    std::future<PreparedDeck> prepared_;
 
     ThemeMode theme_ = ThemeMode::System;
 
     settings::Language language_ = settings::Language::Auto;
     std::vector<std::wstring> recent_;
+    // Read through Editor(), which waits for the search of a launch.
     EditorChoice editor_;
+    std::future<EditorChoice> editorSearch_;
 };
 
 }  // namespace leanslides::windows_host

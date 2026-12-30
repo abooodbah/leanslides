@@ -8,6 +8,18 @@ on:
       - 'v*'
   pull_request:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Which jobs to run."
+        type: choice
+        options: [all, tests, compare]
+        default: tests
+      before:
+        description: "compare: the branch, tag or commit to compare this one with."
+        default: "main"
+      rounds:
+        description: "compare: rounds, in each of which every build is started once per deck."
+        default: "12"
 
 permissions:
   contents: read
@@ -15,6 +27,7 @@ permissions:
 jobs:
   windows:
     name: Windows x64
+    if: github.event_name != 'workflow_dispatch' || inputs.only != 'compare'
     runs-on: windows-latest
     timeout-minutes: 45
     outputs:
@@ -35,6 +48,11 @@ jobs:
         shell: pwsh
         run: ctest --test-dir build/Release --output-on-failure
 
+      - name: Reopen decks where they were left
+        if: success() || failure()
+        shell: pwsh
+        run: ./tests/hosts/Test-Places.ps1 -ExePath build/Release/LeanSlides.exe -InspectPath build/Release/tools/inspect/leanslides-inspect.exe
+
       - name: Start beside a frozen or mismatched WebView2 browser
         shell: pwsh
         run: ./tests/hosts/Test-StartRecovery.ps1 -ExePath build/Release/LeanSlides.exe
@@ -48,6 +66,7 @@ jobs:
         run: node tests/hosts/check-imports.mjs build/Release/LeanSlides.exe build/Release/tools/inspect/leanslides-inspect.exe
 
       - name: Draw every corpus slide in Edge and compare it with its model
+        if: success() || failure()
         shell: pwsh
         env:
           LEANSLIDES_INSPECT: build/Release/tools/inspect/leanslides-inspect.exe
@@ -109,6 +128,7 @@ jobs:
 
   linux-core:
     name: Linux core (portability)
+    if: github.event_name != 'workflow_dispatch' || inputs.only != 'compare'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -151,6 +171,7 @@ jobs:
 
   macos:
     name: macOS universal core and host
+    if: github.event_name != 'workflow_dispatch' || inputs.only != 'compare'
     runs-on: macos-15-intel
     timeout-minutes: 40
     outputs:
@@ -204,6 +225,7 @@ jobs:
         run: node tests/model/check-model.mjs --inspect build/macos/tools/inspect/Release/leanslides-inspect
 
       - name: Find the built application
+        if: success() || failure()
         id: app
         run: |
           app=build/macos/macos/Release/LeanSlides.app
@@ -217,6 +239,12 @@ jobs:
       - name: Smoke-test the macOS host
         run: bash tests/hosts/Test-MacHost.sh "${{ steps.app.outputs.path }}"
 
+      - name: Reopen decks where they were left
+        if: success() || failure()
+        run: |
+          bash tests/hosts/Test-MacPlaces.sh "${{ steps.app.outputs.path }}" \
+            build/macos/tools/inspect/Release/leanslides-inspect
+
       - name: Watch the network while decks are open
         run: python3 -I tests/hosts/observe-network-macos.py "${{ steps.app.outputs.path }}"
 
@@ -224,7 +252,9 @@ jobs:
         run: bash tests/visual/capture-macos.sh "${{ steps.app.outputs.path }}" artifacts/visual-macos
 
       - name: Test which readings make a measurement incomplete
-        run: python3 tests/perf/test_measure_macos.py
+        run: |
+          python3 tests/perf/test_measure_macos.py
+          python3 tests/perf/test_compare_builds.py
 
       - name: Measure window time and memory on the sample decks
         run: python3 -I tests/perf/measure-macos.py "${{ steps.app.outputs.path }}" 5 5
@@ -261,6 +291,90 @@ jobs:
             artifacts/perf-macos/*.md
           if-no-files-found: ignore
           retention-days: 30
+
+  # Speed and memory of this commit beside an earlier one, on one machine,
+  # taking turns (tests/perf/compare_builds.py). Runs by hand only.
+  compare-windows:
+    name: Compare two builds on Windows
+    if: github.event_name == 'workflow_dispatch' && inputs.only != 'tests'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Build both
+        shell: pwsh
+        env:
+          BEFORE: ${{ inputs.before }}
+        run: |
+          $commit = git rev-parse --verify --quiet "origin/$env:BEFORE"
+          if (-not $commit) { $commit = git rev-parse --verify $env:BEFORE }
+          git worktree add --detach ../before $commit
+          "before: $(git -C ../before log -1 --format='%h %s')"
+          "after:  $(git log -1 --format='%h %s')"
+          foreach ($tree in (Resolve-Path ../before).Path, $PWD.Path) {
+            Push-Location $tree
+            ./scripts/Get-WebView2Sdk.ps1
+            cmd /c "scripts\dev-build.cmd Release"
+            if ($LASTEXITCODE -ne 0) { throw "The build in $tree failed." }
+            Pop-Location
+          }
+          Copy-Item ../before/build/Release ../same -Recurse
+      - name: Compare
+        shell: pwsh
+        env:
+          ROUNDS: ${{ inputs.rounds }}
+        run: |
+          python -I tests/perf/compare_builds.py $env:ROUNDS before=../before/build/Release/LeanSlides.exe same=../same/LeanSlides.exe after=build/Release/LeanSlides.exe
+      - name: Upload the measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: compare-windows
+          path: artifacts/perf-compare/compare.*
+          if-no-files-found: ignore
+
+  compare-macos:
+    name: Compare two builds on macOS
+    if: github.event_name == 'workflow_dispatch' && inputs.only != 'tests'
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Build both
+        env:
+          BEFORE: ${{ inputs.before }}
+        run: |
+          commit=$(git rev-parse --verify --quiet "origin/$BEFORE" || git rev-parse --verify "$BEFORE")
+          git worktree add --detach ../before "$commit"
+          echo "before: $(git -C ../before log -1 --format='%h %s')"
+          echo "after:  $(git log -1 --format='%h %s')"
+          for tree in ../before .; do
+            cmake -S "$tree" -B "$tree/build/macos" -G Xcode -DCMAKE_OSX_ARCHITECTURES=x86_64 -DBUILD_TESTING=OFF
+            cmake --build "$tree/build/macos" --config Release > "$tree/build.log" || { tail -50 "$tree/build.log"; exit 1; }
+          done
+          mkdir ../same
+          cp -R ../before/build/macos/macos/Release/LeanSlides.app ../same/
+      - name: Compare
+        env:
+          ROUNDS: ${{ inputs.rounds }}
+        run: |
+          python3 -I tests/perf/compare_builds.py "$ROUNDS" \
+            before=../before/build/macos/macos/Release/LeanSlides.app \
+            same=../same/LeanSlides.app \
+            after=build/macos/macos/Release/LeanSlides.app
+      - name: Upload the measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: compare-macos
+          path: artifacts/perf-compare/compare.*
+          if-no-files-found: ignore
 
   release:
     name: Publish one verified release

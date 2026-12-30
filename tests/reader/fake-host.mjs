@@ -190,6 +190,9 @@ function answerDeck(state, url) {
   return null;
 }
 
+const PRELOAD = /kReaderPreload\[\] = L"\\r\\nLink: ([^"]+)"/
+  .exec(readFileSync(path.join(repository, "src", "windows", "App.cpp"), "utf8"))[1];
+
 function answerAsset(url) {
   const relative = decodeURIComponent(url.pathname).replace(/^\/+/, "");
   if (!/^[A-Za-z0-9._\-/]+$/.test(relative) || relative.includes("..")) {
@@ -245,7 +248,9 @@ export async function openReader(browser, { width = 1280, height = 800, locale =
       if (!answer) state.refused.push(url.pathname + url.search);
       return route.fulfill({ status: 404, body: "" });
     }
-    return route.fulfill({ status: 200, body: answer.body, contentType: answer.type });
+    // The preload the Windows host sends with the page (kReaderPreload).
+    const headers = url.pathname === "/reader.html" ? { link: PRELOAD } : {};
+    return route.fulfill({ status: 200, body: answer.body, headers: { "content-type": answer.type, ...headers } });
   });
   await page.goto(READER_URL);
   await page.waitForFunction(() => window.__hostPosts.some((post) => post.type === "ready"));

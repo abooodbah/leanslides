@@ -160,12 +160,19 @@ return JSON.stringify(result);
 // window controller from being retained by its own web view.
 @interface LSWeakScriptMessageHandler : NSObject <WKScriptMessageHandler>
 @property(nonatomic, weak) id<WKScriptMessageHandler> delegate;
+// The page's "ready" when it came before a window took the page over.
+@property(nonatomic) WKScriptMessage *early;
 @end
 
 @implementation LSWeakScriptMessageHandler
 - (void)userContentController:(WKUserContentController *)userContentController
       didReceiveScriptMessage:(WKScriptMessage *)message {
-    [self.delegate userContentController:userContentController didReceiveScriptMessage:message];
+    id<WKScriptMessageHandler> delegate = self.delegate;
+    if (delegate == nil) {
+        self.early = message;
+        return;
+    }
+    [delegate userContentController:userContentController didReceiveScriptMessage:message];
 }
 @end
 
@@ -219,6 +226,23 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
 }
 @end
 
+// The reader page of one window with what answers it.
+@interface LSReader : NSObject
+@property(nonatomic) LSReaderWebView *webView;
+@property(nonatomic) LSSchemeHandler *schemeHandler;
+@property(nonatomic) LSWeakScriptMessageHandler *messageProxy;
+@end
+
+@implementation LSReader
+@end
+
+// The page prepared at launch, until the first window takes it.
+static LSReader *LSPreparedReader;
+
+// A window's content size when it opens. The page has it from the start, so
+// that it is not laid out for another size first.
+static const NSRect LSWindowFrame = {{0, 0}, {1180, 780}};
+
 @interface LSDocumentWindowController () <NSWindowDelegate, WKNavigationDelegate, WKUIDelegate,
                                           WKScriptMessageHandler> {
     WKWebView *_webView;
@@ -245,10 +269,9 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
 @implementation LSDocumentWindowController
 
 - (instancetype)initWithDocument:(LSDocument *)document {
-    NSRect frame = NSMakeRect(0, 0, 1180, 780);
     NSWindowStyleMask style = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
                               NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
-    NSWindow *window = [[NSWindow alloc] initWithContentRect:frame
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:LSWindowFrame
                                                    styleMask:style
                                                      backing:NSBackingStoreBuffered
                                                        defer:NO];
@@ -275,7 +298,15 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
     return (LSDocument *)self.document;
 }
 
-- (void)configureWebViewForDocument:(LSDocument *)document {
++ (void)prepareReader {
+    if (LSPreparedReader == nil) {
+        LSPreparedReader = [self makeReader];
+        [self loadReaderInto:LSPreparedReader.webView];
+    }
+}
+
++ (LSReader *)makeReader {
+    LSReader *reader = [[LSReader alloc] init];
     WKWebViewConfiguration *configuration = [[WKWebViewConfiguration alloc] init];
     // Nothing is kept between launches: no cookies, cache or storage on disk.
     configuration.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
@@ -287,15 +318,15 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
 
     NSURL *assetRoot = [NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"assets"
                                                                         isDirectory:YES];
-    _schemeHandler = [[LSSchemeHandler alloc] initWithAssetRoot:assetRoot document:document];
-    [configuration setURLSchemeHandler:_schemeHandler forURLScheme:LSAppScheme];
+    reader.schemeHandler = [[LSSchemeHandler alloc] initWithAssetRoot:assetRoot];
+    [configuration setURLSchemeHandler:reader.schemeHandler forURLScheme:LSAppScheme];
 
-    _messageProxy = [[LSWeakScriptMessageHandler alloc] init];
-    _messageProxy.delegate = self;
-    [configuration.userContentController addScriptMessageHandler:_messageProxy name:@"leanslides"];
+    reader.messageProxy = [[LSWeakScriptMessageHandler alloc] init];
+    [configuration.userContentController addScriptMessageHandler:reader.messageProxy
+                                                            name:@"leanslides"];
 
     if (Delegate().smokeTesting) {
-        _schemeHandler.recordsRequests = YES;
+        reader.schemeHandler.recordsRequests = YES;
         // The smoke check counts Content Security Policy violations from the
         // first script onwards.
         WKUserScript *probe = [[WKUserScript alloc]
@@ -307,16 +338,30 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
         [configuration.userContentController addUserScript:probe];
     }
 
-    _webView = [[LSReaderWebView alloc] initWithFrame:NSZeroRect configuration:configuration];
+    LSReaderWebView *webView = [[LSReaderWebView alloc] initWithFrame:LSWindowFrame
+                                                        configuration:configuration];
+    webView.allowsMagnification = NO;
+    webView.allowsBackForwardNavigationGestures = NO;
+    webView.allowsLinkPreview = NO;
+    if (@available(macOS 13.3, *)) {
+        webView.inspectable = NO;
+    }
+    reader.webView = webView;
+    return reader;
+}
+
+- (void)configureWebViewForDocument:(LSDocument *)document {
+    LSReader *prepared = LSPreparedReader;
+    LSPreparedReader = nil;
+    LSReader *reader = prepared != nil ? prepared : [LSDocumentWindowController makeReader];
+    _webView = reader.webView;
+    _schemeHandler = reader.schemeHandler;
+    _schemeHandler.document = document;
+    _messageProxy = reader.messageProxy;
+    _messageProxy.delegate = self;
     _webView.translatesAutoresizingMaskIntoConstraints = NO;
     _webView.navigationDelegate = self;
     _webView.UIDelegate = self;
-    _webView.allowsMagnification = NO;
-    _webView.allowsBackForwardNavigationGestures = NO;
-    _webView.allowsLinkPreview = NO;
-    if (@available(macOS 13.3, *)) {
-        _webView.inspectable = NO;
-    }
 
     NSView *contentView = self.window.contentView;
     [contentView addSubview:_webView];
@@ -328,7 +373,25 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
     ]];
     self.window.initialFirstResponder = _webView;
 
-    [self loadReader];
+    WKScriptMessage *early = _messageProxy.early;
+    _messageProxy.early = nil;
+    if (early != nil) {
+        // The page is ready. It is answered once the document has this
+        // window, which is after this method.
+        dispatch_async(dispatch_get_main_queue(), ^{
+          [self userContentController:self->_webView.configuration.userContentController
+              didReceiveScriptMessage:early];
+        });
+    } else if (prepared == nil || !_webView.loading) {
+        // A page of its own, or a prepared one whose web process ended.
+        [self loadReader];
+    }
+}
+
++ (void)loadReaderInto:(WKWebView *)webView {
+    [webView loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:LSReaderURLString]
+                                          cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                      timeoutInterval:15.0]];
 }
 
 - (void)loadReader {
@@ -338,9 +401,7 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
         _presenting = NO;
         [self.window toggleFullScreen:nil];
     }
-    [_webView loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:LSReaderURLString]
-                                           cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
-                                       timeoutInterval:15.0]];
+    [LSDocumentWindowController loadReaderInto:_webView];
 }
 
 - (void)dealloc {
@@ -471,6 +532,9 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
         if (path != nil && [[LSDocument recentPaths] containsObject:path]) {
             [Delegate() openURL:[NSURL fileURLWithPath:path]];
         }
+    } else if ([type isEqualToString:@"clearPlaces"]) {
+        [LSDocument clearPlaces];
+        [self deliver:@{@"type" : @"placesCleared"}];
     } else if ([type isEqualToString:@"clearRecent"]) {
         [LSDocument clearRecent];
         if (!self.deckDocument.hasSourceFile) {
@@ -534,6 +598,10 @@ static BOOL LSIsAllowedMenuItem(NSMenuItem *item) {
                       [NSString stringWithFormat:@"tab=%@ generation=%@ slide=%@ readerMs=%@", tab,
                                                  generation, OrZero(UnsignedValue(body, @"slide")),
                                                  OrZero(milliseconds)]);
+    }
+    NSNumber *slide = UnsignedValue(body, @"slide");
+    if (slide != nil) {
+        [self.deckDocument rememberSlide:slide.unsignedIntValue];
     }
     [Delegate() documentDidRender];
     if (_smokeCompletion != nil && !_smokeProbeStarted) {

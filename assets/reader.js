@@ -19,6 +19,7 @@
   function byId(id) { return document.getElementById(id); }
   var elements = {
     chrome: byId("chrome"),
+    clearPlaces: byId("clearPlaces"),
     clearRecent: byId("clearRecent"),
     editorButton: byId("editorButton"),
     fileMeta: byId("fileMeta"),
@@ -110,6 +111,7 @@
   var collapsedNotices = new Set();
   var thumbObserver = null;
   var thumbReleaser = null;
+  var stripAtTop = false;
 
   // ------------------------------------------------------------- helpers
 
@@ -572,6 +574,7 @@
   // visible part of the strip and dropped when it is far away again, so a
   // long deck keeps only a few drawn thumbnails.
   function buildThumbs(deck) {
+    stripAtTop = !elements.thumbList.childElementCount;
     if (thumbObserver) thumbObserver.disconnect();
     if (thumbReleaser) thumbReleaser.disconnect();
     var size = slideSize(deck, null);
@@ -660,7 +663,11 @@
     if (item) {
       item.setAttribute("aria-current", "true");
       item.firstElementChild.tabIndex = 0;
-      item.scrollIntoView({ block: "nearest" });
+      // A strip that has just been filled for the first time is at its top.
+      // Scrolling to slide 1 would only make the browser lay out the page
+      // once more before the slide is drawn.
+      if (!stripAtTop || current.slide > 0) item.scrollIntoView({ block: "nearest" });
+      stripAtTop = false;
     }
   }
 
@@ -1091,9 +1098,10 @@
     var index = message.index && typeof message.index === "object" ? message.index : {};
     rememberView();
     // The tab's own place, also when its file is read again; a new tab starts
-    // on the first slide, fitted.
+    // on the slide the host remembers for the deck or on the first, fitted.
+    var place = Number.isInteger(message.place) && message.place > 0 ? message.place : 0;
     var view = views.get(idKey(message.tab)) ||
-      { slide: 0, zoomMode: "fit", zoomFactor: 1, scroll: { left: 0, top: 0 } };
+      { slide: place, zoomMode: "fit", zoomFactor: 1, scroll: { left: 0, top: 0 } };
     zoomMode = view.zoomMode;
     zoomFactor = view.zoomFactor;
     current = {
@@ -1111,6 +1119,11 @@
       detailText: null,
       unknownPresets: {}
     };
+    // The host sends the slide a deck opens on with the deck itself.
+    var first = message.first;
+    if (first && typeof first === "object" && Number.isInteger(first.slide) && first.model) {
+      current.models.set(first.slide, Promise.resolve(first.model));
+    }
     queue = queue.filter(function (job) {
       if (job.deck === current) return true;
       job.reject(stale());
@@ -1240,6 +1253,17 @@
 
   // ------------------------------------------------------- host messages
 
+  // The WebView2 host answers "ready" at once with what to show. The page is
+  // not laid out or drawn before that (data-starting in reader.html): drawing
+  // it empty first made the slide wait. A host still reading a file after
+  // STARTING_MS gets the empty page meanwhile. The macOS host answers later,
+  // and WebKit lays the page out while it waits.
+  var STARTING_MS = 400;
+
+  function endStarting() {
+    root.removeAttribute("data-starting");
+  }
+
   function receive(raw) {
     var data = raw;
     if (typeof raw === "string") {
@@ -1250,6 +1274,7 @@
       }
     }
     if (!data || typeof data !== "object") return;
+    if (data.type === "document" || data.type === "fallback" || data.type === "empty") endStarting();
     switch (data.type) {
       case "host": receiveHost(data); break;
       case "theme": applyTheme(data.theme); break;
@@ -1257,6 +1282,7 @@
       case "document": receiveDocument(data); break;
       case "fallback": receiveFallback(data); break;
       case "empty": receiveEmpty(data); break;
+      case "placesCleared": showStatus(t("places.cleared"), "info"); break;
       case "status": showStatus(String(data.message || ""), data.tone); break;
       case "presenting":
         // The host ended the show (or could not start it).
@@ -1633,6 +1659,8 @@
     else closeSettings(true);
   });
   elements.settingsClose.addEventListener("click", function () { closeSettings(true); });
+  // The host answers with "placesCleared" once they are gone.
+  elements.clearPlaces.addEventListener("click", function () { post({ type: "clearPlaces" }); });
   elements.settingsPanel.addEventListener("change", function (event) {
     if (event.target.name === "settings-theme") {
       applyTheme(event.target.value);
@@ -1676,5 +1704,7 @@
   applyStrings();
   setControlsEnabled(false);
   root.dataset.renderState = "empty";
-  post({ type: "ready" });
+  if (bridge) window.setTimeout(endStarting, STARTING_MS);
+  else endStarting();
+  post({ type: "ready", ms: Math.round(now()) });
 })();

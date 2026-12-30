@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-starting>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -135,6 +135,11 @@
         <label class="settings-choice"><input type="radio" name="settings-language" value="ja" /><span lang="ja">日本語</span></label>
         <label class="settings-choice"><input type="radio" name="settings-language" value="ru" /><span lang="ru">Русский</span></label>
       </fieldset>
+      <section class="settings-group" aria-labelledby="settingsPlacesLabel">
+        <h3 id="settingsPlacesLabel" class="settings-label" data-i18n="places.label"></h3>
+        <p id="settingsPlacesNote" class="settings-note" data-i18n="places.note"></p>
+        <button id="clearPlaces" class="button button-secondary" type="button" data-i18n="places.clear" aria-describedby="settingsPlacesNote"></button>
+      </section>
       <h3 class="settings-label" data-i18n="settings.shortcuts"></h3>
       <div id="shortcutList" class="shortcut-list"></div>
     </div>

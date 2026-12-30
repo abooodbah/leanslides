@@ -152,6 +152,8 @@ processes 5 seconds after the first slide is drawn.
 - Next and previous slide with Right, Down, Page Down, or Space and Left,
   Up, or Page Up; Home and End for the first and last slide.
 - Fit the slide to the window, or zoom in and out.
+- A presentation reopens on the slide you left it on. The settings can forget
+  all of them.
 - F5 presents from the first slide, Shift+F5 from the current one, and Esc
   ends the slide show.
 - Speaker notes under the slide (Ctrl+Shift+N).
@@ -269,11 +271,19 @@ mail app only for `http`, `https`, and `mailto`, and only after a click.
 LeanSlides's own code makes no network requests. It has no telemetry, no
 update check, and no account. Outside the presentations you open, it writes
 only its settings (theme, language, and up to 10 recent files) in
-`HKCU\Software\LeanSlides`, and a WebView2 profile folder in
+`HKCU\Software\LeanSlides`, the last slide you saw in each presentation in
+`%LOCALAPPDATA%\LeanSlides\places.txt`, and a WebView2 profile folder in
 `%LOCALAPPDATA%\LeanSlides\WebView2`.
-On macOS the same settings are in the app's preferences
+On macOS the same settings and slides are in the app's preferences
 (`io.github.abooodbah.LeanSlides`), and WebKit is given a data store that is
 never written to disk.
+
+`places.txt` holds two hashes, a slide number and a time for each of the last
+1,000 presentations. It holds no file names and nothing from the slides. The
+hashes are not a secret: someone who has a copy of a presentation can check
+whether it was opened. **Forget all reading positions** in the settings
+deletes the file. [docs/HOST.md](docs/HOST.md#reading-positions) has the
+rules.
 
 This was measured on 2026-11-25 on one Windows 11 PC with
 `tests/hosts/Observe-Network.ps1`; CI runs it on every push without the
@@ -345,7 +355,7 @@ contact Microsoft on its own, under Microsoft's terms.
 - Installed with `installer\install.ps1`: Settings > Apps > Installed apps >
   LeanSlides, or the installed `uninstall.ps1`, as the
   [installer notes](installer/README.md) describe. It also removes the
-  settings key and the WebView2 folder.
+  settings key, the reading positions and the WebView2 folder.
 - Portable ZIP: delete the extracted folder. The settings key
   `HKCU\Software\LeanSlides` and the folder `%LOCALAPPDATA%\LeanSlides` stay
   until you delete them.

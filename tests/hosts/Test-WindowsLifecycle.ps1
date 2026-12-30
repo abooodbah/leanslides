@@ -136,6 +136,11 @@ if (-not $launch.WaitForExit(60000)) {
 Assert-True ($launch.ExitCode -eq 0) ('The installed copy exited with {0}.' -f $launch.ExitCode)
 Assert-True (Test-Path -LiteralPath (Join-Path $dataDir 'WebView2')) 'A launch did not create the WebView2 folder.'
 Wait-WebView2Idle
+# The deck was not paged, so the launch recorded no place. Uninstall also has
+# to remove a store that is there, and what a write cut short leaves.
+foreach ($places in @('places.txt', 'places.txt.new')) {
+    Set-Content -LiteralPath (Join-Path $dataDir $places) -Value 'x'
+}
 Write-Pass 'the installed copy shows the smoke deck and runs'
 
 $uninstaller = Join-Path $installDir 'uninstall.ps1'

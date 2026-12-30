@@ -260,6 +260,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Until the host says what to show; see STARTING_MS in reader.js. */
+:root[data-starting] body {
+  display: none;
+}
+
 :where(.chrome, .state-pane, .settings-panel) :where(button, input) {
   font: inherit;
   color: inherit;
@@ -737,6 +742,13 @@ body {
 .settings-choice:has(input:disabled) {
   cursor: default;
   opacity: 0.45;
+}
+
+.settings-note {
+  margin: 0 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .shortcut-list h4 {

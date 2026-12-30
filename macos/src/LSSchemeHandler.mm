@@ -1,6 +1,7 @@
 #import "LSSchemeHandler.h"
 
 #import "LSDocument.h"
+#import "LSTiming.h"
 
 #include "core/DeckUrl.h"
 #include "core/SlideCore.h"
@@ -90,7 +91,6 @@ NSHTTPURLResponse *Response(NSURL *URL, NSInteger status, NSString *type, NSUInt
 
 @implementation LSSchemeHandler {
     NSURL *_assetRoot;
-    __weak LSDocument *_document;
     NSMutableArray<NSString *> *_answeredPaths;
 }
 
@@ -99,11 +99,10 @@ NSHTTPURLResponse *Response(NSURL *URL, NSInteger status, NSString *type, NSUInt
     return paths != nil ? paths : @[];
 }
 
-- (instancetype)initWithAssetRoot:(NSURL *)assetRoot document:(LSDocument *)document {
+- (instancetype)initWithAssetRoot:(NSURL *)assetRoot {
     self = [super init];
     if (self != nil) {
         _assetRoot = assetRoot.URLByResolvingSymlinksInPath;
-        _document = document;
     }
     return self;
 }
@@ -139,7 +138,7 @@ NSHTTPURLResponse *Response(NSURL *URL, NSInteger status, NSString *type, NSUInt
     }
     const char *rest = [absolute substringFromIndex:LSDeckPrefix.length].UTF8String;
     const auto request = leanslides::core::ParseDeckPath(rest != nullptr ? rest : "");
-    LSDocument *document = _document;
+    LSDocument *document = self.document;
     if (!request || document == nil) {
         return nil;
     }
@@ -163,6 +162,9 @@ NSHTTPURLResponse *Response(NSURL *URL, NSInteger status, NSString *type, NSUInt
             body = [self deckForURL:URL type:&type];
         } else {
             body = [self assetForURL:URL type:&type];
+            if (LSTimingEnabled()) {
+                LSTraceTiming(@"asset-served", [NSString stringWithFormat:@"path=%@", URL.path]);
+            }
         }
     }
     if (body == nil) {

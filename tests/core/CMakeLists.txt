@@ -5,6 +5,12 @@ target_link_libraries(leanslides_core_tests PRIVATE leanslides_core leanslides_v
 add_test(NAME leanslides-core
   COMMAND leanslides_core_tests "${PROJECT_SOURCE_DIR}/tests/corpus/cache")
 
+add_executable(leanslides_places_tests PlacesTests.cpp TestZip.cpp)
+target_compile_features(leanslides_places_tests PRIVATE cxx_std_17)
+target_compile_options(leanslides_places_tests PRIVATE ${LEANSLIDES_CORE_WARNINGS})
+target_link_libraries(leanslides_places_tests PRIVATE leanslides_core leanslides_vendor_config)
+add_test(NAME leanslides-places COMMAND leanslides_places_tests)
+
 add_executable(leanslides_model_tests ModelTests.cpp TestZip.cpp)
 target_compile_features(leanslides_model_tests PRIVATE cxx_std_17)
 target_compile_options(leanslides_model_tests PRIVATE ${LEANSLIDES_CORE_WARNINGS})

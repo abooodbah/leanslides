@@ -263,6 +263,15 @@ if (Test-Path -LiteralPath $WebViewDir -PathType Container) {
             $WebViewDir, $_.Exception.Message)
     }
 }
+# The slides presentations were left on (docs/HOST.md, "Reading positions"),
+# and the copy a write that was cut short can leave.
+foreach ($Places in @('places.txt', 'places.txt.new')) {
+    $PlacesPath = Join-Path $DataDir $Places
+    if (Test-Path -LiteralPath $PlacesPath -PathType Leaf) {
+        try { [IO.File]::Delete($PlacesPath) }
+        catch { Write-Warning ('Could not remove {0}. {1}' -f $PlacesPath, $_.Exception.Message) }
+    }
+}
 if ((Test-Path -LiteralPath $DataDir -PathType Container) -and
     $null -eq (Get-ChildItem -LiteralPath $DataDir -Force | Select-Object -First 1)) {
     [IO.Directory]::Delete($DataDir, $false)

@@ -99,8 +99,9 @@ Open LeanSlides > **Start your submission** and fill in each section:
 - The Store version installs next to a ZIP installation without conflict.
   They are separate copies; Windows lets the user pick which one opens each
   file type.
-- Settings live under `HKCU\Software\LeanSlides` and the WebView2 data folder
-  under `%LOCALAPPDATA%\LeanSlides\WebView2`. In the packaged app Windows keeps
+- Settings live under `HKCU\Software\LeanSlides`, the reading positions in
+  `%LOCALAPPDATA%\LeanSlides\places.txt`, and the WebView2 data folder under
+  `%LOCALAPPDATA%\LeanSlides\WebView2`. In the packaged app Windows keeps
   these in the package's own storage and removes them on uninstall. Nothing is
   written to the install folder.
 

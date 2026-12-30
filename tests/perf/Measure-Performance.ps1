@@ -155,6 +155,11 @@ function Measure-Launch([string]$Deck, [switch]$VisitAll, [int]$Walks = 1, [int]
     $info.UseShellExecute = $false
     $info.RedirectStandardOutput = $true
     $info.WorkingDirectory = Split-Path -Parent $ExePath
+    # Each launch starts with no remembered places, so a deck opens on its
+    # first slide whatever the launch before it ended on.
+    $data = Join-Path $out 'data'
+    if (Test-Path -LiteralPath $data) { Remove-Item -LiteralPath $data -Recurse -Force }
+    $info.EnvironmentVariables['LEANSLIDES_TEST_DATA_DIR'] = $data
     $port = 9351
     if ($VisitAll) { $info.EnvironmentVariables['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = "--remote-debugging-port=$port" }
     $process = [System.Diagnostics.Process]::Start($info)

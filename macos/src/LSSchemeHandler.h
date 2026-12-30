@@ -16,9 +16,11 @@ extern NSString *const LSAppScheme;
 // asset folder; the deck itself was read once, by the core.
 @interface LSSchemeHandler : NSObject <WKURLSchemeHandler>
 
-- (instancetype)initWithAssetRoot:(NSURL *)assetRoot
-                         document:(LSDocument *)document NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithAssetRoot:(NSURL *)assetRoot NS_DESIGNATED_INITIALIZER;
 - (instancetype)init NS_UNAVAILABLE;
+
+// The window's document. Deck addresses are a 404 until there is one.
+@property(nonatomic, weak, nullable) LSDocument *document;
 
 // For the smoke test: when set, the handler keeps the path (below
 // leanslides://app/) of every request it answers with 200. WebKit leaves

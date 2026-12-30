@@ -25,6 +25,7 @@ void PrintUsage() {
         "  leanslides-inspect --slide N FILE             slide N's model (1-based)\n"
         "  leanslides-inspect --all-slides [--time] FILE every slide model, one per line\n"
         "  leanslides-inspect --details [--time] FILE    every slide's title, text, and notes\n"
+        "  leanslides-inspect --place-keys FILE          the keys its place is kept under\n"
         "  leanslides-inspect --media ID --media-out OUT FILE\n"
         "\n"
         "--time adds the open time (and the slide build time) in milliseconds.\n",
@@ -53,6 +54,7 @@ int main(int argc, char** argv) {
     bool timed = false;
     bool allSlides = false;
     bool details = false;
+    bool placeKeys = false;
     long slide = 0;
     std::string mediaId;
     std::string mediaOut;
@@ -63,6 +65,8 @@ int main(int argc, char** argv) {
             timed = true;
         } else if (argument == "--details") {
             details = true;
+        } else if (argument == "--place-keys") {
+            placeKeys = true;
         } else if (argument == "--all-slides") {
             allSlides = true;
         } else if (argument == "--slide" && index + 1 < argc) {
@@ -91,6 +95,12 @@ int main(int argc, char** argv) {
         return result.ok ? 0 : 1;
     }
     core::Presentation& deck = *result.presentation;
+
+    if (placeKeys) {
+        const core::PlaceKeys keys = deck.PlaceKeysFor(fs::u8path(files[0]).filename().u8string());
+        Write(keys.content + "\t" + (keys.name.empty() ? "-" : keys.name));
+        return 0;
+    }
 
     if (!mediaId.empty()) {
         // A picture is served only after a slide that names it was built.

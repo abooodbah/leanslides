@@ -165,7 +165,8 @@
           </div>
           <p>
             It removes the files the install recorded, LeanSlides's registry
-            keys with its settings, the Start menu shortcut, and the folder
+            keys with its settings, the Start menu shortcut, the file
+            <code>%LOCALAPPDATA%\LeanSlides\places.txt</code>, and the folder
             <code>%LOCALAPPDATA%\LeanSlides\WebView2</code>. Files it did not
             install are kept.
           </p>
@@ -188,13 +189,20 @@
               also writes its install location here.
             </li>
             <li>
+              <code>%LOCALAPPDATA%\LeanSlides\places.txt</code>: the last slide
+              seen in each recent presentation, as two hashes, a
+              slide number and a time. It holds no file names, no paths, and
+              nothing from the slides.
+            </li>
+            <li>
               <code>%LOCALAPPDATA%\LeanSlides\WebView2</code>: the WebView2
               user-data folder, with the runtime's cache. A start that fails
               is tried once more in <code>WebView2\Recovery</code> inside it.
             </li>
             <li>
-              The Store build writes the same folder into its package storage:
-              <code>%LOCALAPPDATA%\Packages\LeanAppsStudio.LeanSlides_q7qj5gk1302xr\LocalCache\Local\LeanSlides\WebView2</code>.
+              The Store build writes the same file and folder into its package storage:
+              <code>%LOCALAPPDATA%\Packages\LeanAppsStudio.LeanSlides_q7qj5gk1302xr\LocalCache\Local\LeanSlides\WebView2</code>
+              for the folder, and <code>places.txt</code> beside it.
               Packaged apps keep this storage per package, and Windows removes
               it when the app is uninstalled.
             </li>

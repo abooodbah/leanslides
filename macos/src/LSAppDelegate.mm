@@ -227,6 +227,11 @@ NSMenuItem *MenuItem(NSString *title, SEL action, NSString *keyEquivalent, id ta
                     }];
 }
 
+- (void)applicationWillTerminate:(NSNotification *)notification {
+    (void)notification;
+    [LSDocument savePlaces];
+}
+
 - (void)documentDidRender {
     if (_renderSeen) {
         return;

@@ -23,6 +23,10 @@ extern NSString *const LSDocumentTypeName;
 // Up to ten recent paths in NSUserDefaults, newest first.
 + (NSArray<NSString *> *)recentPaths;
 + (void)clearRecent;
+// The slide each deck was left on (docs/HOST.md, "Reading positions").
+- (void)rememberSlide:(unsigned)slide;
++ (void)savePlaces;
++ (void)clearPlaces;
 
 // The message for the reader, as JSON text: "document", "fallback", or
 // "empty" (docs/HOST.md, "Messages").
