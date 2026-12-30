@@ -22,6 +22,11 @@ Three measures, named before the work they were written for:
      footprint of LeanSlides and its WebKit processes on macOS. A third of
      the rounds read it.
 
+"rendered" is posted when the slide is in the page, before the browser has
+painted it. On Windows further launches therefore watch the screen itself:
+"slide on the screen" is the first capture in which the middle of the screen
+looks as it does once all is still. Nothing in the app takes part in it.
+
 The window and page-ready times are printed too, to show where a difference
 comes from. Every launch goes to artifacts/perf-compare/compare.json. These
 are numbers from the machine that ran it, not from a computer in use.
@@ -38,6 +43,7 @@ import subprocess
 import sys
 import threading
 import time
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -88,6 +94,64 @@ def windows_memory(root):
         tree |= more
     found = [item for item in items if item["ProcessId"] in tree]
     return round(sum(item["PrivatePageCount"] for item in found) / 1048576, 1), len(found)
+
+
+def settled(captures):
+    """When the captures, (ms, checksum) each, first look as the last one does."""
+    if not captures or all(mark == captures[-1][1] for _, mark in captures):
+        return None
+    first = len(captures) - 1
+    while captures[first - 1][1] == captures[-1][1]:
+        first -= 1
+    return captures[first][0]
+
+
+class ScreenBand:
+    """Checksums of the middle of the screen, where the slide is."""
+
+    def __init__(self):
+        import ctypes
+        self.ctypes, handle = ctypes, ctypes.c_void_p
+        self.user, self.gdi = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32")
+        for function in (self.user.GetDC, self.gdi.CreateCompatibleDC, self.gdi.CreateCompatibleBitmap, self.gdi.SelectObject):
+            function.restype = handle
+        width, height = self.user.GetSystemMetrics(0), self.user.GetSystemMetrics(1)
+        self.left, self.top = width * 2 // 5, height * 2 // 5
+        self.width, self.height = width // 4, height // 4
+        self.screen = handle(self.user.GetDC(None))
+        self.memory = handle(self.gdi.CreateCompatibleDC(self.screen))
+        self.bitmap = handle(self.gdi.CreateCompatibleBitmap(self.screen, self.width, self.height))
+        self.gdi.SelectObject(self.memory, self.bitmap)
+        self.bits = ctypes.create_string_buffer(self.width * self.height * 4)
+
+    def checksum(self):
+        copied = self.gdi.BitBlt(self.memory, 0, 0, self.width, self.height, self.screen, self.left, self.top, 0x00CC0020)
+        read = self.gdi.GetBitmapBits(self.bitmap, len(self.bits), self.bits)
+        return zlib.crc32(self.bits.raw) if copied and read else None
+
+
+def seen_windows(binary, deck):
+    """Ms from starting BINARY to its slide being on the screen, and the changes seen."""
+    wait_for_profile()
+    band = ScreenBand()
+    data = OUT / "data"
+    data.mkdir(exist_ok=True)
+    (data / "places.txt").write_text(full_store(), newline="\n")
+    captures = []
+    begun = time.perf_counter()
+    process = subprocess.Popen([str(binary), "--exit-after-render=2500", "--", str(deck)], stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, env=dict(os.environ, LEANSLIDES_TEST_DATA_DIR=str(data)))
+    while time.perf_counter() - begun < 2.3 and process.poll() is None:
+        at = round((time.perf_counter() - begun) * 1000)
+        captures.append((at, band.checksum()))
+        time.sleep(0.002)
+    try:
+        process.wait(30)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+    changes = [item for number, item in enumerate(captures) if number == 0 or captures[number - 1][1] != item[1]]
+    return settled(captures), len(captures), changes
 
 
 def full_store():
@@ -177,6 +241,12 @@ def main():
                 launches.append(dict(found, deck=deck, round=number, position=position, build=label))
                 print(f"{deck} round {number} {label} (timed {position} of {len(labels)}): window "
                       f"{found['windowVisibleMs']} ms, first slide {found['renderedMs']} ms, memory {found['memoryMb']} MB", flush=True)
+        for number in range(1, rounds + 1 if WINDOWS else 1):
+            for label in order(labels, number):
+                seen, count, changes = seen_windows(builds[label], path)
+                launches.append({"deck": deck, "round": number, "build": label, "seenMs": seen, "screen": True})
+                print(f"{deck} screen round {number} {label}: slide on the screen {seen} ms, {count} captures, changes at "
+                      f"{', '.join(f'{at} {mark:08x}' if mark is not None else f'{at} none' for at, mark in changes)}", flush=True)
     (OUT / "compare.json").write_text(json.dumps({"machine": platform.processor(), "system": platform.platform(),
                                                   "rounds": rounds, "launches": launches}, indent=1))
     lines = [f"LeanSlides on a CI runner ({platform.platform()}): medians (lowest to highest) of {rounds} rounds, "
@@ -185,7 +255,8 @@ def main():
     for deck in decks:
         for title, key in (("process started, ms", "startMs"), ("window visible, ms", "windowVisibleMs"),
                            ("browser ready, ms", "controllerMs"), ("page ready, ms", "readyMs"),
-                           ("first slide drawn, ms", "renderedMs"), ("memory, MB", "memoryMb"), ("processes", "processes")):
+                           ("first slide drawn, ms", "renderedMs"),
+                           ("slide on the screen, ms", "seenMs"), ("memory, MB", "memoryMb"), ("processes", "processes")):
             cells = [cell([item.get(key) for item in launches if item["deck"] == deck and item["build"] == label])
                      for label in labels]
             if any(value != "not measured" for value in cells):
@@ -196,7 +267,7 @@ def main():
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
             handle.write(table)
-    return 0 if all(item["renderedMs"] is not None for item in launches) else 1
+    return 0 if all(item["renderedMs"] is not None for item in launches if not item.get("screen")) else 1
 
 
 if __name__ == "__main__":

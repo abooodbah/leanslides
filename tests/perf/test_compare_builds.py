@@ -3,7 +3,7 @@
 import collections
 import unittest
 
-from compare_builds import full_rounds, order
+from compare_builds import full_rounds, order, settled
 
 
 class Turns(unittest.TestCase):
@@ -21,6 +21,12 @@ class Turns(unittest.TestCase):
 
     def test_rounds_are_rounded_up_to_whole_turns(self):
         self.assertEqual([6, 6, 12, 4], [full_rounds(1, 3), full_rounds(6, 3), full_rounds(7, 3), full_rounds(3, 2)])
+
+    def test_the_slide_is_on_the_screen_from_the_first_capture_like_the_last(self):
+        self.assertEqual(30, settled([(10, 1), (20, 2), (30, 3), (40, 3)]))
+        self.assertEqual(40, settled([(10, 3), (20, 2), (30, 1), (40, 3)]))
+        self.assertIsNone(settled([(10, 3), (20, 3)]))
+        self.assertIsNone(settled([]))
 
 
 if __name__ == "__main__":
