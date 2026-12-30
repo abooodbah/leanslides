@@ -19,9 +19,9 @@ All notable changes to LeanSlides are listed here. The format follows
 
 ### Changed
 
-- The first slide is drawn sooner. On Windows the WebView2 Runtime starts, and
-  the presentation is read, before the window is made and at the same time.
-  On both systems the page no longer has to ask for the first slide.
+- The first slide is drawn sooner. On Windows the presentation is read, and an
+  installed editor is looked for, while the window and the WebView2 Runtime
+  start. On both systems the page no longer has to ask for the first slide.
 - The uninstaller also removes the reading positions.
 
 ## [0.3.1] - 2026-12-28

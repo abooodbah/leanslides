@@ -124,7 +124,8 @@ def launch_windows(binary, deck, memory):
     if process.poll() is None:
         process.kill()
     process.wait()
-    return {"windowVisibleMs": events.get("window-visible"), "readyMs": events.get("webview-ready"),
+    return {"startMs": events.get("process-start"), "windowVisibleMs": events.get("window-visible"),
+            "controllerMs": events.get("controller-ready"), "readyMs": events.get("webview-ready"),
             "renderedMs": events.get("rendered"), "memoryMb": used, "processes": processes}
 
 
@@ -179,7 +180,8 @@ def main():
              "every build timed in every position.", "",
              "| | " + " | ".join(labels) + " |", "| --- |" + " ---: |" * len(labels)]
     for deck in decks:
-        for title, key in (("window visible, ms", "windowVisibleMs"), ("page ready, ms", "readyMs"),
+        for title, key in (("process started, ms", "startMs"), ("window visible, ms", "windowVisibleMs"),
+                           ("browser ready, ms", "controllerMs"), ("page ready, ms", "readyMs"),
                            ("first slide drawn, ms", "renderedMs"), ("memory, MB", "memoryMb")):
             cells = [cell([item.get(key) for item in launches if item["deck"] == deck and item["build"] == label])
                      for label in labels]

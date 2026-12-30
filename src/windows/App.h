@@ -93,9 +93,6 @@ private:
 
     bool CreateMainWindow(int showCommand);
     void InitializeWebView();
-    void BeginEnvironment();
-    void ContinueWebViewStart();
-    void CreateController();
     void ConfigureWebView();
     void ResizeWebView();
     void NavigateToReader();
@@ -111,6 +108,7 @@ private:
     void ActivateTab(unsigned id);
     void CloseTab(unsigned id);
     void ShowActiveTab(bool automaticReload);
+    const EditorChoice& Editor();
     void PrepareDeck();
     core::OpenResult TakePreparedDeck(const std::wstring& path, const FileStamp& stamp);
     void ClearDeck();
@@ -206,9 +204,6 @@ private:
     // that arrives after a retry is dropped (WebViewStart.h).
     unsigned webViewStart_ = 0;
     bool onRecoveryFolder_ = false;
-    HRESULT startResult_ = S_OK;
-    std::optional<HRESULT> environmentResult_;
-    bool webViewStartHasWindow_ = false;
     // The deck this launch was given, read while the browser starts.
     std::future<PreparedDeck> prepared_;
 
@@ -216,7 +211,9 @@ private:
 
     settings::Language language_ = settings::Language::Auto;
     std::vector<std::wstring> recent_;
+    // Read through Editor(), which waits for the search of a launch.
     EditorChoice editor_;
+    std::future<EditorChoice> editorSearch_;
 };
 
 }  // namespace leanslides::windows_host

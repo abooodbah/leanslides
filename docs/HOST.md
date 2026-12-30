@@ -106,11 +106,12 @@ again until another slide is shown.
 
 ## Start-up on Windows
 
-WebView2 starts in its own process and takes most of a launch. LeanSlides asks
-for it first, then makes its window, and joins the two when both are there.
-The deck given on the command line is read on its own thread at the same time.
-When the page is ready the deck is taken from that thread. If the file changed
-in between, or could not be read, it is read again.
+Most of a launch is WebView2 starting, which needs LeanSlides's window. So
+what does not need the window is done beside it, on threads of its own: the
+search for an installed editor starts before the window is made, and the deck
+given on the command line is read while WebView2 starts. The reader gets both
+once its page is ready. If the file changed after it was read, or could not be
+read, it is read again.
 
 ## Smoke test contract
 
