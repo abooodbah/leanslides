@@ -225,6 +225,7 @@ jobs:
         run: node tests/model/check-model.mjs --inspect build/macos/tools/inspect/Release/leanslides-inspect
 
       - name: Find the built application
+        if: success() || failure()
         id: app
         run: |
           app=build/macos/macos/Release/LeanSlides.app
@@ -239,6 +240,7 @@ jobs:
         run: bash tests/hosts/Test-MacHost.sh "${{ steps.app.outputs.path }}"
 
       - name: Reopen decks where they were left
+        if: success() || failure()
         run: |
           bash tests/hosts/Test-MacPlaces.sh "${{ steps.app.outputs.path }}" \
             build/macos/tools/inspect/Release/leanslides-inspect
