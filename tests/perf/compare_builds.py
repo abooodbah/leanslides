@@ -32,6 +32,7 @@ comes from. Every launch goes to artifacts/perf-compare/compare.json. These
 are numbers from the machine that ran it, not from a computer in use.
 """
 
+import base64
 import importlib.util
 import json
 import os
@@ -39,6 +40,7 @@ import platform
 import queue
 import re
 import statistics
+import struct
 import subprocess
 import sys
 import threading
@@ -125,14 +127,29 @@ class ScreenBand:
         self.gdi.SelectObject(self.memory, self.bitmap)
         self.bits = ctypes.create_string_buffer(self.width * self.height * 4)
 
+    def picture(self):
+        """The last capture as a PNG at half size."""
+        def chunk(kind, data):
+            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+        raw, stride, rows = self.bits.raw, self.width * 4, []
+        for top in range(0, self.height, 2):
+            line = raw[top * stride:(top + 1) * stride]
+            rows.append(b"\0" + b"".join(line[x + 2:x + 3] + line[x + 1:x + 2] + line[x:x + 1] for x in range(0, stride, 8)))
+        header = struct.pack(">IIBBBBB", len(range(0, stride, 8)), len(rows), 8, 2, 0, 0, 0)
+        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) +
+                chunk(b"IEND", b""))
+
     def checksum(self):
         copied = self.gdi.BitBlt(self.memory, 0, 0, self.width, self.height, self.screen, self.left, self.top, 0x00CC0020)
         read = self.gdi.GetBitmapBits(self.bitmap, len(self.bits), self.bits)
         return zlib.crc32(self.bits.raw) if copied and read else None
 
 
-def seen_windows(binary, deck):
-    """Ms from starting BINARY to its slide being on the screen, and the changes seen."""
+def seen_windows(binary, deck, pictures=None):
+    """Ms from starting BINARY to its slide being on the screen, and the changes seen.
+
+    PICTURES, when given, gets one PNG for every checksum not in it yet.
+    """
     wait_for_profile()
     band = ScreenBand()
     data = OUT / "data"
@@ -150,6 +167,8 @@ def seen_windows(binary, deck):
     while (until is None or time.perf_counter() < until) and time.perf_counter() - begun < 60 and process.poll() is None:
         at = round((time.perf_counter() - begun) * 1000)
         captures.append((at, band.checksum()))
+        if pictures is not None and captures[-1][1] not in pictures:
+            pictures[captures[-1][1]] = band.picture()
         if until is None and rendered.is_set():
             until = time.perf_counter() + STILL / 1000
         time.sleep(0.002)
@@ -249,6 +268,13 @@ def main():
                 launches.append(dict(found, deck=deck, round=number, position=position, build=label))
                 print(f"{deck} round {number} {label} (timed {position} of {len(labels)}): window "
                       f"{found['windowVisibleMs']} ms, first slide {found['renderedMs']} ms, memory {found['memoryMb']} MB", flush=True)
+        pictures = {}
+        if WINDOWS:
+            # Untimed, for a person to see what each checksum below stands for.
+            for label in labels:
+                seen_windows(builds[label], path, pictures)
+            for mark, picture in pictures.items():
+                print(f"BAND {deck[:4].strip()}-{mark or 0:08x} {base64.b64encode(picture).decode()}", flush=True)
         for number in range(1, rounds + 1 if WINDOWS else 1):
             for label in order(labels, number):
                 seen, count, changes = seen_windows(builds[label], path)
