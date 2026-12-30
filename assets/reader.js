@@ -1253,6 +1253,16 @@
 
   // ------------------------------------------------------- host messages
 
+  // The host answers "ready" at once with what to show. The page is not laid
+  // out or drawn before that (data-starting in reader.html): drawing it empty
+  // first made the slide wait. A host still reading a file after STARTING_MS
+  // gets the empty page meanwhile.
+  var STARTING_MS = 400;
+
+  function endStarting() {
+    root.removeAttribute("data-starting");
+  }
+
   function receive(raw) {
     var data = raw;
     if (typeof raw === "string") {
@@ -1263,6 +1273,7 @@
       }
     }
     if (!data || typeof data !== "object") return;
+    if (data.type === "document" || data.type === "fallback" || data.type === "empty") endStarting();
     switch (data.type) {
       case "host": receiveHost(data); break;
       case "theme": applyTheme(data.theme); break;
@@ -1692,5 +1703,6 @@
   applyStrings();
   setControlsEnabled(false);
   root.dataset.renderState = "empty";
+  window.setTimeout(endStarting, STARTING_MS);
   post({ type: "ready", ms: Math.round(now()) });
 })();

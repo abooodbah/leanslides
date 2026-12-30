@@ -260,6 +260,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Until the host says what to show; see STARTING_MS in reader.js. */
+:root[data-starting] body {
+  display: none;
+}
+
 :where(.chrome, .state-pane, .settings-panel) :where(button, input) {
   font: inherit;
   color: inherit;

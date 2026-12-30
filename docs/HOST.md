@@ -123,7 +123,9 @@ a 404. Later windows make their own page. The smoke test does not prepare
 one.
 
 The page asks for the preset shapes with its scripts, since the first slide
-waits for them, and is first drawn when its scripts have run.
+waits for them. It is not laid out or drawn (`data-starting`) until the host's
+first `document`, `fallback` or `empty`, or until 400 ms after `ready` when the
+host is still reading.
 
 ## Smoke test contract
 

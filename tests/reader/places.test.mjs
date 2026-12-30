@@ -168,3 +168,19 @@ test("the preset shapes are asked for once, with the page's scripts", async () =
   assert.deepEqual(loads.filter((entry) => entry.name === "/presets.json"), [{ name: "/presets.json", by: "link" }]);
   await finish(reader);
 });
+
+test("the page is not drawn before the host says what to show, and is after a wait", async () => {
+  const reader = await openReader(browser);
+  const { page } = reader;
+  const shown = () => page.evaluate(() => getComputedStyle(document.body).display !== "none");
+  assert.equal(await shown(), false, "the empty page is not drawn first");
+  await deliver(page, HOST);
+  assert.equal(await shown(), false, "the host has not said what to show");
+  await page.waitForFunction(() => getComputedStyle(document.body).display !== "none");
+  assert.equal(await page.isVisible("#openButton"), true, "a slow file leaves the empty page with its buttons");
+  await finish(reader);
+  const second = await openReader(browser);
+  await deliver(second.page, { type: "empty", recent: [] });
+  assert.equal(await second.page.isVisible("#statePane"), true);
+  await finish(second);
+});
