@@ -29,16 +29,88 @@ reads that file again.
 ## Messages
 
 Reader to host: `ready`, `rendered`, `renderFailed`, `open`, `openRecent`,
-`clearRecent`, `openInEditor`, `link`, `setTheme`, `selectTab`, `closeTab`,
-`reload`.
+`clearRecent`, `clearPlaces`, `openInEditor`, `link`, `setTheme`, `selectTab`,
+`closeTab`, `reload`.
 
-Host to reader: `host`, `theme`, `tabs`, `empty`, `status`, `document`
-(`deckUrl`, `index`, `coreMs`), `fallback` (`report` with the error code and a
-sentence).
+Host to reader: `host`, `theme`, `tabs`, `empty`, `status`, `placesCleared`,
+`document` (`deckUrl`, `index`, `coreMs`, `place`, `first`), `fallback`
+(`report` with the error code and a sentence).
+
+`place` and `first` in `document` are optional. `place` is the remembered
+slide, from 0 (see "Reading positions"). `first` is `{"slide": n, "model":
+{...}}`, the model of the slide the deck opens on, so that the page does not
+have to ask for it before it can draw. The host leaves `first` out when that
+slide cannot be read or its model is over 2 MiB, and in the smoke test; the
+page then fetches the slide as it fetches every other one.
 
 A link goes to Windows only after `NormalizeExternalLink` (`src/core/Links.h`)
 accepts it: `http` and `https` with a host, or `mailto` with addresses and
 subject, body, cc and bcc only.
+
+## Reading positions
+
+A deck reopens on the slide it was last left on. The rules are in
+`src/core/Places.h` and are the same in every host.
+
+What is kept, per deck: two hashes, the slide's number, and the time. No file
+name, no path, and nothing from the slides is kept in readable form.
+
+- The content key is a hash of the file's list of parts with their sizes and
+  checksums. That list is read anyway to open the deck. The same deck under
+  another name or in another folder has the same key.
+- The name key is a hash of the file name, the date the deck was created, and
+  its author. Editing changes none of them. A deck that does not say when it
+  was created has no name key, and is found by its content only.
+
+The hashes (FNV-1a, 64 bits) keep names out of the store. They are not a
+secret: someone who has a copy of a deck can work out its keys and see that
+the deck was opened.
+
+Which slide a deck opens on:
+
+1. The place of the deck with the same content key.
+2. Otherwise the newest place with the same name key. This is an edited deck.
+   It opens on the same slide number. Slides added or removed before that
+   slide are not followed.
+3. Otherwise slide 1. A place past the last slide opens the last slide.
+
+A tab that is already open keeps its own slide, also when its file changes on
+disk and is read again. The remembered place is used only when a deck is
+opened. The deck is drawn on that slide from the start; slide 1 is not drawn
+first.
+
+The place is the slide on screen, also during a show. Presenting is not
+changed by it: F5 and the Present button start at the first shown slide, and
+Shift+F5 at the current one. After a show the place is the slide the show
+ended on.
+
+A deck that never left its first slide is not recorded. At most 1,000 decks
+are kept, and the oldest goes first.
+
+A place is saved 400 ms after the slide changes, and at once when the window
+closes or Windows signs out. If LeanSlides is ended by force, at most the
+last 400 ms are lost.
+
+- Windows: `%LOCALAPPDATA%\LeanSlides\places.txt`, one line of text per deck.
+  It is written to `places.txt.new` and then renamed. `LEANSLIDES_TEST_DATA_DIR`
+  puts it in another folder, for tests.
+- macOS: the string `LeanSlidesPlaces` in the app's preferences, in the same
+  format.
+
+A missing, damaged or unwritable store never stops a deck from opening. Lines
+that do not follow the format are dropped.
+
+"Forget all reading positions" in the settings deletes the file, or the
+preference on macOS. The slide a deck is on at that moment is not recorded
+again until another slide is shown.
+
+## Start-up on Windows
+
+WebView2 starts in its own process and takes most of a launch. LeanSlides asks
+for it first, then makes its window, and joins the two when both are there.
+The deck given on the command line is read on its own thread at the same time.
+When the page is ready the deck is taken from that thread. If the file changed
+in between, or could not be read, it is read again.
 
 ## Smoke test contract
 

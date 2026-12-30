@@ -63,7 +63,8 @@ Use Settings > Apps > Installed apps > LeanSlides, or run:
 The uninstaller checks that the recorded location is exactly
 `%LOCALAPPDATA%\Programs\LeanSlides` and rejects reparse points. It removes
 LeanSlides's own registry keys (including its theme, view, and recent-file
-settings), only LeanSlides's values from shared keys, the Start menu shortcut only
+settings), the reading positions in `%LOCALAPPDATA%\LeanSlides\places.txt`,
+only LeanSlides's values from shared keys, the Start menu shortcut only
 when it still points at this installation, and only the files listed in the
 install manifest.
 

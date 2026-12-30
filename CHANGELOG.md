@@ -6,6 +6,24 @@ All notable changes to LeanSlides are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A presentation reopens on the slide it was left on, on Windows and macOS,
+  also after LeanSlides was closed or ended. It is found again after it was
+  moved or renamed, and in most cases after it was edited. Each tab that is
+  open keeps its own slide as before, and F5 still starts a show at the first
+  slide. What is kept is two hashes, a slide number and a time for each of the
+  last 1,000 presentations, on this computer only: no file names and nothing
+  from the slides. **Forget all reading positions** in the settings deletes
+  them. The rules are in [docs/HOST.md](docs/HOST.md#reading-positions).
+
+### Changed
+
+- The first slide is drawn sooner. On Windows the WebView2 Runtime starts, and
+  the presentation is read, before the window is made and at the same time.
+  On both systems the page no longer has to ask for the first slide.
+- The uninstaller also removes the reading positions.
+
 ## [0.3.1] - 2026-12-28
 
 ### Fixed
