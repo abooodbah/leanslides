@@ -6,7 +6,7 @@ Paste each field into Partner Center > your app > Submission > Store listings, o
 
 - Product name (reserve this exact name): LeanSlides. The MSIX manifest DisplayName is set to it, and the executable and window title use the same name. It is the same in every language.
 - Publisher display name: Lean Apps Studio
-- Version in this pack: 0.3.1 (package version 0.3.1.0)
+- Version in this pack: 0.4.0 (package version 0.4.0.0)
 - File types it opens: presentations (.pptx, .ppsx, .potx) and macro-enabled presentations (.pptm, .ppsm, .potm), whose macros never run
 - The name, short title and search terms must not contain another vendor's product name. None of the values below do.
 
@@ -94,7 +94,7 @@ LeanSlides draws slides with the Microsoft Edge WebView2 Runtime that Windows pr
 
 ### What's new in this version
 
-Switching between tabs no longer goes back to the first slide. Each open presentation keeps its own slide, zoom and scroll position.
+A presentation now reopens on the slide you left it on, and a file opens straight on its slide. Switching between tabs no longer goes back to the first slide. You can delete the remembered positions in the settings.
 
 ### Copyright and trademark info
 
@@ -155,7 +155,7 @@ LeanSlides は、Windows に含まれる Microsoft Edge WebView2 ランタイム
 
 ### What's new in this version
 
-タブを切り替えると最初のスライドに戻る問題を修正しました。開いているプレゼンテーションごとに、表示中のスライド、拡大率、スクロール位置が保たれます。
+プレゼンテーションを開き直すと、前回見ていたスライドから表示されます。ファイルは開くとすぐにそのスライドが表示されます。タブを切り替えても最初のスライドに戻らなくなりました。記憶した位置は設定から削除できます。
 
 ### Copyright and trademark info
 
@@ -216,7 +216,7 @@ LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 运行时绘制幻�
 
 ### What's new in this version
 
-修正了切换标签页后回到第一张幻灯片的问题。每个打开的演示文稿现在保留各自的当前幻灯片、缩放比例和滚动位置。
+再次打开演示文稿时，会回到上次离开的那张幻灯片，打开文件后直接显示该幻灯片。切换标签页不再回到第一张幻灯片。记住的位置可以在设置中删除。
 
 ### Copyright and trademark info
 
@@ -277,7 +277,7 @@ LeanSlides 使用 Windows 提供的 Microsoft Edge WebView2 執行階段繪製�
 
 ### What's new in this version
 
-修正了切換索引標籤後回到第一張投影片的問題。每個開啟的簡報現在會保留各自目前的投影片、縮放比例和捲動位置。
+再次開啟簡報時，會回到上次離開的那張投影片，開啟檔案後直接顯示該投影片。切換索引標籤不會再回到第一張投影片。記住的位置可以在設定中刪除。
 
 ### Copyright and trademark info
 

@@ -6,6 +6,8 @@ All notable changes to LeanSlides are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
 ### Added
 
 - A presentation reopens on the slide it was left on, on Windows and macOS,
