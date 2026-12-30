@@ -25,7 +25,9 @@ Three measures, named before the work they were written for:
 "rendered" is posted when the slide is in the page, before the browser has
 painted it. On Windows further launches therefore watch the screen itself:
 "slide on the screen" is the first capture in which the middle of the screen
-looks as it does once all is still. Nothing in the app takes part in it.
+looks as it does once all is still, but for the smoothing of the letters, which
+Chromium changes from grey to colour a moment later; "all still" is after that.
+Nothing in the app takes part in it.
 
 The window and page-ready times are printed too, to show where a difference
 comes from. Every launch goes to artifacts/perf-compare/compare.json. These
@@ -109,6 +111,21 @@ def settled(captures):
     return captures[first][0]
 
 
+def alike(one, other, width, block=8, most=12):
+    """Whether two pictures, 4 bytes a pixel, differ only in how letters are smoothed.
+
+    The mean brightness of every BLOCK x BLOCK square may differ by MOST of 255.
+    """
+    stride = width * 4
+    for top in range(0, len(one) // stride - block + 1, block):
+        for left in range(0, stride - block * 4 + 1, block * 4):
+            sums = [sum(sum(picture[(top + row) * stride + left + channel:(top + row) * stride + left + block * 4:4])
+                        for row in range(block) for channel in range(3)) for picture in (one, other)]
+            if abs(sums[0] - sums[1]) > most * block * block * 3:
+                return False
+    return True
+
+
 class ScreenBand:
     """Checksums of the middle of the screen, where the slide is."""
 
@@ -155,7 +172,7 @@ def seen_windows(binary, deck, pictures=None):
     data = OUT / "data"
     data.mkdir(exist_ok=True)
     (data / "places.txt").write_text(full_store(), newline="\n")
-    captures = []
+    captures, raw = [], {}
     begun = time.perf_counter()
     process = subprocess.Popen([str(binary), "--trace-timing", f"--exit-after-render={STILL + 1000}", "--", str(deck)], stdout=subprocess.PIPE, text=True,
                                stderr=subprocess.DEVNULL, env=dict(os.environ, LEANSLIDES_TEST_DATA_DIR=str(data)))
@@ -167,6 +184,7 @@ def seen_windows(binary, deck, pictures=None):
     while (until is None or time.perf_counter() < until) and time.perf_counter() - begun < 60 and process.poll() is None:
         at = round((time.perf_counter() - begun) * 1000)
         captures.append((at, band.checksum()))
+        raw.setdefault(captures[-1][1], band.bits.raw)
         if pictures is not None and captures[-1][1] not in pictures:
             pictures[captures[-1][1]] = band.picture()
         if until is None and rendered.is_set():
@@ -178,7 +196,10 @@ def seen_windows(binary, deck, pictures=None):
         process.kill()
         process.wait()
     changes = [item for number, item in enumerate(captures) if number == 0 or captures[number - 1][1] != item[1]]
-    return settled(captures), len(captures), changes
+    last = captures[-1][1]
+    same = {mark for mark in raw if mark == last or alike(raw[mark], raw[last], band.width)}
+    seen = settled([(at, last if mark in same else mark) for at, mark in captures])
+    return seen, settled(captures), len(captures), changes
 
 
 def full_store():
@@ -277,9 +298,9 @@ def main():
                 print(f"BAND {deck[:4].strip()}-{mark or 0:08x} {base64.b64encode(picture).decode()}", flush=True)
         for number in range(1, rounds + 1 if WINDOWS else 1):
             for label in order(labels, number):
-                seen, count, changes = seen_windows(builds[label], path)
-                launches.append({"deck": deck, "round": number, "build": label, "seenMs": seen, "screen": True})
-                print(f"{deck} screen round {number} {label}: slide on the screen {seen} ms, {count} captures, changes at "
+                seen, still, count, changes = seen_windows(builds[label], path)
+                launches.append({"deck": deck, "round": number, "build": label, "seenMs": seen, "stillMs": still, "screen": True})
+                print(f"{deck} screen round {number} {label}: slide on the screen {seen} ms, all still {still} ms, {count} captures, changes at "
                       f"{', '.join(f'{at} {mark:08x}' if mark is not None else f'{at} none' for at, mark in changes)}", flush=True)
     (OUT / "compare.json").write_text(json.dumps({"machine": platform.processor(), "system": platform.platform(),
                                                   "rounds": rounds, "launches": launches}, indent=1))
@@ -290,7 +311,8 @@ def main():
         for title, key in (("process started, ms", "startMs"), ("window visible, ms", "windowVisibleMs"),
                            ("browser ready, ms", "controllerMs"), ("page ready, ms", "readyMs"),
                            ("first slide drawn, ms", "renderedMs"),
-                           ("slide on the screen, ms", "seenMs"), ("memory, MB", "memoryMb"), ("processes", "processes")):
+                           ("slide on the screen, ms", "seenMs"), ("all still, ms", "stillMs"),
+                           ("memory, MB", "memoryMb"), ("processes", "processes")):
             cells = [cell([item.get(key) for item in launches if item["deck"] == deck and item["build"] == label])
                      for label in labels]
             if any(value != "not measured" for value in cells):

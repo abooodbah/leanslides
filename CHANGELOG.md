@@ -19,9 +19,10 @@ All notable changes to LeanSlides are listed here. The format follows
 
 ### Changed
 
-- On Windows the first slide is drawn sooner. The browser that draws the
-  slides starts earlier, at the same time as the rest of LeanSlides, and the
-  page no longer has to ask for the first slide or draw itself empty first.
+- On Windows a file opens straight on its slide. The start page no longer
+  shows for a moment before it. The browser that draws the slides starts at
+  the same time as the rest of LeanSlides, and the page no longer has to ask
+  for the first slide.
 - The uninstaller also removes the reading positions.
 
 ## [0.3.1] - 2026-12-28

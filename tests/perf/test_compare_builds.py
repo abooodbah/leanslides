@@ -3,7 +3,7 @@
 import collections
 import unittest
 
-from compare_builds import full_rounds, order, settled
+from compare_builds import alike, full_rounds, order, settled
 
 
 class Turns(unittest.TestCase):
@@ -27,6 +27,13 @@ class Turns(unittest.TestCase):
         self.assertEqual(40, settled([(10, 3), (20, 2), (30, 1), (40, 3)]))
         self.assertIsNone(settled([(10, 3), (20, 3)]))
         self.assertIsNone(settled([]))
+
+    def test_letters_smoothed_in_another_way_are_the_same_picture_and_moved_ones_are_not(self):
+        def picture(columns):
+            return b"".join(bytes(columns.get(x, (0, 0, 0))) + b"\0" for _ in range(16) for x in range(32))
+        grey = picture({4: (90, 90, 90), 5: (200, 200, 200)})
+        self.assertTrue(alike(grey, picture({4: (30, 90, 150), 5: (250, 200, 150)}), 32))
+        self.assertFalse(alike(grey, picture({20: (90, 90, 90), 21: (200, 200, 200)}), 32))
 
 
 if __name__ == "__main__":
