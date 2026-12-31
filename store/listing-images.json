@@ -7,8 +7,8 @@
       "captions": {
         "en-us": "Your slides, ready to read, with thumbnails on the side.",
         "ja-jp": "スライドをすぐに読めます。横にサムネイルが並びます。",
-        "zh-cn": "幻灯片打开即可阅读，旁边显示缩略图。",
-        "zh-tw": "投影片開啟即可閱讀，旁邊顯示縮圖。"
+        "zh-hans": "幻灯片打开即可阅读，旁边显示缩略图。",
+        "zh-hant": "投影片開啟即可閱讀，旁邊顯示縮圖。"
       }
     },
     {
@@ -16,8 +16,8 @@
       "captions": {
         "en-us": "Press F5 to present full screen.",
         "ja-jp": "F5 キーを押すと全画面で発表します。",
-        "zh-cn": "按 F5 全屏放映。",
-        "zh-tw": "按 F5 全螢幕播放。"
+        "zh-hans": "按 F5 全屏放映。",
+        "zh-hant": "按 F5 全螢幕播放。"
       }
     },
     {
@@ -25,8 +25,8 @@
       "captions": {
         "en-us": "Read the speaker notes under each slide.",
         "ja-jp": "各スライドの下に発表者ノートを表示できます。",
-        "zh-cn": "在每张幻灯片下方阅读演讲者备注。",
-        "zh-tw": "在每張投影片下方閱讀備忘稿。"
+        "zh-hans": "在每张幻灯片下方阅读演讲者备注。",
+        "zh-hant": "在每張投影片下方閱讀備忘稿。"
       }
     },
     {
@@ -34,8 +34,8 @@
       "captions": {
         "en-us": "Find a word across every slide.",
         "ja-jp": "すべてのスライドから言葉を検索できます。",
-        "zh-cn": "在所有幻灯片中查找词语。",
-        "zh-tw": "在所有投影片中尋找字詞。"
+        "zh-hans": "在所有幻灯片中查找词语。",
+        "zh-hant": "在所有投影片中尋找字詞。"
       }
     },
     {
@@ -43,8 +43,8 @@
       "captions": {
         "en-us": "Dark theme for late nights.",
         "ja-jp": "夜遅くの作業に便利なダークテーマ。",
-        "zh-cn": "适合深夜使用的深色主题。",
-        "zh-tw": "適合深夜使用的深色佈景主題。"
+        "zh-hans": "适合深夜使用的深色主题。",
+        "zh-hant": "適合深夜使用的深色佈景主題。"
       }
     }
   ]
