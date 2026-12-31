@@ -29,13 +29,15 @@ Paste each field into Partner Center > your app > Submission > Store listings, o
 
 ## Screenshots
 
-Three Desktop screenshots, 1920x1080, in `store/screenshots/`. They are captures of the real app showing `docs/images/screenshot-source/community-garden-plan.pptx`, made by `node store/screenshots/capture-store.mjs path\to\LeanSlides.exe`. Upload the same three files in every language, with that language's caption.
+`store/listing-images.json` holds the icon, the wide artwork, the five Desktop screenshots (1920x1080) and their captions. The "Store page pictures" workflow sends them to the Store: run it from `main` with `check`, then `publish`. The "Screenshots" workflow captures the real app with made-up files.
 
 | File | en-US | ja-JP | zh-CN | zh-TW |
 | --- | --- | --- | --- | --- |
-| `01-slides.png` | Slide thumbnails beside the current slide. | 現在のスライドの横にスライドのサムネイルが表示されます。 | 当前幻灯片旁边显示幻灯片缩略图。 | 目前投影片旁邊會顯示投影片縮圖。 |
-| `02-table.png` | A table with the speaker notes open. | 発表者ノートを開いた状態の表のスライド。 | 打开演讲者备注时的表格幻灯片。 | 開啟備忘稿時的表格投影片。 |
-| `03-present.png` | Press F5 to present full screen. | F5 キーを押すと全画面で発表します。 | 按 F5 全屏放映。 | 按 F5 全螢幕播放。 |
+| `01-slides.png` | Your slides, ready to read, with thumbnails on the side. | スライドをすぐに読めます。横にサムネイルが並びます。 | 幻灯片打开即可阅读，旁边显示缩略图。 | 投影片開啟即可閱讀，旁邊顯示縮圖。 |
+| `02-present.png` | Press F5 to present full screen. | F5 キーを押すと全画面で発表します。 | 按 F5 全屏放映。 | 按 F5 全螢幕播放。 |
+| `03-notes.png` | Read the speaker notes under each slide. | 各スライドの下に発表者ノートを表示できます。 | 在每张幻灯片下方阅读演讲者备注。 | 在每張投影片下方閱讀備忘稿。 |
+| `04-find.png` | Find a word across every slide. | すべてのスライドから言葉を検索できます。 | 在所有幻灯片中查找词语。 | 在所有投影片中尋找字詞。 |
+| `05-dark.png` | Dark theme for late nights. | 夜遅くの作業に便利なダークテーマ。 | 适合深夜使用的深色主题。 | 適合深夜使用的深色佈景主題。 |
 
 ## English (United States), en-US
 
