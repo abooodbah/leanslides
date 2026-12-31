@@ -21,6 +21,7 @@ on:
     paths:
       - "docs/images/screenshot-source/**"
       - "store/screenshots/capture-store.mjs"
+      - "store/screenshots/*.pptx"
       - ".github/workflows/screenshots.yml"
 
 permissions:
@@ -114,7 +115,7 @@ jobs:
         if: ${{ !inputs.review }}
         shell: pwsh
         run: |
-          foreach ($file in @('site/assets/leanslides-window.png', 'site/assets/social-preview.png', 'store/screenshots/01-slides.png', 'store/screenshots/02-table.png', 'store/screenshots/03-present.png')) {
+          foreach ($file in @('site/assets/leanslides-window.png', 'site/assets/social-preview.png', 'store/screenshots/01-slides.png', 'store/screenshots/02-present.png', 'store/screenshots/03-notes.png', 'store/screenshots/04-find.png', 'store/screenshots/05-dark.png')) {
             $text = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path $file)))
             "BEGIN $file"
             for ($i = 0; $i -lt $text.Length; $i += 1000) { 'B64 ' + $text.Substring($i, [Math]::Min(1000, $text.Length - $i)) }
@@ -130,8 +131,10 @@ jobs:
             site/assets/leanslides-window.png
             site/assets/social-preview.png
             store/screenshots/01-slides.png
-            store/screenshots/02-table.png
-            store/screenshots/03-present.png
+            store/screenshots/02-present.png
+            store/screenshots/03-notes.png
+            store/screenshots/04-find.png
+            store/screenshots/05-dark.png
           if-no-files-found: error
           retention-days: 30
 
