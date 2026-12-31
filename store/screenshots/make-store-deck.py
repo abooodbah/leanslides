@@ -64,7 +64,7 @@ def harbour():
     w, h = 1920, 1080
     im = Image.new("RGB", (w, h))
     d = ImageDraw.Draw(im)
-    stops = [(0, (26, 42, 84)), (300, (120, 78, 122)), (520, (240, 128, 92)), (680, (252, 204, 130))]
+    stops = [(0, (26, 42, 84)), (300, (120, 78, 122)), (520, (240, 128, 92)), (745, (252, 204, 130))]
     for y in range(h):
         for (a, ca), (b, cb) in zip(stops, stops[1:]):
             if a <= y <= b:
@@ -77,7 +77,7 @@ def harbour():
     d = ImageDraw.Draw(im)
     d.ellipse((1240, 530, 1400, 690), fill=(255, 238, 190))
     for base, amp, step, color in ((640, 60, 260, (112, 74, 112)), (690, 45, 190, (70, 58, 100))):
-        d.polygon([(0, h)] + [(x, base + amp * math.sin(x / step) + amp * .5 * math.sin(x / 71)) for x in range(0, w + 8, 8)] + [(w, h)], fill=color)
+        d.polygon([(0, 742)] + [(x, base + amp * math.sin(x / step) + amp * .5 * math.sin(x / 71)) for x in range(0, w + 8, 8)] + [(w, 742)], fill=color)
     for y in range(740, h):
         t = (y - 740) / 340
         d.line((0, y, w, y), fill=tuple(round(m + (n - m) * t) for m, n in zip((196, 118, 104), (22, 40, 76))))
@@ -112,10 +112,10 @@ for i, (name, n, color) in enumerate((("Winter", 18, TEAL), ("Spring", 24, TEAL)
     text(s, x - .3, 6.4, 2.0, .5, name, 18, GREY, False, PP_ALIGN.CENTER)
 box(s, MSO_SHAPE.ROUNDED_RECTANGLE, 9.7, 2.6, 2.9, 3.4, NAVY)
 text(s, 9.7, 2.95, 2.9, 1.2, "2.5x", 60, GOLD, True, PP_ALIGN.CENTER)
-text(s, 9.9, 4.35, 2.5, 1.3, "more cups in autumn\nthan in winter", 18, WHITE, False, PP_ALIGN.CENTER)
+text(s, 9.9, 4.35, 2.5, 1.3, "as many cups\nin autumn\nas in winter", 18, WHITE, False, PP_ALIGN.CENTER)
 
 # 3. Goals
-s = slide(PAPER, "The second cafe opens in May. Ask Lena about the lease if anyone wants the details.\nThe repair fund is new this year.")
+s = slide(PAPER, "The second cafe opens in May. Ask Lena about the lease if anyone wants the details.\nTraining starts in April, one month before the doors open.\nThe cup loan is free. People leave a small deposit.")
 text(s, .8, .5, 12, 1, "Three goals for 2027", 40, NAVY, True)
 for i, (big, title, body, color) in enumerate((
         ("1", "Open a second cafe", "By the ferry terminal,\nopen from 6 in the morning", TEAL),

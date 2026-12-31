@@ -10,7 +10,7 @@
 //
 //   node store/screenshots/capture-store.mjs path\to\LeanSlides.exe [deck.pptx]
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,7 +44,9 @@ try {
   const slide = (n) => page.locator(`#stage [data-rendered-slide="${n}"]`).waitFor({ timeout: 20000 });
   const shot = async (name) => {
     await page.waitForTimeout(1500);
-    await page.screenshot({ path: join(here, name) });
+    // Asked directly: Playwright would save the shot without the 150%.
+    const { data } = await session.send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(join(here, name), Buffer.from(data, "base64"));
     console.log(`wrote ${name}`);
   };
   await size(1280, 720, 1.5);
